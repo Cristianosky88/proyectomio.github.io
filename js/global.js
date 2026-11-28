@@ -171,11 +171,24 @@
                 '<div data-cctv-nav-list class="max-h-80 overflow-y-auto p-2">' +
                 groupsHtml +
                 '</div>' +
-                '<div class="px-3 py-2 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-2 text-[11px]">' +
-                '<span class="text-emerald-400 font-mono truncate max-w-[165px]" data-cctv-operator-email>Operador activo</span>' +
-                '<button type="button" data-cctv-logout-btn class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white font-semibold transition cursor-pointer shrink-0">Cerrar Sesión</button>' +
+                '<div class="px-3 py-2 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-1.5 text-[11px]">' +
+                '<span class="text-emerald-400 font-mono truncate max-w-[125px]" data-cctv-operator-email>Operador activo</span>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-cctv-chgpass-btn title="Cambiar mi contraseña" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white font-semibold transition cursor-pointer">🔑 Clave</button>' +
+                '<button type="button" data-cctv-logout-btn class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white font-semibold transition cursor-pointer">Salir</button>' +
+                '</div>' +
                 '</div>' +
                 '</div>';
+
+            const chgPassBtn = container.querySelector('[data-cctv-chgpass-btn]');
+            if (chgPassBtn) {
+                chgPassBtn.addEventListener('click', function () {
+                    closePanel();
+                    if (window.CCTVAuthGate && typeof window.CCTVAuthGate.openChangePasswordModal === 'function') {
+                        window.CCTVAuthGate.openChangePasswordModal();
+                    }
+                });
+            }
 
             const logoutBtn = container.querySelector('[data-cctv-logout-btn]');
             if (logoutBtn) {
@@ -304,18 +317,32 @@
 
     function preUnlockIfCachedSession() {
         try {
-            const tabVerified = sessionStorage.getItem('cctv_auth_tab_verified_v1') === '1';
+            const rawUrl = String(window.location.hash || '') + String(window.location.search || '');
+            if (/type=recovery|error_description=/i.test(rawUrl)) return;
+
             const rememberPc = localStorage.getItem('cctv_auth_remember_pc_v1') === '1';
+            const tabVerified = sessionStorage.getItem('cctv_auth_tab_verified_v1') === '1';
             const shiftUntil = Number(localStorage.getItem('cctv_auth_shift_until_v1') || '0');
+            const lastAct = Number(localStorage.getItem('cctv_auth_last_activity_v1') || '0');
+            const idleExpired = !rememberPc && lastAct > 0 && (Date.now() - lastAct) > (45 * 60 * 1000);
             const shiftActive = shiftUntil > Date.now();
-            if (!tabVerified && !rememberPc && !shiftActive) return;
+            if (idleExpired) return;
+            if (!rememberPc && (!shiftActive && !tabVerified)) return;
+            if (!rememberPc && shiftUntil > 0 && !shiftActive) return;
 
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
                 if (k && /^sb-.*-auth-token$/.test(k)) {
                     const parsed = JSON.parse(localStorage.getItem(k) || 'null');
                     const expMs = parsed && parsed.expires_at ? Number(parsed.expires_at) * 1000 : 0;
-                    if (parsed && parsed.access_token && parsed.user && (!expMs || expMs > Date.now() - 30000)) {
+                    if (
+                        parsed &&
+                        typeof parsed.access_token === 'string' &&
+                        parsed.access_token.split('.').length === 3 &&
+                        parsed.user &&
+                        parsed.user.id &&
+                        (!expMs || expMs > Date.now() - 30000)
+                    ) {
                         document.documentElement.classList.add('cctv-auth-unlocked');
                         return;
                     }

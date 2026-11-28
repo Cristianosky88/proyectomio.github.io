@@ -2,7 +2,8 @@
    MOTOR CENTRAL DE BITÁCORA Y CONTROL DE ACCESO (SUPABASE AUTH + CLOUD)
    Archivo: js/cloud-bitacora.js
    - Protege todas las páginas solicitando Usuario y Contraseña (Supabase Auth)
-   - Comparte una única instancia de cliente Supabase en todo el sitio
+   - Soporta recuperación por correo (PASSWORD_RECOVERY / token_hash) y cambio de clave
+   - Verifica validez real del JWT contra el servidor, bloqueo por inactividad y anti-fuerza bruta
    - Sincroniza automáticamente cada reporte generado con public.reportes_cctv
    ========================================================================== */
 (function () {
@@ -16,8 +17,49 @@
     const TAB_VERIFIED_KEY = 'cctv_auth_tab_verified_v1';
     const REMEMBER_PC_KEY = 'cctv_auth_remember_pc_v1';
     const SHIFT_UNTIL_KEY = 'cctv_auth_shift_until_v1';
+    const LAST_ACTIVITY_KEY = 'cctv_auth_last_activity_v1';
+    const LOGIN_THROTTLE_KEY = 'cctv_auth_throttle_v1';
     const SUPABASE_TABLE = 'reportes_cctv';
     const MAX_LOCAL_ITEMS = 250;
+    const SHIFT_DURATION_MS = 12 * 3600 * 1000;     // 12 horas máximas de turno
+    const IDLE_TIMEOUT_MS = 45 * 60 * 1000;         // 45 min de inactividad sin "Mantener sesión"
+    const RECOVERY_COOLDOWN_MS = 60 * 1000;         // 60 seg entre envíos de correo de recuperación
+
+    // Capturar estado de URL inmediatamente antes de que el SDK de Supabase limpie el hash
+    const initialRawHash = String(window.location.hash || '');
+    const initialRawSearch = String(window.location.search || '');
+    const initialSearchParams = (function () {
+        try { return new URLSearchParams(initialRawSearch); } catch (e) { return null; }
+    })();
+    const initialHashParams = (function () {
+        try {
+            const clean = initialRawHash.startsWith('#') ? initialRawHash.slice(1) : initialRawHash;
+            return new URLSearchParams(clean);
+        } catch (e) {
+            return null;
+        }
+    })();
+
+    const initialTokenHash = initialSearchParams ? (initialSearchParams.get('token_hash') || '') : '';
+    const initialQueryType = initialSearchParams ? (initialSearchParams.get('type') || '') : '';
+    const initialHashType = initialHashParams ? (initialHashParams.get('type') || '') : '';
+    const initialAuthErrorDesc = (initialHashParams && initialHashParams.get('error_description'))
+        || (initialSearchParams && initialSearchParams.get('error_description'))
+        || '';
+
+    let recoveryModeActive = (
+        initialHashType === 'recovery' ||
+        initialQueryType === 'recovery' ||
+        /[#&?]type=recovery\b/i.test(initialRawHash + initialRawSearch)
+    );
+    let pendingBannerMessage = '';
+    let pendingBannerTone = 'error'; // 'error' | 'info' | 'success'
+    let lastRecoveryRequestAt = 0;
+
+    if (initialAuthErrorDesc) {
+        pendingBannerMessage = translateAuthError(decodeURIComponent(initialAuthErrorDesc.replace(/\+/g, ' ')));
+        pendingBannerTone = 'error';
+    }
 
     // Asegurar estilos de bloqueo aun si css/global.css estaba en caché del navegador
     (function ensureCriticalLockStyle() {
@@ -51,6 +93,7 @@
     let currentSession = null;
     let initPromise = null;
     let isSyncingQueue = false;
+    let lastActivityWriteMs = 0;
     const listeners = [];
 
     function escapeHtml(str) {
@@ -62,14 +105,120 @@
             .replace(/'/g, '&#39;');
     }
 
-    function isGateTrustedInBrowser() {
+    // Limpiar tokens sensibles de la barra de direcciones tras ser procesados
+    function scrubSensitiveUrlParams() {
         try {
+            const hasSensitiveHash = /access_token=|refresh_token=|type=recovery|error_description=|error_code=/i.test(window.location.hash || '');
+            const hasSensitiveQuery = /token_hash=|code=|error_description=|type=recovery/i.test(window.location.search || '');
+            if ((hasSensitiveHash || hasSensitiveQuery) && window.history && typeof window.history.replaceState === 'function') {
+                window.history.replaceState(null, document.title, window.location.pathname);
+            }
+        } catch (e) {}
+    }
+
+    function getSafeRedirectUrl() {
+        try {
+            if (/^https?:$/i.test(window.location.protocol)) {
+                const basePath = window.location.pathname.replace(/[^/]*$/, '');
+                return window.location.origin + basePath + 'index.html';
+            }
+        } catch (e) {}
+        return 'https://cristianosky88.github.io/index.html';
+    }
+
+    // Validación de fortaleza de contraseña (mínimo 8 caracteres, al menos 1 letra y 1 número)
+    function validateStrongPassword(pwd) {
+        const s = String(pwd || '');
+        if (s.length < 8) {
+            return { ok: false, msg: 'La nueva contraseña debe tener al menos 8 caracteres.' };
+        }
+        if (s.length > 72) {
+            return { ok: false, msg: 'La contraseña no debe superar los 72 caracteres.' };
+        }
+        if (!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(s) || !/\d/.test(s)) {
+            return { ok: false, msg: 'Por seguridad, incluye al menos una letra y un número en tu contraseña.' };
+        }
+        return { ok: true, msg: '' };
+    }
+
+    function scorePasswordStrength(pwd) {
+        const s = String(pwd || '');
+        if (!s) return { level: 0, label: 'Mín. 8 caracteres, letras y números', cls: 'text-slate-400' };
+        let score = 0;
+        if (s.length >= 8) score++;
+        if (s.length >= 12) score++;
+        if (/[a-z]/.test(s) && /[A-Z]/.test(s)) score++;
+        if (/\d/.test(s)) score++;
+        if (/[^A-Za-z0-9]/.test(s)) score++;
+
+        if (s.length < 8 || !/[A-Za-z]/.test(s) || !/\d/.test(s)) {
+            return { level: 1, label: 'Débil · requiere 8+ caracteres, letras y números', cls: 'text-rose-500' };
+        }
+        if (score <= 3) {
+            return { level: 2, label: 'Aceptable · puedes sumar mayúsculas o símbolos', cls: 'text-amber-500' };
+        }
+        return { level: 3, label: 'Fuerte · contraseña segura', cls: 'text-emerald-500' };
+    }
+
+    // Control anti-fuerza bruta local
+    function getThrottleState() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(LOGIN_THROTTLE_KEY) || 'null');
+            if (parsed && typeof parsed === 'object') {
+                return {
+                    fails: Number(parsed.fails || 0),
+                    lockUntil: Number(parsed.lockUntil || 0)
+                };
+            }
+        } catch (e) {}
+        return { fails: 0, lockUntil: 0 };
+    }
+
+    function recordFailedLoginAttempt() {
+        const st = getThrottleState();
+        const fails = st.fails + 1;
+        let lockUntil = 0;
+        if (fails >= 5) {
+            const extraMultiplier = Math.min(4, fails - 4);
+            lockUntil = Date.now() + extraMultiplier * 30 * 1000;
+        }
+        try {
+            rawSetItem.call(localStorage, LOGIN_THROTTLE_KEY, JSON.stringify({ fails, lockUntil }));
+        } catch (e) {}
+        return { fails, lockUntil };
+    }
+
+    function clearFailedLoginAttempts() {
+        try {
+            localStorage.removeItem(LOGIN_THROTTLE_KEY);
+        } catch (e) {}
+    }
+
+    function touchOperatorActivity(force) {
+        const now = Date.now();
+        if (!force && (now - lastActivityWriteMs) < 15000) return;
+        lastActivityWriteMs = now;
+        try {
+            rawSetItem.call(localStorage, LAST_ACTIVITY_KEY, String(now));
+        } catch (e) {}
+    }
+
+    function isGateTrustedInBrowser() {
+        if (recoveryModeActive) return false;
+        try {
+            const remember = localStorage.getItem(REMEMBER_PC_KEY) === '1';
+            if (remember) return true;
+
             const shiftUntil = Number(localStorage.getItem(SHIFT_UNTIL_KEY) || '0');
-            return (
-                sessionStorage.getItem(TAB_VERIFIED_KEY) === '1' ||
-                localStorage.getItem(REMEMBER_PC_KEY) === '1' ||
-                shiftUntil > Date.now()
-            );
+            const tabVerified = sessionStorage.getItem(TAB_VERIFIED_KEY) === '1';
+            if (!tabVerified && shiftUntil <= Date.now()) return false;
+            if (shiftUntil > 0 && shiftUntil <= Date.now()) return false;
+
+            const lastAct = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || '0');
+            if (lastAct > 0 && (Date.now() - lastAct) > IDLE_TIMEOUT_MS) {
+                return false;
+            }
+            return true;
         } catch (e) {
             return false;
         }
@@ -77,6 +226,7 @@
 
     // Lectura rápida del token en localStorage para evitar parpadeos al cambiar de página
     function getCachedSessionUser() {
+        if (recoveryModeActive || initialAuthErrorDesc) return null;
         if (!isGateTrustedInBrowser()) return null;
         try {
             for (let i = 0; i < localStorage.length; i++) {
@@ -84,7 +234,14 @@
                 if (k && /^sb-.*-auth-token$/.test(k)) {
                     const parsed = JSON.parse(localStorage.getItem(k) || 'null');
                     const expMs = parsed && parsed.expires_at ? Number(parsed.expires_at) * 1000 : 0;
-                    if (parsed && parsed.access_token && parsed.user && (!expMs || expMs > Date.now() - 30000)) {
+                    if (
+                        parsed &&
+                        typeof parsed.access_token === 'string' &&
+                        parsed.access_token.split('.').length === 3 &&
+                        parsed.user &&
+                        parsed.user.id &&
+                        (!expMs || expMs > Date.now() - 30000)
+                    ) {
                         return parsed.user;
                     }
                 }
@@ -109,21 +266,89 @@
         if (/invalid login credentials/i.test(m)) {
             return 'Usuario o contraseña incorrectos. Verifica tus datos e intenta nuevamente.';
         }
+        if (/email logins are disabled/i.test(m)) {
+            return 'El inicio de sesión por Email está desactivado en Supabase (Authentication → Providers → Email).';
+        }
         if (/email not confirmed/i.test(m)) {
             return 'Tu cuenta aún no fue confirmada por correo electrónico.';
         }
-        if (/too many requests|rate limit/i.test(m)) {
-            return 'Demasiados intentos seguidos. Aguarda unos segundos antes de reintentar.';
+        if (/expired|invalid.*link|otp_expired/i.test(m)) {
+            return 'El enlace de recuperación expiró o ya fue utilizado. Solicita uno nuevo debajo.';
+        }
+        if (/same password|different from the old/i.test(m)) {
+            return 'La nueva contraseña debe ser diferente a la contraseña anterior.';
+        }
+        if (/weak_password|pwned|known to be weak|compromised/i.test(m)) {
+            return 'Esta contraseña aparece en filtraciones públicas conocidas. Elige una combinación más segura.';
+        }
+        if (/too many requests|rate limit|over_email_send_rate_limit|for security purposes/i.test(m)) {
+            return 'Demasiadas solicitudes seguidas. Aguarda 60 segundos antes de volver a intentar.';
         }
         if (/fetch|network|failed to load/i.test(m)) {
             return 'Sin conexión con el servidor de autenticación. Verifica tu acceso a internet.';
         }
-        return m || 'No se pudo iniciar sesión.';
+        return m || 'No se pudo completar la operación de autenticación.';
     }
 
     // =========================================================================
-    // PORTÓN GLOBAL DE AUTENTICACIÓN (#cctvAuthGateOverlay)
+    // PORTÓN GLOBAL DE AUTENTICACIÓN + RECUPERACIÓN (#cctvAuthGateOverlay)
     // =========================================================================
+    function showGateBanner(text, tone) {
+        const box = document.getElementById('cctvGateBanner');
+        if (!box) {
+            pendingBannerMessage = text || '';
+            pendingBannerTone = tone || 'error';
+            return;
+        }
+        if (!text) {
+            box.classList.add('hidden');
+            box.textContent = '';
+            return;
+        }
+        box.textContent = text;
+        if (tone === 'success') {
+            box.className = 'p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300';
+        } else if (tone === 'info') {
+            box.className = 'p-3 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-xs font-semibold text-sky-700 dark:text-sky-300';
+        } else {
+            box.className = 'p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300';
+        }
+    }
+
+    function switchGateView(viewName) {
+        const overlay = ensureAuthOverlayMounted();
+        if (!overlay) return;
+        const loginForm = document.getElementById('cctvGateForm');
+        const forgotForm = document.getElementById('cctvGateForgotForm');
+        const resetForm = document.getElementById('cctvGateResetForm');
+        const subtitle = document.getElementById('cctvGateSubtitle');
+
+        if (loginForm) loginForm.classList.toggle('hidden', viewName !== 'login');
+        if (forgotForm) forgotForm.classList.toggle('hidden', viewName !== 'forgot');
+        if (resetForm) resetForm.classList.toggle('hidden', viewName !== 'reset');
+
+        if (subtitle) {
+            if (viewName === 'forgot') subtitle.textContent = 'Recuperación segura de contraseña';
+            else if (viewName === 'reset') subtitle.textContent = 'Definir nueva contraseña de acceso';
+            else subtitle.textContent = 'Acceso exclusivo para operadores';
+        }
+
+        if (viewName === 'forgot') {
+            const loginEmail = (document.getElementById('cctvGateEmail')?.value || '').trim();
+            const forgotEmail = document.getElementById('cctvForgotEmail');
+            if (forgotEmail && loginEmail && !forgotEmail.value) {
+                forgotEmail.value = loginEmail;
+            }
+            setTimeout(() => forgotEmail && forgotEmail.focus(), 30);
+        } else if (viewName === 'reset') {
+            const newPassInp = document.getElementById('cctvResetNewPass');
+            setTimeout(() => newPassInp && newPassInp.focus(), 30);
+        } else {
+            const emailInp = document.getElementById('cctvGateEmail');
+            setTimeout(() => emailInp && !emailInp.value && emailInp.focus(), 30);
+        }
+    }
+
     function ensureAuthOverlayMounted() {
         let overlay = document.getElementById('cctvAuthGateOverlay');
         if (overlay) return overlay;
@@ -141,40 +366,97 @@
                         '</div>' +
                         '<div>' +
                             '<h2 class="text-base sm:text-lg font-bold leading-tight text-white">Centro de Reportes CCTV</h2>' +
-                            '<p class="text-[11px] text-slate-400 uppercase tracking-wider">Acceso exclusivo para operadores</p>' +
+                            '<p id="cctvGateSubtitle" class="text-[11px] text-slate-400 uppercase tracking-wider">Acceso exclusivo para operadores</p>' +
                         '</div>' +
                     '</div>' +
                     '<button type="button" id="cctvGateThemeBtn" title="Cambiar modo claro / oscuro" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">' +
                         '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' +
                     '</button>' +
                 '</div>' +
-                '<form id="cctvGateForm" class="p-6 space-y-4">' +
-                    '<div id="cctvGateError" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300"></div>' +
+
+                '<div class="px-6 pt-5">' +
+                    '<div id="cctvGateBanner" class="hidden"></div>' +
+                '</div>' +
+
+                // VISTA 1: LOGIN
+                '<form id="cctvGateForm" class="p-6 pt-4 space-y-4">' +
                     '<div>' +
                         '<label for="cctvGateEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Usuario (Correo registrado)</label>' +
-                        '<input type="email" id="cctvGateEmail" autocomplete="username" required placeholder="operador@correo.com" ' +
+                        '<input type="email" id="cctvGateEmail" autocomplete="username" required maxlength="160" placeholder="operador@correo.com" ' +
                         'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
                     '</div>' +
                     '<div>' +
                         '<div class="flex items-center justify-between mb-1.5">' +
                             '<label for="cctvGatePass" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Contraseña</label>' +
-                            '<button type="button" id="cctvGateTogglePass" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Mostrar</button>' +
+                            '<div class="flex items-center gap-3">' +
+                                '<button type="button" id="cctvGateTogglePass" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Mostrar</button>' +
+                            '</div>' +
                         '</div>' +
-                        '<input type="password" id="cctvGatePass" autocomplete="current-password" required placeholder="••••••••" ' +
+                        '<input type="password" id="cctvGatePass" autocomplete="current-password" required maxlength="72" placeholder="••••••••" ' +
                         'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
                     '</div>' +
-                    '<label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">' +
-                        '<input type="checkbox" id="cctvGateRemember" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />' +
-                        '<span>Mantener sesión iniciada al cerrar el navegador</span>' +
-                    '</label>' +
+                    '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                        '<label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">' +
+                            '<input type="checkbox" id="cctvGateRemember" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />' +
+                            '<span>Mantener sesión en este equipo</span>' +
+                        '</label>' +
+                        '<button type="button" id="cctvGateOpenForgotBtn" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">¿Olvidaste tu clave?</button>' +
+                    '</div>' +
                     '<button type="submit" id="cctvGateSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">' +
                         '<span>Ingresar al Sistema</span>' +
                     '</button>' +
-                    '<p class="text-[11px] text-center text-slate-400 dark:text-slate-500 pt-1">Autenticación cifrada mediante Supabase Auth · Sesión sincronizada</p>' +
+                    '<p class="text-[11px] text-center text-slate-400 dark:text-slate-500 pt-1">Autenticación cifrada mediante Supabase Auth · Bloqueo automático por inactividad</p>' +
+                '</form>' +
+
+                // VISTA 2: SOLICITAR RECUPERACIÓN POR EMAIL
+                '<form id="cctvGateForgotForm" class="hidden p-6 pt-4 space-y-4">' +
+                    '<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">' +
+                        'Ingresa tu correo registrado. Te enviaremos un enlace seguro de un solo uso para restablecer tu contraseña.' +
+                    '</p>' +
+                    '<div>' +
+                        '<label for="cctvForgotEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Correo del operador</label>' +
+                        '<input type="email" id="cctvForgotEmail" autocomplete="email" required maxlength="160" placeholder="operador@correo.com" ' +
+                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+                    '</div>' +
+                    '<button type="submit" id="cctvForgotSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-md transition cursor-pointer">' +
+                        'Enviar enlace de recuperación' +
+                    '</button>' +
+                    '<button type="button" id="cctvForgotBackBtn" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">' +
+                        '← Volver al inicio de sesión' +
+                    '</button>' +
+                '</form>' +
+
+                // VISTA 3: CREAR NUEVA CONTRASEÑA (PASSWORD_RECOVERY)
+                '<form id="cctvGateResetForm" class="hidden p-6 pt-4 space-y-4">' +
+                    '<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-800 dark:text-indigo-200">' +
+                        'Enlace de recuperación verificado. Define una nueva contraseña segura para tu cuenta.' +
+                    '</div>' +
+                    '<div>' +
+                        '<label for="cctvResetNewPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nueva contraseña</label>' +
+                        '<input type="password" id="cctvResetNewPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Mínimo 8 caracteres (letras y números)" ' +
+                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+                        '<p id="cctvResetStrengthHint" class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres, letras y números</p>' +
+                    '</div>' +
+                    '<div>' +
+                        '<label for="cctvResetConfirmPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Confirmar nueva contraseña</label>' +
+                        '<input type="password" id="cctvResetConfirmPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Repite la nueva contraseña" ' +
+                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+                    '</div>' +
+                    '<button type="submit" id="cctvResetSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md transition cursor-pointer">' +
+                        'Guardar Nueva Contraseña e Ingresar' +
+                    '</button>' +
+                    '<button type="button" id="cctvResetCancelBtn" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">' +
+                        'Cancelar recuperación' +
+                    '</button>' +
                 '</form>' +
             '</div>';
 
         document.body.appendChild(overlay);
+
+        if (pendingBannerMessage) {
+            showGateBanner(pendingBannerMessage, pendingBannerTone);
+            pendingBannerMessage = '';
+        }
 
         const themeBtn = document.getElementById('cctvGateThemeBtn');
         if (themeBtn) {
@@ -196,16 +478,59 @@
             });
         }
 
+        const openForgotBtn = document.getElementById('cctvGateOpenForgotBtn');
+        if (openForgotBtn) {
+            openForgotBtn.addEventListener('click', function () {
+                showGateBanner('', 'info');
+                switchGateView('forgot');
+            });
+        }
+
+        const backToLoginBtn = document.getElementById('cctvForgotBackBtn');
+        if (backToLoginBtn) {
+            backToLoginBtn.addEventListener('click', function () {
+                showGateBanner('', 'info');
+                switchGateView('login');
+            });
+        }
+
+        const resetPassInp = document.getElementById('cctvResetNewPass');
+        const resetStrengthHint = document.getElementById('cctvResetStrengthHint');
+        if (resetPassInp && resetStrengthHint) {
+            resetPassInp.addEventListener('input', function () {
+                const info = scorePasswordStrength(resetPassInp.value);
+                resetStrengthHint.textContent = info.label;
+                resetStrengthHint.className = 'text-[11px] mt-1 font-medium ' + info.cls;
+            });
+        }
+
+        const cancelResetBtn = document.getElementById('cctvResetCancelBtn');
+        if (cancelResetBtn) {
+            cancelResetBtn.addEventListener('click', async function () {
+                recoveryModeActive = false;
+                scrubSensitiveUrlParams();
+                await logoutGlobal();
+                switchGateView('login');
+            });
+        }
+
+        // SUBMIT 1: LOGIN CON PROTECCIÓN ANTI-FUERZA BRUTA
         const form = document.getElementById('cctvGateForm');
         if (form) {
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
-                const errBox = document.getElementById('cctvGateError');
+                const throttle = getThrottleState();
+                if (throttle.lockUntil > Date.now()) {
+                    const waitSec = Math.ceil((throttle.lockUntil - Date.now()) / 1000);
+                    showGateBanner(`Protección activa por intentos fallidos. Espera ${waitSec}s antes de reintentar.`, 'error');
+                    return;
+                }
+
                 const submitBtn = document.getElementById('cctvGateSubmitBtn');
-                const email = (document.getElementById('cctvGateEmail').value || '').trim();
+                const email = (document.getElementById('cctvGateEmail').value || '').trim().toLowerCase();
                 const password = document.getElementById('cctvGatePass').value || '';
 
-                errBox.classList.add('hidden');
+                showGateBanner('', 'error');
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<span>Verificando credenciales...</span>';
 
@@ -213,8 +538,7 @@
                 if (!client) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = '<span>Ingresar al Sistema</span>';
-                    errBox.textContent = 'No se pudo conectar con el servicio de autenticación. Verifica tu conexión a internet.';
-                    errBox.classList.remove('hidden');
+                    showGateBanner('No se pudo conectar con el servicio de autenticación. Verifica tu conexión a internet.', 'error');
                     return;
                 }
 
@@ -223,15 +547,23 @@
                 submitBtn.innerHTML = '<span>Ingresar al Sistema</span>';
 
                 if (error || !data?.session) {
-                    errBox.textContent = translateAuthError(error ? error.message : '');
-                    errBox.classList.remove('hidden');
+                    const failInfo = recordFailedLoginAttempt();
+                    let errMsg = translateAuthError(error ? error.message : '');
+                    if (failInfo.lockUntil > Date.now()) {
+                        const waitSec = Math.ceil((failInfo.lockUntil - Date.now()) / 1000);
+                        errMsg += ` (Bloqueo temporal preventivo por ${waitSec}s).`;
+                    }
+                    showGateBanner(errMsg, 'error');
                     return;
                 }
 
+                clearFailedLoginAttempts();
+                recoveryModeActive = false;
                 currentSession = data.session;
                 try {
                     sessionStorage.setItem(TAB_VERIFIED_KEY, '1');
-                    rawSetItem.call(localStorage, SHIFT_UNTIL_KEY, String(Date.now() + 12 * 3600 * 1000));
+                    rawSetItem.call(localStorage, SHIFT_UNTIL_KEY, String(Date.now() + SHIFT_DURATION_MS));
+                    touchOperatorActivity(true);
                     const remember = Boolean(document.getElementById('cctvGateRemember')?.checked);
                     rawSetItem.call(localStorage, REMEMBER_PC_KEY, remember ? '1' : '0');
                 } catch (errStorage) {}
@@ -241,11 +573,246 @@
             });
         }
 
+        // SUBMIT 2: ENVIAR ENLACE DE RECUPERACIÓN
+        const forgotForm = document.getElementById('cctvGateForgotForm');
+        if (forgotForm) {
+            forgotForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const now = Date.now();
+                if (now - lastRecoveryRequestAt < RECOVERY_COOLDOWN_MS) {
+                    const sec = Math.ceil((RECOVERY_COOLDOWN_MS - (now - lastRecoveryRequestAt)) / 1000);
+                    showGateBanner(`Ya se envió una solicitud reciente. Aguarda ${sec}s antes de pedir otro correo.`, 'info');
+                    return;
+                }
+
+                const email = (document.getElementById('cctvForgotEmail').value || '').trim().toLowerCase();
+                if (!email) return;
+
+                const btn = document.getElementById('cctvForgotSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Enviando enlace seguro...';
+                showGateBanner('', 'info');
+
+                const client = await ensureSupabaseReady();
+                if (!client) {
+                    btn.disabled = false;
+                    btn.textContent = 'Enviar enlace de recuperación';
+                    showGateBanner('No se pudo conectar con Supabase Auth. Verifica tu conexión a internet.', 'error');
+                    return;
+                }
+
+                const { error } = await client.auth.resetPasswordForEmail(email, {
+                    redirectTo: getSafeRedirectUrl()
+                });
+
+                btn.disabled = false;
+                btn.textContent = 'Enviar enlace de recuperación';
+
+                if (error) {
+                    showGateBanner(translateAuthError(error.message), 'error');
+                    return;
+                }
+
+                lastRecoveryRequestAt = Date.now();
+                showGateBanner(
+                    'Si el correo pertenece a un operador registrado, recibirás en breve un enlace para restablecer tu clave (revisa también Correo no deseado / Spam).',
+                    'success'
+                );
+            });
+        }
+
+        // SUBMIT 3: GUARDAR NUEVA CONTRASEÑA DESDE ENLACE DE RECUPERACIÓN
+        const resetForm = document.getElementById('cctvGateResetForm');
+        if (resetForm) {
+            resetForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const newPassword = document.getElementById('cctvResetNewPass').value || '';
+                const confirmPassword = document.getElementById('cctvResetConfirmPass').value || '';
+
+                if (newPassword !== confirmPassword) {
+                    showGateBanner('Las contraseñas no coinciden. Verifica ambos campos.', 'error');
+                    return;
+                }
+
+                const check = validateStrongPassword(newPassword);
+                if (!check.ok) {
+                    showGateBanner(check.msg, 'error');
+                    return;
+                }
+
+                const btn = document.getElementById('cctvResetSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Actualizando contraseña...';
+                showGateBanner('', 'error');
+
+                const client = await ensureSupabaseReady();
+                if (!client) {
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Nueva Contraseña e Ingresar';
+                    showGateBanner('Sin conexión con Supabase Auth.', 'error');
+                    return;
+                }
+
+                const { data, error } = await client.auth.updateUser({ password: newPassword });
+                btn.disabled = false;
+                btn.textContent = 'Guardar Nueva Contraseña e Ingresar';
+
+                if (error) {
+                    showGateBanner(translateAuthError(error.message), 'error');
+                    return;
+                }
+
+                recoveryModeActive = false;
+                clearFailedLoginAttempts();
+                scrubSensitiveUrlParams();
+                document.getElementById('cctvResetNewPass').value = '';
+                document.getElementById('cctvResetConfirmPass').value = '';
+
+                const { data: sessionData } = await client.auth.getSession();
+                currentSession = sessionData?.session || currentSession;
+                const userEmail = data?.user?.email || currentSession?.user?.email || '';
+
+                try {
+                    sessionStorage.setItem(TAB_VERIFIED_KEY, '1');
+                    rawSetItem.call(localStorage, SHIFT_UNTIL_KEY, String(Date.now() + SHIFT_DURATION_MS));
+                    touchOperatorActivity(true);
+                } catch (errS) {}
+
+                switchGateView('login');
+                applyGateState(true, userEmail);
+                showCapturePillCustom('🔐 Contraseña actualizada con éxito');
+                syncPendingToCloud();
+            });
+        }
+
+        if (recoveryModeActive) {
+            switchGateView('reset');
+        } else if (initialAuthErrorDesc) {
+            switchGateView('forgot');
+        }
+
         return overlay;
     }
 
+    // =========================================================================
+    // MODAL DE CAMBIO DE CONTRASEÑA PARA OPERADORES CON SESIÓN ACTIVA
+    // =========================================================================
+    function openChangePasswordModal() {
+        let modal = document.getElementById('cctvChangePassModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'cctvChangePassModal';
+            modal.className = 'no-print fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4';
+            modal.innerHTML =
+                '<div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">' +
+                    '<div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">' +
+                        '<h3 class="text-sm font-bold text-slate-900 dark:text-white">🔐 Cambiar Contraseña de Operador</h3>' +
+                        '<button type="button" id="cctvCloseChangePassBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs font-bold cursor-pointer">✕</button>' +
+                    '</div>' +
+                    '<div id="cctvChangePassAlert" class="hidden"></div>' +
+                    '<form id="cctvChangePassForm" class="space-y-3">' +
+                        '<div>' +
+                            '<label for="cctvChgNewPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nueva contraseña</label>' +
+                            '<input type="password" id="cctvChgNewPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Mín. 8 caracteres, letras y números" ' +
+                            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+                            '<p id="cctvChgPassHint" class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres, letras y números</p>' +
+                        '</div>' +
+                        '<div>' +
+                            '<label for="cctvChgConfirmPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Confirmar nueva contraseña</label>' +
+                            '<input type="password" id="cctvChgConfirmPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Repite la nueva contraseña" ' +
+                            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+                        '</div>' +
+                        '<div class="flex justify-end gap-2 pt-2">' +
+                            '<button type="button" id="cctvCancelChangePassBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">Cancelar</button>' +
+                            '<button type="submit" id="cctvSubmitChangePassBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">Actualizar Contraseña</button>' +
+                        '</div>' +
+                    '</form>' +
+                '</div>';
+            document.body.appendChild(modal);
+
+            const closeFn = function () {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.getElementById('cctvChangePassForm')?.reset();
+                document.getElementById('cctvChangePassAlert')?.classList.add('hidden');
+            };
+
+            document.getElementById('cctvCloseChangePassBtn').addEventListener('click', closeFn);
+            document.getElementById('cctvCancelChangePassBtn').addEventListener('click', closeFn);
+
+            const chgInput = document.getElementById('cctvChgNewPass');
+            const chgHint = document.getElementById('cctvChgPassHint');
+            chgInput.addEventListener('input', function () {
+                const info = scorePasswordStrength(chgInput.value);
+                chgHint.textContent = info.label;
+                chgHint.className = 'text-[11px] mt-1 font-medium ' + info.cls;
+            });
+
+            document.getElementById('cctvChangePassForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const alertBox = document.getElementById('cctvChangePassAlert');
+                const p1 = document.getElementById('cctvChgNewPass').value || '';
+                const p2 = document.getElementById('cctvChgConfirmPass').value || '';
+
+                const showModalMsg = function (txt, ok) {
+                    alertBox.textContent = txt;
+                    alertBox.className = ok
+                        ? 'p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300'
+                        : 'p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300';
+                };
+
+                if (p1 !== p2) {
+                    showModalMsg('Las contraseñas no coinciden.', false);
+                    return;
+                }
+                const chk = validateStrongPassword(p1);
+                if (!chk.ok) {
+                    showModalMsg(chk.msg, false);
+                    return;
+                }
+
+                const btn = document.getElementById('cctvSubmitChangePassBtn');
+                btn.disabled = true;
+                btn.textContent = 'Guardando...';
+
+                const client = await ensureSupabaseReady();
+                if (!client) {
+                    btn.disabled = false;
+                    btn.textContent = 'Actualizar Contraseña';
+                    showModalMsg('Sin conexión con Supabase Auth.', false);
+                    return;
+                }
+
+                const { error } = await client.auth.updateUser({ password: p1 });
+                btn.disabled = false;
+                btn.textContent = 'Actualizar Contraseña';
+
+                if (error) {
+                    showModalMsg(translateAuthError(error.message), false);
+                    return;
+                }
+
+                closeFn();
+                showCapturePillCustom('🔐 Contraseña actualizada correctamente');
+            });
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('cctvChgNewPass')?.focus(), 30);
+    }
+
+    async function openRecoveryPrompt(prefillEmail) {
+        await logoutGlobal();
+        const emailInp = document.getElementById('cctvForgotEmail');
+        if (emailInp && prefillEmail) {
+            emailInp.value = String(prefillEmail).trim();
+        }
+        switchGateView('forgot');
+    }
+
     function applyGateState(unlocked, email) {
-        if (unlocked) {
+        if (unlocked && !recoveryModeActive) {
             document.documentElement.classList.add('cctv-auth-unlocked');
             const overlay = document.getElementById('cctvAuthGateOverlay');
             if (overlay) overlay.classList.add('hidden');
@@ -256,19 +823,20 @@
             const overlay = ensureAuthOverlayMounted();
             if (overlay) {
                 overlay.classList.remove('hidden');
-                setTimeout(() => {
-                    const emailInp = document.getElementById('cctvGateEmail');
-                    if (emailInp && !emailInp.value) emailInp.focus();
-                }, 40);
+                if (recoveryModeActive) {
+                    switchGateView('reset');
+                }
             }
         }
     }
 
-    async function logoutGlobal() {
+    async function logoutGlobal(reasonMsg) {
+        recoveryModeActive = false;
         try {
             sessionStorage.removeItem(TAB_VERIFIED_KEY);
             localStorage.removeItem(REMEMBER_PC_KEY);
             localStorage.removeItem(SHIFT_UNTIL_KEY);
+            localStorage.removeItem(LAST_ACTIVITY_KEY);
         } catch (e) {}
         try {
             const client = await ensureSupabaseReady();
@@ -278,14 +846,36 @@
         } catch (e) {}
         currentSession = null;
         applyGateState(false, '');
+        if (reasonMsg) {
+            showGateBanner(reasonMsg, 'info');
+            switchGateView('login');
+        }
         notifyListeners();
     }
 
-    // Pre-desbloqueo instantáneo si ya existe un token vigente en localStorage
+    // Pre-desbloqueo instantáneo solo si existe un JWT bien formado y NO estamos en recuperación
     const initialCachedUser = getCachedSessionUser();
     if (initialCachedUser) {
         document.documentElement.classList.add('cctv-auth-unlocked');
     }
+
+    // =========================================================================
+    // VIGILANCIA DE INACTIVIDAD Y VENCIMIENTO DE TURNO
+    // =========================================================================
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+        window.addEventListener(evtName, () => {
+            if (currentSession?.user && !recoveryModeActive) {
+                touchOperatorActivity(false);
+            }
+        }, { passive: true });
+    });
+
+    setInterval(() => {
+        if (!currentSession?.user || recoveryModeActive) return;
+        if (!isGateTrustedInBrowser()) {
+            logoutGlobal('Tu sesión se bloqueó automáticamente por inactividad o fin de turno.');
+        }
+    }, 30000);
 
     // =========================================================================
     // UTILIDADES Y MOTOR DE BITÁCORA
@@ -425,10 +1015,8 @@
         return meta.modulo;
     }
 
-    function showCapturePill(cloudSaved) {
-        const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
-        if (page === 'bitacora.html') return;
-
+    function showCapturePillCustom(messageText, showBitacoraLink) {
+        if (!document.body) return;
         let pill = document.getElementById('cctvBitacoraAutoPill');
         if (!pill) {
             pill = document.createElement('div');
@@ -437,11 +1025,14 @@
             document.body.appendChild(pill);
         }
 
-        const badgeTxt = cloudSaved ? '☁️ Guardado en Bitácora Nube' : '💾 Guardado en Bitácora de Turno';
+        const linkHtml = showBitacoraLink
+            ? '<a href="bitacora.html" class="underline text-indigo-300 hover:text-white font-semibold">Ver Bitácora</a>'
+            : '';
+
         pill.innerHTML =
             '<div class="bg-slate-900 text-white border border-slate-700 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs">' +
-                '<span class="font-semibold text-emerald-400">' + escapeHtml(badgeTxt) + '</span>' +
-                '<a href="bitacora.html" class="underline text-indigo-300 hover:text-white font-semibold">Ver Bitácora</a>' +
+                '<span class="font-semibold text-emerald-400">' + escapeHtml(messageText) + '</span>' +
+                linkHtml +
             '</div>';
 
         requestAnimationFrame(() => {
@@ -454,6 +1045,13 @@
             pill.classList.remove('opacity-100', 'translate-y-0');
             pill.classList.add('opacity-0', 'translate-y-4');
         }, 3200);
+    }
+
+    function showCapturePill(cloudSaved) {
+        const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
+        if (page === 'bitacora.html') return;
+        const badgeTxt = cloudSaved ? '☁️ Guardado en Bitácora Nube' : '💾 Guardado en Bitácora de Turno';
+        showCapturePillCustom(badgeTxt, true);
     }
 
     function loadScriptOnce(src) {
@@ -476,18 +1074,52 @@
         });
     }
 
+    // Seguridad: js/supabase-config.js siempre tiene prioridad absoluta sobre localStorage
+    // para impedir que terceros redirijan el login a un servidor Supabase ajeno
+    function isValidSupabaseHttpsUrl(u) {
+        return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(String(u || '').trim());
+    }
+
     function getSupabaseCreds() {
+        if (window.SUPABASE_CONFIG && isValidSupabaseHttpsUrl(window.SUPABASE_CONFIG.url) && window.SUPABASE_CONFIG.anonKey) {
+            const officialUrl = window.SUPABASE_CONFIG.url.trim().replace(/\/+$/, '');
+            const officialKey = window.SUPABASE_CONFIG.anonKey.trim();
+            try {
+                const raw = localStorage.getItem(STORAGE_SUPA_CREDS_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (!p || String(p.url || '').trim().replace(/\/+$/, '') !== officialUrl) {
+                        localStorage.removeItem(STORAGE_SUPA_CREDS_KEY);
+                    }
+                }
+            } catch (e) {}
+            return { url: officialUrl, anonKey: officialKey };
+        }
         try {
             const raw = localStorage.getItem(STORAGE_SUPA_CREDS_KEY);
             if (raw) {
                 const p = JSON.parse(raw);
-                if (p && p.url && p.anonKey) return { url: p.url, anonKey: p.anonKey };
+                if (p && isValidSupabaseHttpsUrl(p.url) && p.anonKey) {
+                    return { url: p.url.trim().replace(/\/+$/, ''), anonKey: String(p.anonKey).trim() };
+                }
             }
         } catch (e) {}
-        if (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.anonKey) {
-            return { url: window.SUPABASE_CONFIG.url, anonKey: window.SUPABASE_CONFIG.anonKey };
-        }
         return { url: '', anonKey: '' };
+    }
+
+    async function verifyActiveUserOnServer(client) {
+        if (!client || !navigator.onLine || recoveryModeActive) return;
+        try {
+            const { data, error } = await client.auth.getUser();
+            if (error || !data?.user) {
+                const status = error && Number(error.status || 0);
+                if (status === 401 || status === 403 || /invalid|expired|not_found|jwt/i.test(String(error?.message || ''))) {
+                    await logoutGlobal('Tu sesión venció o fue revocada. Ingresa nuevamente.');
+                }
+            }
+        } catch (e) {
+            // Fallo transitorio de red: mantener sesión local vigente hasta reconectar
+        }
     }
 
     async function ensureSupabaseReady() {
@@ -505,7 +1137,7 @@
                 }
                 const creds = getSupabaseCreds();
                 if (!creds.url || !creds.anonKey) {
-                    if (!getCachedSessionUser()) applyGateState(false, '');
+                    applyGateState(false, '');
                     return null;
                 }
 
@@ -513,25 +1145,33 @@
                     await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
                 }
                 if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-                    if (!getCachedSessionUser()) applyGateState(false, '');
+                    applyGateState(false, '');
                     return null;
                 }
 
                 supabaseClient = window.__cctvSupabaseClientSingleton || window.supabase.createClient(creds.url, creds.anonKey);
                 window.__cctvSupabaseClientSingleton = supabaseClient;
 
-                const { data } = await supabaseClient.auth.getSession();
-                currentSession = data?.session || null;
-
-                if (currentSession?.user && isGateTrustedInBrowser()) {
-                    applyGateState(true, currentSession.user.email || '');
-                } else {
-                    // Si había una sesión vieja de días anteriores sin marcar "Mantener sesión", exigir login explícito
-                    applyGateState(false, '');
-                }
-
-                supabaseClient.auth.onAuthStateChange((_eventName, session) => {
+                // Registrar listener antes de verificar OTP/sesión para capturar PASSWORD_RECOVERY
+                supabaseClient.auth.onAuthStateChange((eventName, session) => {
                     currentSession = session || null;
+
+                    if (eventName === 'PASSWORD_RECOVERY') {
+                        recoveryModeActive = true;
+                        scrubSensitiveUrlParams();
+                        applyGateState(false, '');
+                        switchGateView('reset');
+                        notifyListeners();
+                        return;
+                    }
+
+                    if (recoveryModeActive) {
+                        applyGateState(false, '');
+                        switchGateView('reset');
+                        notifyListeners();
+                        return;
+                    }
+
                     if (currentSession?.user && isGateTrustedInBrowser()) {
                         applyGateState(true, currentSession.user.email || '');
                         syncPendingToCloud();
@@ -541,14 +1181,63 @@
                     notifyListeners();
                 });
 
+                // Si llegó un token_hash de recuperación PKCE por query string, canjearlo ahora
+                if (initialTokenHash && initialQueryType === 'recovery') {
+                    recoveryModeActive = true;
+                    const { data: otpData, error: otpErr } = await supabaseClient.auth.verifyOtp({
+                        type: 'recovery',
+                        token_hash: initialTokenHash
+                    });
+                    scrubSensitiveUrlParams();
+                    if (otpErr) {
+                        recoveryModeActive = false;
+                        applyGateState(false, '');
+                        showGateBanner(translateAuthError(otpErr.message), 'error');
+                        switchGateView('forgot');
+                        return supabaseClient;
+                    }
+                    currentSession = otpData?.session || currentSession;
+                    applyGateState(false, '');
+                    switchGateView('reset');
+                    return supabaseClient;
+                }
+
+                const { data } = await supabaseClient.auth.getSession();
+                currentSession = data?.session || null;
+
+                if (initialAuthErrorDesc) {
+                    scrubSensitiveUrlParams();
+                }
+
+                if (recoveryModeActive) {
+                    scrubSensitiveUrlParams();
+                    if (currentSession?.user) {
+                        applyGateState(false, '');
+                        switchGateView('reset');
+                    } else {
+                        recoveryModeActive = false;
+                        applyGateState(false, '');
+                        showGateBanner('El enlace de recuperación expiró o ya fue utilizado. Solicita uno nuevo aquí.', 'error');
+                        switchGateView('forgot');
+                    }
+                    return supabaseClient;
+                }
+
+                if (currentSession?.user && isGateTrustedInBrowser()) {
+                    applyGateState(true, currentSession.user.email || '');
+                    verifyActiveUserOnServer(supabaseClient);
+                } else {
+                    applyGateState(false, '');
+                }
+
                 notifyListeners();
-                if (currentSession?.user) {
+                if (currentSession?.user && !recoveryModeActive) {
                     syncPendingToCloud();
                 }
                 return supabaseClient;
             } catch (e) {
                 const cached = getCachedSessionUser();
-                if (cached) {
+                if (cached && !recoveryModeActive) {
                     applyGateState(true, cached.email || '');
                 } else {
                     applyGateState(false, '');
@@ -564,21 +1253,21 @@
 
     async function pushSingleItemToCloud(item) {
         const client = await ensureSupabaseReady();
-        if (!client || !currentSession?.user) return false;
+        if (!client || !currentSession?.user || recoveryModeActive) return false;
 
         const payload = {
             created_by: currentSession.user.id,
             operator_email: currentSession.user.email || '',
-            client_uid: item.client_uid,
+            client_uid: String(item.client_uid || '').slice(0, 128),
             fecha_reporte: item.fecha_reporte || todayISO(),
-            hora_evento: item.hora_evento || '',
-            categoria: item.categoria || 'General',
-            modulo: item.modulo || '',
-            origen_archivo: item.origen_archivo || '',
-            sala: item.sala || 'General',
-            referencia: item.referencia || '',
-            acta_texto: item.acta_texto || '',
-            notas: item.notas || '',
+            hora_evento: String(item.hora_evento || '').slice(0, 30),
+            categoria: String(item.categoria || 'General').slice(0, 100),
+            modulo: String(item.modulo || '').slice(0, 150),
+            origen_archivo: String(item.origen_archivo || '').slice(0, 150),
+            sala: String(item.sala || 'General').slice(0, 150),
+            referencia: String(item.referencia || '').slice(0, 500),
+            acta_texto: String(item.acta_texto || '').slice(0, 50000),
+            notas: String(item.notas || '').slice(0, 4000),
             es_compartido: item.es_compartido !== false,
             datos_extra: item.datos_extra || {}
         };
@@ -607,7 +1296,7 @@
     }
 
     async function syncPendingToCloud() {
-        if (isSyncingQueue || !navigator.onLine) return { uploaded: 0 };
+        if (isSyncingQueue || !navigator.onLine || recoveryModeActive) return { uploaded: 0 };
         const client = await ensureSupabaseReady();
         if (!client || !currentSession?.user) return { uploaded: 0 };
 
@@ -621,16 +1310,16 @@
             const payloads = pending.map(item => ({
                 created_by: currentSession.user.id,
                 operator_email: currentSession.user.email || '',
-                client_uid: item.client_uid,
+                client_uid: String(item.client_uid || '').slice(0, 128),
                 fecha_reporte: item.fecha_reporte || todayISO(),
-                hora_evento: item.hora_evento || '',
-                categoria: item.categoria || 'General',
-                modulo: item.modulo || '',
-                origen_archivo: item.origen_archivo || '',
-                sala: item.sala || 'General',
-                referencia: item.referencia || '',
-                acta_texto: item.acta_texto || '',
-                notas: item.notas || '',
+                hora_evento: String(item.hora_evento || '').slice(0, 30),
+                categoria: String(item.categoria || 'General').slice(0, 100),
+                modulo: String(item.modulo || '').slice(0, 150),
+                origen_archivo: String(item.origen_archivo || '').slice(0, 150),
+                sala: String(item.sala || 'General').slice(0, 150),
+                referencia: String(item.referencia || '').slice(0, 500),
+                acta_texto: String(item.acta_texto || '').slice(0, 50000),
+                notas: String(item.notas || '').slice(0, 4000),
                 es_compartido: item.es_compartido !== false,
                 datos_extra: item.datos_extra || {}
             }));
@@ -667,7 +1356,7 @@
     async function registrar(datos, silentPill) {
         if (!datos || !datos.acta_texto || !String(datos.acta_texto).trim()) return null;
 
-        const actaLimpia = String(datos.acta_texto).trim();
+        const actaLimpia = String(datos.acta_texto).trim().slice(0, 50000);
         const list = getLocalEntries();
 
         if (list.length > 0 && list[0].acta_texto === actaLimpia && (Date.now() - (list[0].timestamp_ms || 0)) < 90000) {
@@ -681,14 +1370,14 @@
             timestamp_ms: Date.now(),
             created_at: new Date().toISOString(),
             fecha_reporte: datos.fecha_reporte || todayISO(),
-            hora_evento: datos.hora_evento || extractHoraFromEntry({}, actaLimpia),
-            categoria: datos.categoria || 'General',
-            modulo: datos.modulo || 'Reporte CCTV',
-            origen_archivo: datos.origen_archivo || (window.location.pathname.split('/').pop() || ''),
-            sala: inferSalaFromText(actaLimpia, datos.sala || ''),
-            referencia: datos.referencia || datos.modulo || 'Reporte CCTV',
+            hora_evento: String(datos.hora_evento || extractHoraFromEntry({}, actaLimpia)).slice(0, 30),
+            categoria: String(datos.categoria || 'General').slice(0, 100),
+            modulo: String(datos.modulo || 'Reporte CCTV').slice(0, 150),
+            origen_archivo: String(datos.origen_archivo || (window.location.pathname.split('/').pop() || '')).slice(0, 150),
+            sala: String(inferSalaFromText(actaLimpia, datos.sala || '')).slice(0, 150),
+            referencia: String(datos.referencia || datos.modulo || 'Reporte CCTV').slice(0, 500),
             acta_texto: actaLimpia,
-            notas: datos.notas || '',
+            notas: String(datos.notas || '').slice(0, 4000),
             es_compartido: datos.es_compartido !== undefined ? Boolean(datos.es_compartido) : getSharePreference(),
             operator_email: currentSession?.user?.email || '',
             datos_extra: datos.datos_extra || {}
@@ -746,6 +1435,9 @@
     };
 
     window.addEventListener('online', () => {
+        if (supabaseClient && currentSession?.user) {
+            verifyActiveUserOnServer(supabaseClient);
+        }
         syncPendingToCloud();
     });
 
@@ -753,7 +1445,7 @@
     window.addEventListener('storage', (e) => {
         if (e.key && /^sb-.*-auth-token$/.test(e.key)) {
             const cached = getCachedSessionUser();
-            if (cached) {
+            if (cached && !recoveryModeActive) {
                 applyGateState(true, cached.email || '');
             } else {
                 currentSession = null;
@@ -764,6 +1456,8 @@
 
     window.CCTVAuthGate = {
         logout: logoutGlobal,
+        openChangePasswordModal,
+        openRecoveryPrompt,
         isUnlocked: () => document.documentElement.classList.contains('cctv-auth-unlocked')
     };
 
@@ -778,6 +1472,8 @@
         setSharePreference,
         ensureSupabaseReady,
         syncPendingToCloud,
+        openChangePasswordModal,
+        openRecoveryPrompt,
         logout: logoutGlobal,
         getSession: () => currentSession,
         getClient: () => supabaseClient,
@@ -788,7 +1484,7 @@
 
     function bootGateAndBitacora() {
         const cached = getCachedSessionUser();
-        if (cached) {
+        if (cached && !recoveryModeActive) {
             applyGateState(true, cached.email || '');
         } else {
             ensureAuthOverlayMounted();

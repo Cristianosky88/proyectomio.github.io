@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Control de Asistencia y Auditoría CCTV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -35,6 +36,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
+  <script src="js/cloud-bitacora.js"></script>
 </head>
 
 <body
@@ -560,25 +562,41 @@
             </div>
 
             <div id="contenedorCampoCamara" class="relative">
-              <label for="inputCamara"
-                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Cámara (CCTV)</label>
+              <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                <label for="inputCamara"
+                  class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Cámara(s) CCTV</label>
+                <div class="flex items-center gap-1.5">
+                  <span id="badgeCantCamarasForm"
+                    class="hidden px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-bold">2 cám.</span>
+                  <button type="button" onclick="fijarCamaraActualYSumarOtra()"
+                    class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    title="Fijar esta cámara y escribir otra que enfoque el mismo suceso">
+                    + Otra cám.
+                  </button>
+                </div>
+              </div>
               <div class="flex items-stretch">
                 <input type="text" id="inputCamara" autocomplete="off"
-                  onfocus="this.select()"
+                  onfocus="alEnfocarInputCamara(this)"
                   oninput="alEscribirInputCamara(false, event)"
                   onchange="alEscribirInputCamara(true, event)"
                   onblur="alSalirInputCamara()"
                   onkeydown="teclaInputCamara(event)"
-                  placeholder="Escribe N° (ej: 412) y se elige sola" required
+                  placeholder="N° (ej: 205, 15) · usa , o + para varias"
                   class="w-full min-w-0 rounded-l-xl border border-r-0 border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-indigo-500 outline-none" />
+                <button type="button" onclick="fijarCamaraActualYSumarOtra()"
+                  class="shrink-0 px-2.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950/80 border-y border-r border-slate-300 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition cursor-pointer"
+                  title="Sumar esta cámara al suceso y agregar otra (también puedes separar con coma o +)">
+                  ➕
+                </button>
                 <button type="button" onclick="abrirSelectorCamaras()"
                   class="shrink-0 px-3 py-2.5 rounded-r-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
-                  title="Elegir Casino → DVR → Cámara">
+                  title="Elegir una o varias cámaras del catálogo (Casino → DVR → Cámara)">
                   📹 Elegir
                 </button>
               </div>
               <div id="dropdownSugerenciasCamara"
-                class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-64 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
               </div>
             </div>
 
@@ -595,6 +613,19 @@
               <input type="time" id="inputFin" required
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2.5 text-xs font-mono-nums text-slate-900 dark:text-white focus:border-indigo-500 outline-none" />
             </div>
+          </div>
+
+          <!-- Barra de cámaras múltiples fijadas en este suceso -->
+          <div id="barraCamarasExtraForm"
+            class="hidden rounded-xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-300">📹 Cámaras del suceso:</span>
+              <div id="chipsCamarasFormulario" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <button type="button" onclick="limpiarCamarasExtraFormulario()"
+              class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer shrink-0">
+              Quitar todas
+            </button>
           </div>
 
           <!-- Fila 2: Sector / Observación amplia + Botón Extraer DVR + Botón Añadir -->
@@ -678,8 +709,31 @@
 
           <div id="bloqueSectorArmador" class="space-y-1.5">
             <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Sector (clic para asignar
-              sector y cámara):</span>
+              sector y cámara principal):</span>
             <div id="botonesSectoresArmador" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <div class="pt-2 border-t border-indigo-200/70 dark:border-indigo-800/60 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">📹 Cámaras que enfocan este suceso (puedes sumar varias):</span>
+              <button type="button" onclick="abrirSelectorCamaras()"
+                class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                Abrir catálogo CCTV
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="chipsCamarasEnArmador" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="flex items-stretch flex-1 min-w-[210px] max-w-xs">
+                <input type="text" id="inputSumarCamaraArmador" autocomplete="off"
+                  onkeydown="teclaSumarCamaraArmador(event)"
+                  placeholder="Sumar N° cám. (ej: 102, 205, 15) + Enter"
+                  class="w-full rounded-l-lg border border-r-0 border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:border-indigo-500 outline-none" />
+                <button type="button" onclick="sumarCamaraDesdeInputArmador()"
+                  class="px-2.5 py-1.5 rounded-r-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                  + Cámara
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1207,10 +1261,16 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ya puedes subir, actualizar y consultar
                 auditorías desde cualquier PC.</p>
             </div>
-            <button type="button" onclick="cerrarSesionSupabase()"
-              class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition cursor-pointer">
-              Cerrar Sesión
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="cerrarModalSupabase(); window.CCTVAuthGate && window.CCTVAuthGate.openChangePasswordModal()"
+                class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
+                🔐 Cambiar Contraseña
+              </button>
+              <button type="button" onclick="cerrarSesionSupabase()"
+                class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition cursor-pointer">
+                Cerrar Sesión
+              </button>
+            </div>
           </div>
 
           <!-- Formulario de Login -->
@@ -1219,20 +1279,20 @@
             <div>
               <h4 class="text-sm font-bold text-slate-800 dark:text-white">Acceso de Operadores CCTV</h4>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Protegido con Row Level Security (RLS).
-                Ingresa con el usuario creado en Supabase Authentication.</p>
+                Ingresa con tu usuario autorizado en Supabase Authentication.</p>
             </div>
 
             <div>
               <label for="supaEmail" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Correo
                 del Operador</label>
-              <input type="email" id="supaEmail" required autocomplete="username" placeholder="operador@casino.com"
+              <input type="email" id="supaEmail" required maxlength="160" autocomplete="username" placeholder="operador@casino.com"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500" />
             </div>
 
             <div>
               <label for="supaPassword"
                 class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Contraseña</label>
-              <input type="password" id="supaPassword" required autocomplete="current-password" placeholder="••••••••"
+              <input type="password" id="supaPassword" required maxlength="72" autocomplete="current-password" placeholder="••••••••"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500" />
             </div>
 
@@ -1241,13 +1301,12 @@
                 class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                 Iniciar Sesión
               </button>
-              <button type="button" id="btnRegisterSupa" onclick="registrarOperadorSupabase()"
+              <button type="button" id="btnRegisterSupa" onclick="cerrarModalSupabase(); window.CCTVAuthGate && window.CCTVAuthGate.openRecoveryPrompt(document.getElementById('supaEmail').value)"
                 class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition cursor-pointer">
-                Crear Cuenta Nueva
+                ¿Olvidaste tu clave?
               </button>
             </div>
-            <p class="text-[11px] text-slate-400 text-center">Cada operador ve y administra únicamente sus propias
-              auditorías.</p>
+            <p class="text-[11px] text-slate-400 text-center">El alta de operadores se gestiona desde el panel de Supabase.</p>
           </form>
         </div>
 
@@ -1467,6 +1526,7 @@
     let metaMinutos = META_MINUTOS_DEFAULT;
     let registros = [];
     let editandoIndex = null;
+    let camarasSeleccionadasForm = [];
     let ultimoRespaldo = null;
     let toastTimer = null;
 
@@ -1613,6 +1673,7 @@
           tipo: document.getElementById('inputTipo')?.value || 'ASISTE',
           dvr: document.getElementById('inputDvr')?.value || 'DVR 1',
           camara: document.getElementById('inputCamara')?.value || '',
+          camarasExtra: camarasSeleccionadasForm,
           inicio: document.getElementById('inputInicio')?.value || '',
           fin: document.getElementById('inputFin')?.value || '',
           detalle: document.getElementById('inputDetalle')?.value || '',
@@ -1646,7 +1707,11 @@
 
         if (d.categoria) document.getElementById('inputCategoria').value = d.categoria;
         if (d.tipo) document.getElementById('inputTipo').value = d.tipo;
-        if (d.camara) document.getElementById('inputCamara').value = d.camara;
+        if (Array.isArray(d.camarasExtra)) {
+          camarasSeleccionadasForm = d.camarasExtra.filter(x => x && x.camara);
+        }
+        if (d.camara !== undefined) document.getElementById('inputCamara').value = d.camara;
+        renderizarChipsCamarasFormulario();
         if (d.inicio) document.getElementById('inputInicio').value = d.inicio;
         if (d.fin) document.getElementById('inputFin').value = d.fin;
         if (d.detalle) document.getElementById('inputDetalle').value = d.detalle;
@@ -2041,11 +2106,13 @@
         }
 
         // Aplicar filtro visual en tablas (sin alterar KPIs globales)
-        if (qDvr !== 'TODOS' && (reg.dvr || '') !== qDvr) return;
+        const listaCamsReg = obtenerListaCamarasRegistro(reg);
+        if (qDvr !== 'TODOS' && !listaCamsReg.some(c => (c.dvr || '') === qDvr)) return;
         if (qCat !== 'TODAS' && reg.categoria !== qCat) return;
         if (soloDvr && !reg.bajarVideo) return;
         if (qTexto) {
-          const buscable = `${reg.inicio} ${reg.fin} ${reg.dvr || ''} ${reg.camara} ${reg.categoria} ${reg.detalle}`.toLowerCase();
+          const camsTxt = listaCamsReg.map(c => `${c.dvr || ''} ${c.camara}`).join(' ');
+          const buscable = `${reg.inicio} ${reg.fin} ${camsTxt} ${reg.dvr || ''} ${reg.camara} ${reg.categoria} ${reg.detalle}`.toLowerCase();
           if (!buscable.includes(qTexto)) return;
         }
 
@@ -2063,13 +2130,16 @@
           ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(reg.categoria)}</span>`
           : '';
 
-        const badgeDvr = reg.dvr
-          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white whitespace-nowrap">${escapeHTML(reg.dvr)}</span>`
-          : '';
-
         const camBadgeClass = reg.tipo === 'ASISTE'
           ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
           : "bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-800/60";
+
+        const badgesCamarasHtml = listaCamsReg.map(itemCam => {
+          const dvrChip = itemCam.dvr
+            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white whitespace-nowrap">${escapeHTML(itemCam.dvr)}</span>`
+            : '';
+          return `<span class="inline-flex items-center gap-1">${dvrChip}<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border whitespace-nowrap ${camBadgeClass}">${escapeHTML(itemCam.camara || 'S/C')}</span></span>`;
+        }).join('');
 
         const durColorClass = reg.tipo === 'ASISTE'
           ? "text-emerald-700 dark:text-emerald-400"
@@ -2079,10 +2149,7 @@
           <td class="py-2 px-2.5 font-mono-nums font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHTML(reg.inicio)} - ${escapeHTML(reg.fin)}</td>
           <td class="py-2 px-2.5">
             <div class="flex flex-wrap items-center gap-1">
-              ${badgeDvr}
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border whitespace-nowrap ${camBadgeClass}">
-                ${escapeHTML(reg.camara || 'S/C')}
-              </span>
+              ${badgesCamarasHtml}
             </div>
           </td>
           <td class="py-2 px-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">${badgeCat}${resaltarPersonalEnTexto(reg.detalle)}</td>
@@ -2358,8 +2425,12 @@
       const usarDvrBoulevard = esSalaBoulevard(fichaActual.sala);
       const tipo = document.getElementById('inputTipo').value;
       const categoria = document.getElementById('inputCategoria').value;
-      const dvr = usarDvrBoulevard ? (document.getElementById('inputDvr').value || 'DVR 1') : '';
-      const camara = document.getElementById('inputCamara').value.trim() || 'CAM-01 (Sala Gral)';
+      const dvrSelectActual = usarDvrBoulevard ? (document.getElementById('inputDvr').value || 'DVR 1') : '';
+
+      // Recolectar todas las cámaras fijadas + cualquier cámara/número escrito actualmente en #inputCamara
+      const listaFinalCams = obtenerCamarasEfectivasFormulario(usarDvrBoulevard, dvrSelectActual);
+      const resumenCams = construirCamposCamaraRegistro(listaFinalCams, usarDvrBoulevard, dvrSelectActual);
+
       const inicio = document.getElementById('inputInicio').value;
       const fin = document.getElementById('inputFin').value;
       const detalle = document.getElementById('inputDetalle').value.trim();
@@ -2371,7 +2442,18 @@
         return;
       }
 
-      const nuevoObj = { tipo, categoria, dvr, camara, inicio, fin, detalle, minutos, bajarVideo };
+      const nuevoObj = {
+        tipo,
+        categoria,
+        dvr: resumenCams.dvr,
+        camara: resumenCams.camara,
+        camaras: resumenCams.camaras,
+        inicio,
+        fin,
+        detalle,
+        minutos,
+        bajarVideo
+      };
 
       if (editandoIndex !== null && registros[editandoIndex]) {
         guardarSnapshotUndo('edición de tramo');
@@ -2382,6 +2464,14 @@
         mostrarToast('✏️ Tramo actualizado correctamente', true);
       } else {
         registros.push(nuevoObj);
+        // Dejar la primera cámara lista como base para el próximo tramo simple y limpiar chips extras
+        const primeraCam = resumenCams.camaras[0] || { camara: usarDvrBoulevard ? '101 - SALA SLOTS' : 'CAM-01 (Sala Gral)', dvr: dvrSelectActual };
+        camarasSeleccionadasForm = [];
+        document.getElementById('inputCamara').value = primeraCam.camara;
+        if (primeraCam.dvr && DVRS_BOULEVARD.includes(primeraCam.dvr)) {
+          document.getElementById('inputDvr').value = primeraCam.dvr;
+        }
+        renderizarChipsCamarasFormulario();
         document.getElementById('inputDetalle').value = '';
         document.getElementById('inputFin').value = '';
         document.getElementById('inputBajarVideo').checked = false;
@@ -2389,7 +2479,9 @@
         renderizarEstadoArmador(false);
         limpiarBorradorFormulario();
         actualizarTodo();
-        mostrarToast('✓ Tramo horario agregado');
+        mostrarToast(resumenCams.camaras.length > 1
+          ? `✓ Tramo agregado con ${resumenCams.camaras.length} cámaras`
+          : '✓ Tramo horario agregado');
       }
     };
 
@@ -2400,16 +2492,30 @@
 
       document.getElementById('inputTipo').value = reg.tipo;
       document.getElementById('inputCategoria').value = reg.categoria || 'Operativo';
-      if (reg.dvr && DVRS_BOULEVARD.includes(reg.dvr)) {
-        document.getElementById('inputDvr').value = reg.dvr;
+
+      const listaCams = obtenerListaCamarasRegistro(reg);
+      if (listaCams.length > 1) {
+        camarasSeleccionadasForm = listaCams.slice();
+        document.getElementById('inputCamara').value = '';
+        if (listaCams[0].dvr && DVRS_BOULEVARD.includes(listaCams[0].dvr)) {
+          document.getElementById('inputDvr').value = listaCams[0].dvr;
+        }
+      } else {
+        camarasSeleccionadasForm = [];
+        const unica = listaCams[0] || { camara: 'CAM-01 (Sala Gral)', dvr: '' };
+        if (unica.dvr && DVRS_BOULEVARD.includes(unica.dvr)) {
+          document.getElementById('inputDvr').value = unica.dvr;
+        }
+        document.getElementById('inputCamara').value = unica.camara;
       }
-      document.getElementById('inputCamara').value = reg.camara || 'CAM-01 (Sala Gral)';
+      renderizarChipsCamarasFormulario();
+
       document.getElementById('inputInicio').value = reg.inicio;
       document.getElementById('inputFin').value = reg.fin;
       document.getElementById('inputDetalle').value = reg.detalle;
       document.getElementById('inputBajarVideo').checked = !!reg.bajarVideo;
 
-      const etqCamDvr = reg.dvr ? `${reg.dvr} · ${reg.camara}` : reg.camara;
+      const etqCamDvr = formatearEtiquetaCamarasRegistro(reg);
       document.getElementById('bannerEdicion').classList.remove('hidden');
       document.getElementById('textoBannerEdicion').textContent = `Editando tramo ${reg.inicio} - ${reg.fin} (${etqCamDvr})`;
       document.getElementById('btnSubmitRegistro').textContent = 'Guardar Cambios';
@@ -2422,6 +2528,12 @@
 
     window.cancelarEdicion = function (silencioso = false) {
       editandoIndex = null;
+      const usarDvrB = esSalaBoulevard(obtenerFichaActual().sala);
+      if (camarasSeleccionadasForm.length > 0 && !document.getElementById('inputCamara').value.trim()) {
+        document.getElementById('inputCamara').value = camarasSeleccionadasForm[0].camara || (usarDvrB ? '101 - SALA SLOTS' : 'CAM-01 (Sala Gral)');
+      }
+      camarasSeleccionadasForm = [];
+      renderizarChipsCamarasFormulario();
       document.getElementById('bannerEdicion').classList.add('hidden');
       document.getElementById('btnSubmitRegistro').textContent = '+ Añadir Tramo';
       document.getElementById('tituloFormulario').textContent = 'Registrar Tramo Horario / Cámara';
@@ -2607,23 +2719,92 @@
       return cat;
     }
 
+    function inferirDvrDeNombreCamara(camStr, dvrFallback = '') {
+      const s = String(camStr || '').trim();
+      const m = s.match(/^([1-8])\d{2}\b/);
+      if (m) return `DVR ${m[1]}`;
+      return DVRS_BOULEVARD.includes(dvrFallback) ? dvrFallback : '';
+    }
+
+    function obtenerListaCamarasRegistro(reg) {
+      if (!reg || typeof reg !== 'object') return [{ camara: 'CAM-01 (Sala Gral)', dvr: '' }];
+      if (Array.isArray(reg.camaras) && reg.camaras.length > 0) {
+        const limpias = reg.camaras
+          .filter(x => x && String(x.camara || '').trim())
+          .map(x => ({
+            camara: String(x.camara).trim(),
+            dvr: String(x.dvr || '').trim()
+          }));
+        if (limpias.length > 0) return limpias;
+      }
+      const rawCam = String(reg.camara || '').trim();
+      const rawDvr = String(reg.dvr || '').trim();
+      if (!rawCam) return [{ camara: 'CAM-01 (Sala Gral)', dvr: DVRS_BOULEVARD.includes(rawDvr) ? rawDvr : '' }];
+
+      const partesCam = rawCam.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
+      if (partesCam.length <= 1) {
+        return [{ camara: rawCam, dvr: DVRS_BOULEVARD.includes(rawDvr) ? rawDvr : inferirDvrDeNombreCamara(rawCam, '') }];
+      }
+      const dvrUnico = DVRS_BOULEVARD.includes(rawDvr) ? rawDvr : '';
+      return partesCam.map(c => ({
+        camara: c,
+        dvr: inferirDvrDeNombreCamara(c, dvrUnico)
+      }));
+    }
+
+    function formatearEtiquetaCamarasRegistro(reg) {
+      const lista = obtenerListaCamarasRegistro(reg);
+      return lista.map(c => (c.dvr ? `${c.dvr} · ${c.camara}` : c.camara)).join(' + ');
+    }
+
+    function construirCamposCamaraRegistro(listaItems, usarDvrBoulevard, dvrFallback) {
+      const vistos = new Set();
+      const unicas = [];
+      (listaItems || []).forEach(item => {
+        if (!item) return;
+        const cam = String(item.camara || '').trim();
+        if (!cam) return;
+        const dvr = usarDvrBoulevard
+          ? (item.dvr || inferirDvrDeNombreCamara(cam, dvrFallback) || dvrFallback || 'DVR 1')
+          : (item.dvr || '');
+        const clave = `${dvr.toLowerCase()}||${cam.toLowerCase()}`;
+        if (!vistos.has(clave)) {
+          vistos.add(clave);
+          unicas.push({ camara: cam, dvr });
+        }
+      });
+
+      if (!unicas.length) {
+        const defCam = usarDvrBoulevard ? '101 - SALA SLOTS' : 'CAM-01 (Sala Gral)';
+        unicas.push({ camara: defCam, dvr: usarDvrBoulevard ? (dvrFallback || 'DVR 1') : '' });
+      }
+
+      const dvrsUnicos = Array.from(new Set(unicas.map(x => x.dvr).filter(Boolean)));
+      return {
+        camaras: unicas,
+        camara: unicas.map(x => x.camara).join(' / '),
+        dvr: dvrsUnicos.join(' / ')
+      };
+    }
+
     function buscarCamaraEnBoulevard(valorInput) {
       const limpio = String(valorInput || '').trim();
       if (!limpio) return null;
       const cat = obtenerCatalogoCctv();
       const salaKey = resolverSalaCatalogo('Casino Boulevard') || 'Casino Boulevard';
       const dvrsObj = cat[salaKey] || CAMARAS_CASINO_BOULEVARD;
-      const soloIdMatch = limpio.match(/^(\d{3})(?:\b|\s|-)/);
-      const idBuscado = soloIdMatch ? soloIdMatch[1] : (/^\d{3}$/.test(limpio) ? limpio : '');
+      const soloNum3 = limpio.match(/^(?:c[aá]m(?:ara)?[-\s#.]*|#)?(\d{3})$/i);
+      const prefijo3 = limpio.match(/^(\d{3})(?:\b|\s|-)/);
+      const idBuscado = soloNum3 ? soloNum3[1] : (prefijo3 ? prefijo3[1] : '');
 
       for (const dvr of ordenarDvrs(Object.keys(dvrsObj))) {
         const cams = dvrsObj[dvr] || [];
         for (const c of cams) {
           if (c.toLowerCase() === limpio.toLowerCase()) {
-            return { dvr, camara: c };
+            return { dvr, camara: c, soloId: false };
           }
-          if (idBuscado && c.startsWith(`${idBuscado} -`)) {
-            return { dvr, camara: c, soloId: /^\d{3}$/.test(limpio) };
+          if (idBuscado && (c.startsWith(`${idBuscado} -`) || c === idBuscado)) {
+            return { dvr, camara: c, soloId: Boolean(soloNum3) };
           }
         }
       }
@@ -2638,25 +2819,317 @@
       if (!limpio) return null;
       const salaKey = resolverSalaCatalogo(salaNombre);
       const cams = salaKey ? Object.values(obtenerCatalogoCctv()[salaKey] || {}).flat() : CAMARAS_BASE;
-      const mDosDigitos = limpio.match(/^0?(\d{1,2})$/);
-      if (!mDosDigitos) return null;
-      const numPadded = mDosDigitos[1].padStart(2, '0');
-      const encontrada = cams.find(c => {
-        const m = String(c).match(/^CAM[-\s]?0?(\d{1,2})\b/i);
-        return m && m[1].padStart(2, '0') === numPadded;
+      const todasCams = Array.from(new Set([...cams, ...CAMARAS_BASE]));
+
+      const exactText = todasCams.find(c => String(c).toLowerCase() === limpio.toLowerCase());
+      if (exactText) return { camara: exactText, exactoDosDigitos: false, desdeCatalogo: true };
+
+      const mNum = limpio.match(/^(?:c[aá]m(?:ara)?[-\s#.]*|#)?0*(\d{1,4})$/i);
+      if (!mNum) return null;
+      const numInt = parseInt(mNum[1], 10);
+      if (isNaN(numInt) || numInt <= 0) return null;
+      const numPad2 = String(numInt).padStart(2, '0');
+
+      const encontrada = todasCams.find(c => {
+        const mc = String(c).match(/^(?:c[aá]m(?:ara)?[-\s#.]*)?0*(\d{1,4})\b/i);
+        return mc && parseInt(mc[1], 10) === numInt;
       });
-      return encontrada ? { camara: encontrada, exactoDosDigitos: /^\d{2}$/.test(limpio), prefijoLen: limpio.length } : null;
+      if (encontrada) {
+        return {
+          camara: encontrada,
+          exactoDosDigitos: /^\d{2,}$/.test(limpio),
+          desdeCatalogo: true
+        };
+      }
+      // Si escribe cualquier número fuera del catálogo (ej: 15, 24, 108), generar automáticamente CAM-XX
+      return {
+        camara: `CAM-${numPad2}`,
+        exactoDosDigitos: false,
+        desdeCatalogo: false,
+        esGeneradaPorNumero: true
+      };
     }
+
+    function resolverCamaraPorTextoONumero(rawTexto, permitirNumeroLibre = false) {
+      const limpio = String(rawTexto || '').trim();
+      if (!limpio) return null;
+      const ficha = obtenerFichaActual();
+      const esBoul = esSalaBoulevard(ficha.sala);
+      const mNumPuro = limpio.match(/^(?:c[aá]m(?:ara)?[-\s#.]*|#)?(\d{1,4})$/i);
+      const digitos = mNumPuro ? mNumPuro[1] : '';
+
+      // 1. Modo Casino Boulevard (o sin sala y escribe ID de 3 dígitos 101-899)
+      if (esBoul || (!ficha.sala && /^[1-8]\d{2}$/.test(digitos))) {
+        const hallada3 = buscarCamaraEnBoulevard(limpio);
+        if (hallada3) return hallada3;
+
+        if (digitos && esBoul) {
+          const dvrActual = document.getElementById('inputDvr')?.value || 'DVR 1';
+          const numDvr = obtenerOrdenNumericoDvr(dvrActual);
+          // Si escribe 1 o 2 dígitos en Boulevard (ej: "5" o "12" en DVR 4 -> 405 / 412)
+          if (digitos.length <= 2 && numDvr >= 1 && numDvr <= 8) {
+            const id3 = `${numDvr}${digitos.padStart(2, '0')}`;
+            const halladaCanal = buscarCamaraEnBoulevard(id3);
+            if (halladaCanal && permitirNumeroLibre) {
+              return halladaCanal;
+            }
+          }
+          if (permitirNumeroLibre) {
+            if (/^[1-8]\d{2}$/.test(digitos)) {
+              return { dvr: `DVR ${digitos[0]}`, camara: `${digitos} - CÁMARA ${digitos}`, esGeneradaPorNumero: true };
+            }
+            const pad = String(parseInt(digitos, 10)).padStart(2, '0');
+            return { dvr: dvrActual, camara: `CAM-${pad}`, esGeneradaPorNumero: true };
+          }
+        }
+        if (permitirNumeroLibre && !digitos) {
+          return { dvr: esBoul ? (document.getElementById('inputDvr')?.value || 'DVR 1') : '', camara: limpio };
+        }
+        return null;
+      }
+
+      // 2. Otras salas (Sala Luxor, Mazza, Lajitas, Mosconi, Refinor, VIP, etc.)
+      const halladaGral = buscarCamaraEnSalaGeneral(limpio, ficha.sala);
+      if (halladaGral) {
+        if (halladaGral.desdeCatalogo || permitirNumeroLibre) {
+          return { dvr: '', camara: halladaGral.camara, desdeCatalogo: halladaGral.desdeCatalogo, esGeneradaPorNumero: Boolean(halladaGral.esGeneradaPorNumero) };
+        }
+      }
+      if (permitirNumeroLibre) {
+        return { dvr: '', camara: limpio };
+      }
+      return null;
+    }
+
+    function obtenerCamarasEfectivasFormulario(usarDvrBoulevard, dvrFallback) {
+      const inpCam = document.getElementById('inputCamara');
+      const valorInput = (inpCam?.value || '').trim();
+      const acumuladas = camarasSeleccionadasForm.slice();
+
+      if (valorInput) {
+        const fragmentos = valorInput.split(/\s*[,;+/]\s*/).map(s => s.trim()).filter(Boolean);
+        fragmentos.forEach(frag => {
+          const resuelta = resolverCamaraPorTextoONumero(frag, true);
+          if (resuelta && resuelta.camara) {
+            acumuladas.push({
+              camara: resuelta.camara,
+              dvr: usarDvrBoulevard ? (resuelta.dvr || inferirDvrDeNombreCamara(resuelta.camara, dvrFallback) || dvrFallback) : (resuelta.dvr || '')
+            });
+          }
+        });
+      }
+      return acumuladas;
+    }
+
+    function agregarCamaraAListaFormulario(itemCam) {
+      if (!itemCam || !itemCam.camara) return false;
+      const camStr = String(itemCam.camara).trim();
+      if (!camStr) return false;
+      const usarBoul = esSalaBoulevard(obtenerFichaActual().sala);
+      const dvrAct = document.getElementById('inputDvr')?.value || 'DVR 1';
+      const dvrFinal = itemCam.dvr || (usarBoul ? inferirDvrDeNombreCamara(camStr, dvrAct) : '');
+      const yaExiste = camarasSeleccionadasForm.some(
+        x => x.camara.toLowerCase() === camStr.toLowerCase() && (x.dvr || '') === (dvrFinal || '')
+      );
+      if (!yaExiste) {
+        camarasSeleccionadasForm.push({ camara: camStr, dvr: dvrFinal });
+      }
+      if (dvrFinal && DVRS_BOULEVARD.includes(dvrFinal) && document.getElementById('inputDvr')) {
+        document.getElementById('inputDvr').value = dvrFinal;
+      }
+      renderizarChipsCamarasFormulario();
+      guardarBorradorFormulario();
+      return !yaExiste;
+    }
+
+    function renderizarChipsCamarasFormulario() {
+      const barra = document.getElementById('barraCamarasExtraForm');
+      const cont = document.getElementById('chipsCamarasFormulario');
+      const badge = document.getElementById('badgeCantCamarasForm');
+      const contArmador = document.getElementById('chipsCamarasEnArmador');
+      const inpCam = document.getElementById('inputCamara');
+
+      const hayInput = Boolean((inpCam?.value || '').trim());
+      const totalCams = camarasSeleccionadasForm.length + (hayInput ? 1 : 0);
+
+      if (badge) {
+        badge.textContent = `${totalCams} cám.`;
+        badge.classList.toggle('hidden', totalCams < 2);
+      }
+
+      if (barra && cont) {
+        if (camarasSeleccionadasForm.length === 0) {
+          barra.classList.add('hidden');
+          cont.innerHTML = '';
+        } else {
+          barra.classList.remove('hidden');
+          cont.innerHTML = camarasSeleccionadasForm.map((item, idx) => `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold shadow-2xs">
+              ${item.dvr ? `<span class="opacity-85 font-mono text-[10px]">${escapeHTML(item.dvr)} ·</span>` : ''}
+              <span>${escapeHTML(item.camara)}</span>
+              <button type="button" onclick="quitarCamaraExtraPorIndice(${idx})" class="ml-0.5 hover:text-rose-200 font-bold cursor-pointer" title="Quitar esta cámara">✕</button>
+            </span>
+          `).join('');
+        }
+      }
+
+      if (inpCam) {
+        inpCam.placeholder = camarasSeleccionadasForm.length > 0
+          ? 'Escribe N° de otra cámara (o déjalo vacío si ya están todas)'
+          : 'N° (ej: 205, 15) · usa , o + para varias';
+      }
+
+      // Sincronizar vista previa de cámaras también dentro del Armador Rápido
+      if (contArmador) {
+        const usarBoul = esSalaBoulevard(obtenerFichaActual().sala);
+        const dvrAct = document.getElementById('inputDvr')?.value || 'DVR 1';
+        const efectivas = construirCamposCamaraRegistro(
+          obtenerCamarasEfectivasFormulario(usarBoul, dvrAct),
+          usarBoul,
+          dvrAct
+        ).camaras;
+
+        contArmador.innerHTML = efectivas.map((item, idx) => {
+          const esDeLista = camarasSeleccionadasForm.some(
+            x => x.camara.toLowerCase() === item.camara.toLowerCase() && (x.dvr || '') === (item.dvr || '')
+          );
+          const btnQuitar = (efectivas.length > 1 || esDeLista)
+            ? `<button type="button" onclick="quitarCamaraDesdeArmador(${idx})" class="ml-0.5 hover:text-rose-200 font-bold cursor-pointer" title="Quitar cámara">✕</button>`
+            : '';
+          return `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800 dark:bg-indigo-700 text-white text-[11px] font-semibold">
+              ${item.dvr ? `<span class="text-indigo-200 font-mono text-[10px]">${escapeHTML(item.dvr)} ·</span>` : ''}
+              <span>📹 ${escapeHTML(item.camara)}</span>
+              ${btnQuitar}
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    window.alEnfocarInputCamara = function (inp) {
+      if (!inp) return;
+      if (camarasSeleccionadasForm.length === 0 && inp.value) {
+        inp.select();
+      }
+    };
+
+    window.fijarCamaraActualYSumarOtra = function () {
+      const inpCam = document.getElementById('inputCamara');
+      if (!inpCam) return;
+      const val = inpCam.value.trim();
+      if (val) {
+        const resuelta = resolverCamaraPorTextoONumero(val, true);
+        if (resuelta && resuelta.camara) {
+          if (resuelta.dvr && !document.getElementById('fichaSala')?.value.trim()) {
+            document.getElementById('fichaSala').value = 'Casino Boulevard';
+            guardarFichaYActualizar();
+          }
+          agregarCamaraAListaFormulario(resuelta);
+        }
+        inpCam.value = '';
+      }
+      document.getElementById('dropdownSugerenciasCamara')?.classList.add('hidden');
+      renderizarChipsCamarasFormulario();
+      inpCam.focus();
+    };
+
+    window.quitarCamaraExtraPorIndice = function (idx) {
+      if (idx < 0 || idx >= camarasSeleccionadasForm.length) return;
+      camarasSeleccionadasForm.splice(idx, 1);
+      const inpCam = document.getElementById('inputCamara');
+      if (camarasSeleccionadasForm.length === 0 && inpCam && !inpCam.value.trim()) {
+        const esBoul = esSalaBoulevard(obtenerFichaActual().sala);
+        inpCam.value = esBoul ? '101 - SALA SLOTS' : 'CAM-01 (Sala Gral)';
+      }
+      renderizarChipsCamarasFormulario();
+      guardarBorradorFormulario();
+    };
+
+    window.limpiarCamarasExtraFormulario = function () {
+      const primera = camarasSeleccionadasForm[0];
+      camarasSeleccionadasForm = [];
+      const inpCam = document.getElementById('inputCamara');
+      if (inpCam && !inpCam.value.trim()) {
+        const esBoul = esSalaBoulevard(obtenerFichaActual().sala);
+        inpCam.value = primera ? primera.camara : (esBoul ? '101 - SALA SLOTS' : 'CAM-01 (Sala Gral)');
+      }
+      renderizarChipsCamarasFormulario();
+      guardarBorradorFormulario();
+    };
+
+    window.quitarCamaraDesdeArmador = function (idxEfectiva) {
+      const usarBoul = esSalaBoulevard(obtenerFichaActual().sala);
+      const dvrAct = document.getElementById('inputDvr')?.value || 'DVR 1';
+      const efectivas = construirCamposCamaraRegistro(
+        obtenerCamarasEfectivasFormulario(usarBoul, dvrAct),
+        usarBoul,
+        dvrAct
+      ).camaras;
+      if (efectivas.length <= 1) return;
+      efectivas.splice(idxEfectiva, 1);
+      const inpCam = document.getElementById('inputCamara');
+      if (efectivas.length === 1) {
+        camarasSeleccionadasForm = [];
+        if (inpCam) inpCam.value = efectivas[0].camara;
+      } else {
+        camarasSeleccionadasForm = efectivas.slice();
+        if (inpCam) inpCam.value = '';
+      }
+      renderizarChipsCamarasFormulario();
+      guardarBorradorFormulario();
+    };
+
+    window.sumarCamaraDesdeInputArmador = function () {
+      const inpArm = document.getElementById('inputSumarCamaraArmador');
+      const inpCam = document.getElementById('inputCamara');
+      if (!inpArm) return;
+      const raw = inpArm.value.trim();
+      if (!raw) return;
+
+      // Si había una cámara única en #inputCamara, primero fijarla en la lista para no pisarla
+      if (inpCam && inpCam.value.trim()) {
+        const baseRes = resolverCamaraPorTextoONumero(inpCam.value.trim(), true);
+        if (baseRes && baseRes.camara) {
+          agregarCamaraAListaFormulario(baseRes);
+        }
+        inpCam.value = '';
+      }
+
+      raw.split(/\s*[,;+/]\s*/).map(s => s.trim()).filter(Boolean).forEach(parte => {
+        const res = resolverCamaraPorTextoONumero(parte, true);
+        if (res && res.camara) {
+          if (res.dvr && !document.getElementById('fichaSala')?.value.trim()) {
+            document.getElementById('fichaSala').value = 'Casino Boulevard';
+            guardarFichaYActualizar();
+          }
+          agregarCamaraAListaFormulario(res);
+        }
+      });
+
+      inpArm.value = '';
+      renderizarChipsCamarasFormulario();
+      inpArm.focus();
+    };
+
+    window.teclaSumarCamaraArmador = function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sumarCamaraDesdeInputArmador();
+      }
+    };
 
     window.alCambiarInputDvr = function () {
       actualizarDatalistCamaras();
+      renderizarChipsCamarasFormulario();
       guardarBorradorFormulario();
     };
 
     function renderizarDropdownSugerenciasCamara(query) {
       const menu = document.getElementById('dropdownSugerenciasCamara');
       if (!menu) return;
-      const q = normalizarTextoBusqueda(query);
+      const limpio = String(query || '').trim();
+      const q = normalizarTextoBusqueda(limpio);
       if (!q) {
         menu.classList.add('hidden');
         sugerenciasCamaraActuales = [];
@@ -2665,25 +3138,91 @@
 
       const ficha = obtenerFichaActual();
       const cat = obtenerCatalogoCctv();
-      const usarBoulevard = esSalaBoulevard(ficha.sala) || (!ficha.sala && /^[1-8]\d{0,2}$/.test(q));
+      const mSoloNum = limpio.match(/^(?:c[aá]m(?:ara)?[-\s#.]*|#)?(\d{1,4})$/i);
+      const digitos = mSoloNum ? mSoloNum[1] : '';
+      const usarBoulevard = esSalaBoulevard(ficha.sala) || (!ficha.sala && /^[1-8]\d{2}$/.test(digitos));
+      const vistos = new Set();
       sugerenciasCamaraActuales = [];
+
+      const pushUnica = (camObj) => {
+        if (!camObj || !camObj.camara) return;
+        const k = `${(camObj.dvr || '').toLowerCase()}||${camObj.camara.toLowerCase()}`;
+        if (vistos.has(k)) return;
+        vistos.add(k);
+        sugerenciasCamaraActuales.push(camObj);
+      };
 
       if (usarBoulevard) {
         const salaKey = resolverSalaCatalogo('Casino Boulevard') || 'Casino Boulevard';
         const dvrsObj = cat[salaKey] || CAMARAS_CASINO_BOULEVARD;
+        const dvrAct = document.getElementById('inputDvr')?.value || 'DVR 1';
+        const numDvrAct = obtenerOrdenNumericoDvr(dvrAct);
+
+        // Prioridad 1: si escribe 1 o 2 dígitos en Boulevard, ofrecer primero el canal exacto del DVR activo (ej: DVR 4 + "12" -> 412)
+        if (digitos && digitos.length <= 2 && numDvrAct >= 1 && numDvrAct <= 8) {
+          const canalDvr = `${numDvrAct}${digitos.padStart(2, '0')}`;
+          const exactaCanal = buscarCamaraEnBoulevard(canalDvr);
+          if (exactaCanal) pushUnica({ camara: exactaCanal.camara, dvr: exactaCanal.dvr, destacada: true });
+        }
+
+        // Prioridad 2: cámaras que empiezan por esos dígitos (ej: "20" -> 201..209)
+        if (digitos) {
+          ordenarDvrs(Object.keys(dvrsObj)).forEach(dvr => {
+            (dvrsObj[dvr] || []).forEach(cam => {
+              if (cam.startsWith(digitos)) pushUnica({ camara: cam, dvr });
+            });
+          });
+          // También canales equivalentes en otros DVRs (ej: escribe "12" -> 112, 212, 312, 412...)
+          if (digitos.length <= 2) {
+            const sufijo2 = digitos.padStart(2, '0');
+            ordenarDvrs(Object.keys(dvrsObj)).forEach(dvr => {
+              (dvrsObj[dvr] || []).forEach(cam => {
+                if (new RegExp(`^[1-8]${sufijo2}\\b`).test(cam)) pushUnica({ camara: cam, dvr });
+              });
+            });
+          }
+        }
+
+        // Prioridad 3: coincidencia por texto / sector
         ordenarDvrs(Object.keys(dvrsObj)).forEach(dvr => {
           (dvrsObj[dvr] || []).forEach(cam => {
             if (normalizarTextoBusqueda(cam).includes(q) && normalizarTextoBusqueda(cam) !== q) {
-              sugerenciasCamaraActuales.push({ camara: cam, dvr });
+              pushUnica({ camara: cam, dvr });
             }
           });
         });
+
+        // Si escribió un número que no existe en el catálogo predefinido, permitir elegirlo al instante
+        if (digitos && sugerenciasCamaraActuales.length === 0) {
+          const libre = resolverCamaraPorTextoONumero(digitos, true);
+          if (libre) pushUnica({ camara: libre.camara, dvr: libre.dvr, esLibre: true });
+        }
       } else {
         const salaKey = resolverSalaCatalogo(ficha.sala);
         const cams = salaKey ? Object.values(cat[salaKey] || {}).flat() : CAMARAS_BASE;
-        Array.from(new Set([...cams, ...CAMARAS_BASE])).forEach(cam => {
+        const todas = Array.from(new Set([...cams, ...CAMARAS_BASE]));
+
+        // Prioridad 1: al escribir cualquier número (ej: 3, 8, 15, 24), tirar primero esa cámara exacta
+        if (digitos) {
+          const directaNum = buscarCamaraEnSalaGeneral(digitos, ficha.sala);
+          if (directaNum) {
+            pushUnica({
+              camara: directaNum.camara,
+              dvr: '',
+              esLibre: Boolean(directaNum.esGeneradaPorNumero)
+            });
+          }
+          // Si también coincide con un ID de 3 dígitos de Boulevard y aún no eligió sala, mostrarlo debajo
+          if (!ficha.sala && /^[1-8]\d{2}$/.test(digitos)) {
+            const b = buscarCamaraEnBoulevard(digitos);
+            if (b) pushUnica({ camara: b.camara, dvr: b.dvr });
+          }
+        }
+
+        // Prioridad 2: coincidencias parciales del catálogo
+        todas.forEach(cam => {
           if (normalizarTextoBusqueda(cam).includes(q) && normalizarTextoBusqueda(cam) !== q) {
-            sugerenciasCamaraActuales.push({ camara: cam, dvr: '' });
+            pushUnica({ camara: cam, dvr: '' });
           }
         });
       }
@@ -2700,18 +3239,29 @@
 
       menu.innerHTML = sugerenciasCamaraActuales.map((item, idx) => {
         const actCls = idx === indiceActivoCamara ? 'bg-indigo-50 dark:bg-indigo-950/70' : 'hover:bg-slate-50 dark:hover:bg-slate-800/70';
+        const tagLibre = item.esLibre
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold text-[10px]">N° directo</span>`
+          : '';
         return `
-          <button type="button" onmousedown="event.preventDefault(); seleccionarSugerenciaCamaraPorIndice(${idx})"
-            class="w-full text-left px-3 py-2 transition flex items-center justify-between gap-2 cursor-pointer ${actCls}">
-            <span class="text-xs font-bold text-slate-900 dark:text-white truncate">📹 ${escapeHTML(item.camara)}</span>
-            ${item.dvr ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold text-[10px]">${escapeHTML(item.dvr)}</span>` : ''}
-          </button>
+          <div class="w-full px-2.5 py-1.5 transition flex items-center justify-between gap-2 ${actCls}">
+            <button type="button" onmousedown="event.preventDefault(); seleccionarSugerenciaCamaraPorIndice(${idx}, false)"
+              class="flex-1 min-w-0 text-left flex items-center gap-1.5 cursor-pointer py-0.5">
+              <span class="text-xs font-bold text-slate-900 dark:text-white truncate">📹 ${escapeHTML(item.camara)}</span>
+              ${tagLibre}
+              ${item.dvr ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold text-[10px]">${escapeHTML(item.dvr)}</span>` : ''}
+            </button>
+            <button type="button" onmousedown="event.preventDefault(); seleccionarSugerenciaCamaraPorIndice(${idx}, true)"
+              class="shrink-0 px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/70 hover:bg-indigo-600 hover:text-white text-indigo-700 dark:text-indigo-200 text-[10px] font-bold transition cursor-pointer"
+              title="Sumar esta cámara y seguir agregando otra">
+              + Sumar
+            </button>
+          </div>
         `;
       }).join('');
       menu.classList.remove('hidden');
     }
 
-    window.seleccionarSugerenciaCamaraPorIndice = function (idx) {
+    window.seleccionarSugerenciaCamaraPorIndice = function (idx, modoSumar = false) {
       const item = sugerenciasCamaraActuales[idx];
       if (!item) return;
       const inpCam = document.getElementById('inputCamara');
@@ -2722,13 +3272,24 @@
         inpSala.value = 'Casino Boulevard';
         guardarFichaYActualizar();
       }
-      if (inpCam) inpCam.value = item.camara;
-      if (item.dvr && inpDvr && DVRS_BOULEVARD.includes(item.dvr)) {
-        inpDvr.value = item.dvr;
+
+      if (modoSumar) {
+        agregarCamaraAListaFormulario({ camara: item.camara, dvr: item.dvr || '' });
+        if (inpCam) {
+          inpCam.value = '';
+          inpCam.focus();
+        }
+      } else {
+        if (inpCam) inpCam.value = item.camara;
+        if (item.dvr && inpDvr && DVRS_BOULEVARD.includes(item.dvr)) {
+          inpDvr.value = item.dvr;
+        }
       }
+
       document.getElementById('dropdownSugerenciasCamara')?.classList.add('hidden');
       sugerenciasCamaraActuales = [];
       indiceActivoCamara = -1;
+      renderizarChipsCamarasFormulario();
       guardarBorradorFormulario();
     };
 
@@ -2739,13 +3300,42 @@
       if (!inpCam) return;
 
       const rawVal = inpCam.value;
-      const limpio = rawVal.trim();
+
+      // Si el usuario separa con coma, +, ; o barra para cargar varias cámaras seguidas (ej: "101, 102, 205" o "3, 15")
+      if (/[,;+/]/.test(rawVal)) {
+        const partes = rawVal.split(/[,;+/]/);
+        const completadas = partes.slice(0, -1);
+        const restoFinal = partes[partes.length - 1] || '';
+
+        completadas.forEach(seg => {
+          const txtSeg = seg.trim();
+          if (!txtSeg) return;
+          const res = resolverCamaraPorTextoONumero(txtSeg, true);
+          if (res && res.camara) {
+            if (res.dvr && inpSala && !inpSala.value.trim()) {
+              inpSala.value = 'Casino Boulevard';
+              guardarFichaYActualizar();
+            }
+            agregarCamaraAListaFormulario(res);
+          }
+        });
+
+        inpCam.value = restoFinal.trimStart();
+        if (!inpCam.value.trim()) {
+          document.getElementById('dropdownSugerenciasCamara')?.classList.add('hidden');
+          sugerenciasCamaraActuales = [];
+          renderizarChipsCamarasFormulario();
+          guardarBorradorFormulario();
+          return;
+        }
+      }
+
+      const limpio = inpCam.value.trim();
       const borrando = Boolean(evento && typeof evento.inputType === 'string' && evento.inputType.startsWith('delete'));
       const ficha = obtenerFichaActual();
       const enBoulevardOSinSala = esSalaBoulevard(ficha.sala) || !ficha.sala;
 
       if (enBoulevardOSinSala) {
-        // Si escribe el 1.er dígito (1 a 8) en Casino Boulevard, ya preselecciona ese DVR
         if (esSalaBoulevard(ficha.sala) && /^[1-8]\d{0,1}$/.test(limpio) && inpDvr) {
           const dvrPrefijo = `DVR ${limpio[0]}`;
           if (DVRS_BOULEVARD.includes(dvrPrefijo)) inpDvr.value = dvrPrefijo;
@@ -2760,7 +3350,6 @@
           if (inpDvr && DVRS_BOULEVARD.includes(hallada.dvr)) {
             inpDvr.value = hallada.dvr;
           }
-          // Autoselección instantánea apenas completa los 3 dígitos (ej: 412 -> 412 - DESCANSO)
           if (hallada.soloId && (!borrando || forzarExpansion)) {
             inpCam.value = hallada.camara;
             if (!forzarExpansion && document.activeElement === inpCam) {
@@ -2768,17 +3357,24 @@
             }
             document.getElementById('dropdownSugerenciasCamara')?.classList.add('hidden');
             sugerenciasCamaraActuales = [];
+            renderizarChipsCamarasFormulario();
             guardarBorradorFormulario();
             return;
           }
         }
-      } else {
-        // En otras salas (ej: Sala Luxor): escribir "08" autoselecciona "CAM-08 (Caja)" al instante (o "8" al salir/Enter)
-        const halladaGral = buscarCamaraEnSalaGeneral(limpio, ficha.sala);
-        if (halladaGral && ((!borrando && halladaGral.exactoDosDigitos) || forzarExpansion)) {
-          inpCam.value = halladaGral.camara;
+      }
+
+      // Al salir del campo o confirmar (Enter/Tab/change), convertir cualquier número suelto en su cámara (ej: "15" -> "CAM-15", "3" -> "CAM-03 (Barra)", "12" en DVR 4 -> "412 - DESCANSO")
+      if (forzarExpansion && limpio) {
+        const resuelta = resolverCamaraPorTextoONumero(limpio, true);
+        if (resuelta && resuelta.camara) {
+          inpCam.value = resuelta.camara;
+          if (resuelta.dvr && inpDvr && DVRS_BOULEVARD.includes(resuelta.dvr)) {
+            inpDvr.value = resuelta.dvr;
+          }
           document.getElementById('dropdownSugerenciasCamara')?.classList.add('hidden');
           sugerenciasCamaraActuales = [];
+          renderizarChipsCamarasFormulario();
           guardarBorradorFormulario();
           return;
         }
@@ -2787,6 +3383,7 @@
       if (!forzarExpansion) {
         renderizarDropdownSugerenciasCamara(limpio);
       }
+      renderizarChipsCamarasFormulario();
       guardarBorradorFormulario();
     };
 
@@ -2798,19 +3395,40 @@
     };
 
     window.teclaInputCamara = function (e) {
+      const inpCam = document.getElementById('inputCamara');
       const menu = document.getElementById('dropdownSugerenciasCamara');
       const abierto = menu && !menu.classList.contains('hidden') && sugerenciasCamaraActuales.length > 0;
+
+      if (e.key === 'Backspace' && inpCam && !inpCam.value && camarasSeleccionadasForm.length > 0) {
+        e.preventDefault();
+        const ultima = camarasSeleccionadasForm.pop();
+        inpCam.value = ultima ? ultima.camara : '';
+        renderizarChipsCamarasFormulario();
+        guardarBorradorFormulario();
+        return;
+      }
+
       if (abierto && e.key === 'ArrowDown') {
         e.preventDefault();
         indiceActivoCamara = (indiceActivoCamara + 1) % sugerenciasCamaraActuales.length;
-        renderizarDropdownSugerenciasCamara(document.getElementById('inputCamara')?.value || '');
+        renderizarDropdownSugerenciasCamara(inpCam?.value || '');
       } else if (abierto && e.key === 'ArrowUp') {
         e.preventDefault();
         indiceActivoCamara = (indiceActivoCamara - 1 + sugerenciasCamaraActuales.length) % sugerenciasCamaraActuales.length;
-        renderizarDropdownSugerenciasCamara(document.getElementById('inputCamara')?.value || '');
+        renderizarDropdownSugerenciasCamara(inpCam?.value || '');
       } else if (e.key === 'Enter' && abierto) {
         e.preventDefault();
-        seleccionarSugerenciaCamaraPorIndice(Math.max(0, indiceActivoCamara));
+        seleccionarSugerenciaCamaraPorIndice(Math.max(0, indiceActivoCamara), false);
+      } else if (e.key === 'Enter' && inpCam && inpCam.value.trim()) {
+        // Si escribe un número y presiona Enter, resolver el número a cámara sin enviar el formulario accidentalmente si aún falta Hora Fin
+        const finVal = document.getElementById('inputFin')?.value || '';
+        const detVal = document.getElementById('inputDetalle')?.value.trim() || '';
+        if (!finVal || !detVal) {
+          e.preventDefault();
+          alEscribirInputCamara(true, null);
+          if (!finVal) document.getElementById('inputFin')?.focus();
+          else document.getElementById('inputDetalle')?.focus();
+        }
       }
     };
 
@@ -2921,12 +3539,16 @@
         return `<button type="button" ${habil ? `onclick="${fn}"` : 'disabled'} class="px-2.5 py-1 rounded-lg font-semibold transition ${cls}">${n}. ${escapeHTML(txt)}</button>`;
       };
       const sep = '<span class="text-slate-400">›</span>';
+      const btnListoMulti = camarasSeleccionadasForm.length > 0
+        ? `<button type="button" onclick="cerrarSelectorCamaras()" class="ml-auto px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm cursor-pointer">✓ Listo (${camarasSeleccionadasForm.length} cám.)</button>`
+        : '';
       bc.innerHTML = [
         chip(1, selectorCctv.sala || 'Casino', paso === 1, true, 'irPasoSelectorCctv(1)'),
         sep,
         chip(2, selectorCctv.dvr || 'DVR', paso === 2, Boolean(selectorCctv.sala), 'irPasoSelectorCctv(2)'),
         sep,
-        chip(3, 'Cámara', paso === 3, Boolean(selectorCctv.sala && selectorCctv.dvr), 'irPasoSelectorCctv(3)')
+        chip(3, 'Cámara', paso === 3, Boolean(selectorCctv.sala && selectorCctv.dvr), 'irPasoSelectorCctv(3)'),
+        btnListoMulti
       ].join('');
 
       const btnCardBase = 'text-left p-3 rounded-xl border transition cursor-pointer';
@@ -3023,15 +3645,24 @@
       }
       grid.innerHTML = selectorCctv.listaCams.length
         ? selectorCctv.listaCams.map((c, i) => {
+          const yaEnLista = camarasSeleccionadasForm.some(x => x.camara === c && (!selectorCctv.dvr || !x.dvr || x.dvr === selectorCctv.dvr));
+          const activa = c === camActual || yaEnLista;
           const mId = String(c).match(/^(\d{3})\s*-\s*(.+)$/);
           const contenidoCam = mId
-            ? `<span class="inline-block font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[11px] mr-1.5">${escapeHTML(mId[1])}</span><span class="font-semibold">${escapeHTML(mId[2])}</span>`
-            : `📹 ${escapeHTML(c)}`;
+            ? `<span class="inline-block font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[11px] mr-1.5">${escapeHTML(mId[1])}</span><span class="font-semibold truncate">${escapeHTML(mId[2])}</span>`
+            : `<span class="truncate">📹 ${escapeHTML(c)}</span>`;
           return `
-            <button type="button" onclick="elegirCamaraCctv(${i})"
-              class="text-left px-3 py-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center ${c === camActual ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 ring-1 ring-indigo-500/30' : 'border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800'}">
-              ${contenidoCam}
-            </button>`;
+            <div class="rounded-xl border text-xs transition flex items-stretch overflow-hidden ${activa ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 ring-1 ring-indigo-500/30' : 'border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-indigo-400'}">
+              <button type="button" onclick="elegirCamaraCctv(${i}, false)"
+                class="flex-1 min-w-0 text-left px-2.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center cursor-pointer">
+                ${contenidoCam}
+              </button>
+              <button type="button" onclick="elegirCamaraCctv(${i}, true)"
+                title="Sumar esta cámara al suceso sin cerrar el selector"
+                class="shrink-0 px-2 border-l border-slate-200 dark:border-slate-700 ${yaEnLista ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-600 hover:text-white text-indigo-600 dark:text-indigo-300'} font-bold cursor-pointer">
+                ${yaEnLista ? '✓' : '+'}
+              </button>
+            </div>`;
         }).join('')
         : `<p class="col-span-full text-xs text-slate-400 italic text-center py-6">Sin coincidencias.</p>`;
     };
@@ -3066,29 +3697,39 @@
       resCont.classList.remove('hidden');
 
       resCont.innerHTML = hallazgos.length
-        ? hallazgos.map((item, idx) => `
-            <button type="button" onclick="elegirCamaraGlobalSalaCctv(${idx})"
-              class="text-left px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-slate-800 text-xs flex items-center justify-between gap-2 transition cursor-pointer">
-              <span class="font-semibold text-slate-900 dark:text-white truncate">📹 ${escapeHTML(item.cam)}</span>
-              <span class="shrink-0 px-2 py-0.5 rounded bg-indigo-600 text-white font-bold text-[10px]">${escapeHTML(item.dvr)}</span>
-            </button>
-          `).join('')
+        ? hallazgos.map((item, idx) => {
+          const yaEnLista = camarasSeleccionadasForm.some(x => x.camara === item.cam && (!item.dvr || x.dvr === item.dvr));
+          return `
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-xs flex items-stretch overflow-hidden transition">
+              <button type="button" onclick="elegirCamaraGlobalSalaCctv(${idx}, false)"
+                class="flex-1 min-w-0 text-left px-3 py-2.5 hover:bg-indigo-50/50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="font-semibold text-slate-900 dark:text-white truncate">📹 ${escapeHTML(item.cam)}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded bg-indigo-600 text-white font-bold text-[10px]">${escapeHTML(item.dvr)}</span>
+              </button>
+              <button type="button" onclick="elegirCamaraGlobalSalaCctv(${idx}, true)"
+                title="Sumar esta cámara al suceso sin cerrar"
+                class="shrink-0 px-2.5 border-l border-slate-200 dark:border-slate-700 ${yaEnLista ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-indigo-600 dark:text-indigo-300'} font-bold cursor-pointer">
+                ${yaEnLista ? '✓' : '+'}
+              </button>
+            </div>
+          `;
+        }).join('')
         : `<p class="col-span-full text-xs text-slate-400 italic text-center py-6">No se encontraron cámaras con "${escapeHTML(q)}" en ${escapeHTML(selectorCctv.sala)}.</p>`;
     };
 
     window.teclaBuscadorGlobalSalaCctv = function (e) {
       if (e.key === 'Enter' && selectorCctv.listaGlobalSala.length > 0) {
         e.preventDefault();
-        elegirCamaraGlobalSalaCctv(0);
+        elegirCamaraGlobalSalaCctv(0, false);
       }
     };
 
-    window.elegirCamaraGlobalSalaCctv = function (idx) {
+    window.elegirCamaraGlobalSalaCctv = function (idx, modoSumar = false) {
       const item = selectorCctv.listaGlobalSala[idx];
       if (!item) return;
       selectorCctv.dvr = item.dvr;
       selectorCctv.listaCams = [item.cam];
-      elegirCamaraCctv(0);
+      elegirCamaraCctv(0, modoSumar);
     };
 
     window.teclaBuscadorCamarasCctv = function (e) {
@@ -3127,11 +3768,12 @@
       renderizarSelectorCctv();
     };
 
-    window.elegirCamaraCctv = function (i) {
+    window.elegirCamaraCctv = function (i, modoSumar = false) {
       const cam = selectorCctv.listaCams[i];
       if (!cam) return;
       const salaElegida = selectorCctv.sala;
       const dvrElegido = selectorCctv.dvr;
+      const esBoul = esSalaBoulevard(salaElegida);
 
       // Si el casino elegido no coincide con la Sala de la ficha, se actualiza la ficha
       const salaFichaInput = document.getElementById('fichaSala');
@@ -3140,11 +3782,30 @@
         guardarFichaYActualizar();
       }
 
-      document.getElementById('inputCamara').value = cam;
+      const inpCam = document.getElementById('inputCamara');
       const inputDvr = document.getElementById('inputDvr');
-      if (inputDvr && esSalaBoulevard(salaElegida) && DVRS_BOULEVARD.includes(dvrElegido)) {
+
+      if (modoSumar) {
+        // Si había una cámara única en el input y aún no estaba en chips, conservarla primero
+        if (camarasSeleccionadasForm.length === 0 && inpCam && inpCam.value.trim()) {
+          const previa = resolverCamaraPorTextoONumero(inpCam.value.trim(), true);
+          if (previa && previa.camara && previa.camara !== 'CAM-01 (Sala Gral)' && previa.camara !== '101 - SALA SLOTS') {
+            agregarCamaraAListaFormulario(previa);
+          }
+          inpCam.value = '';
+        }
+        agregarCamaraAListaFormulario({ camara: cam, dvr: esBoul ? dvrElegido : '' });
+        if (inpCam) inpCam.value = '';
+        renderizarSelectorCctv();
+        mostrarToast(`➕ Sumada: ${esBoul ? dvrElegido + ' · ' : ''}${cam} (${camarasSeleccionadasForm.length} en el suceso)`);
+        return;
+      }
+
+      if (inpCam) inpCam.value = cam;
+      if (inputDvr && esBoul && DVRS_BOULEVARD.includes(dvrElegido)) {
         inputDvr.value = dvrElegido;
       }
+      renderizarChipsCamarasFormulario();
       guardarBorradorFormulario();
       cerrarSelectorCamaras();
 
@@ -3297,16 +3958,31 @@
     // ==================== ORDEN DVR, ESTADÍSTICAS Y RESUMEN EJECUTIVO ====================
     function obtenerMarcadosDvrOrdenados() {
       const modoNoche = esModoNocturno();
-      const marcados = registros.filter(r => r.bajarVideo).slice();
-      if (marcados.some(r => Boolean(r.dvr))) {
-        marcados.sort((a, b) => {
+      const clips = [];
+      registros.forEach(r => {
+        if (!r.bajarVideo) return;
+        const cams = obtenerListaCamarasRegistro(r);
+        cams.forEach(itemCam => {
+          clips.push({
+            dvr: itemCam.dvr || '',
+            camara: itemCam.camara || 'S/C',
+            inicio: r.inicio,
+            fin: r.fin,
+            detalle: r.detalle,
+            minutos: r.minutos
+          });
+        });
+      });
+
+      if (clips.some(c => Boolean(c.dvr))) {
+        clips.sort((a, b) => {
           const da = obtenerOrdenNumericoDvr(a.dvr);
           const db = obtenerOrdenNumericoDvr(b.dvr);
           if (da !== db) return da - db;
           return obtenerIntervaloLineal(a, modoNoche).ini - obtenerIntervaloLineal(b, modoNoche).ini;
         });
       }
-      return marcados;
+      return clips;
     }
 
     function renderizarOrdenDvr() {
@@ -3342,9 +4018,12 @@
       let totalMin = 0;
 
       registros.forEach(r => {
-        const cam = (r.dvr ? `${r.dvr} · ` : '') + (r.camara || 'Sin Cámara');
+        const listaCams = obtenerListaCamarasRegistro(r);
+        listaCams.forEach(itemCam => {
+          const camLabel = (itemCam.dvr ? `${itemCam.dvr} · ` : '') + (itemCam.camara || 'Sin Cámara');
+          mapaCam[camLabel] = (mapaCam[camLabel] || 0) + r.minutos;
+        });
         const cat = r.categoria || (r.tipo === 'ASISTE' ? 'Operativo' : 'Observación');
-        mapaCam[cam] = (mapaCam[cam] || 0) + r.minutos;
         mapaCat[cat] = (mapaCat[cat] || 0) + r.minutos;
         totalMin += r.minutos;
       });
@@ -3428,7 +4107,7 @@
         .filter(r => r.tipo === 'NO_ASISTE' && r.categoria !== 'Descanso' && r.minutos >= 5)
         .sort((a, b) => b.minutos - a.minutos)
         .slice(0, 6)
-        .map(r => `  • ${r.inicio} a ${r.fin} (${r.minutos} min) [${r.dvr ? r.dvr + ' · ' : ''}${r.camara}]: ${r.detalle}`);
+        .map(r => `  • ${r.inicio} a ${r.fin} (${r.minutos} min) [${formatearEtiquetaCamarasRegistro(r)}]: ${r.detalle}`);
 
       const balanceStr = diferencia === 0
         ? `Jornada exacta (${minutosADuracionStr(metaMinutos)} hs)`
@@ -3540,6 +4219,7 @@
 
     window.aplicarPlantilla = function (tipo, categoria, camara, detalle) {
       cerrarArmadorObservacion();
+      camarasSeleccionadasForm = [];
       document.getElementById('inputTipo').value = tipo;
       document.getElementById('inputCategoria').value = categoria;
       const adaptada = adaptarCamaraParaBoulevard(camara);
@@ -3548,10 +4228,11 @@
         document.getElementById('inputDvr').value = adaptada.dvr;
         actualizarDatalistCamaras();
       }
+      renderizarChipsCamarasFormulario();
       document.getElementById('inputDetalle').value = detalle;
       document.getElementById('inputFin').focus();
       guardarBorradorFormulario();
-      mostrarToast('Plantilla aplicada: ingresa la hora de Fin (o usa +5m / +10m)');
+      mostrarToast('Plantilla aplicada: ingresa la hora de Fin (o suma más cámaras con +)');
     };
 
     // ==================== AUTOCOMPLETADO DE PERSONAL (1 LETRA) Y ARMADOR DE OBSERVACIONES ====================
@@ -3696,19 +4377,27 @@
     };
 
     function sincronizarCamposPorModoArmador() {
+      const baseCam = armadorEstado.modo === 'HABLA_SALA'
+        ? 'CAM-01 (Sala Gral)'
+        : obtenerCamaraDeSector(armadorEstado.sector);
+      const adaptada = adaptarCamaraParaBoulevard(baseCam);
+
       if (armadorEstado.modo === 'FIRMA_VAUCHER') {
         document.getElementById('inputTipo').value = 'ASISTE';
         document.getElementById('inputCategoria').value = 'Operativo';
-        document.getElementById('inputCamara').value = obtenerCamaraDeSector(armadorEstado.sector);
-      } else if (armadorEstado.modo === 'HABLA_SALA') {
-        document.getElementById('inputTipo').value = 'NO_ASISTE';
-        document.getElementById('inputCategoria').value = 'Charla';
-        document.getElementById('inputCamara').value = 'CAM-01 (Sala Gral)';
       } else {
         document.getElementById('inputTipo').value = 'NO_ASISTE';
         document.getElementById('inputCategoria').value = 'Charla';
-        document.getElementById('inputCamara').value = obtenerCamaraDeSector(armadorEstado.sector);
       }
+
+      // Solo asignar cámara sugerida si el operador aún no fijó varias cámaras manualmente
+      if (camarasSeleccionadasForm.length === 0) {
+        document.getElementById('inputCamara').value = adaptada.camara;
+        if (adaptada.dvr && document.getElementById('inputDvr')) {
+          document.getElementById('inputDvr').value = adaptada.dvr;
+        }
+      }
+      renderizarChipsCamarasFormulario();
     }
 
     function construirTextoDesdeArmador() {
@@ -3842,7 +4531,16 @@
       const sec = SECTORES_CONVERSACION[idxSector];
       if (!sec) return;
       armadorEstado.sector = sec.nombre;
-      document.getElementById('inputCamara').value = sec.camara;
+      const adaptada = adaptarCamaraParaBoulevard(sec.camara);
+      if (camarasSeleccionadasForm.length === 0) {
+        document.getElementById('inputCamara').value = adaptada.camara;
+      } else if (camarasSeleccionadasForm.length > 0) {
+        camarasSeleccionadasForm[0] = { camara: adaptada.camara, dvr: adaptada.dvr || camarasSeleccionadasForm[0].dvr || '' };
+      }
+      if (adaptada.dvr && document.getElementById('inputDvr')) {
+        document.getElementById('inputDvr').value = adaptada.dvr;
+      }
+      renderizarChipsCamarasFormulario();
       renderizarEstadoArmador(true);
     };
 
@@ -4062,7 +4760,14 @@
       input.value = item.reemplazo;
       if (item.tipo) document.getElementById('inputTipo').value = item.tipo;
       if (item.categoria) document.getElementById('inputCategoria').value = item.categoria;
-      if (item.camara) document.getElementById('inputCamara').value = item.camara;
+      if (item.camara && camarasSeleccionadasForm.length === 0) {
+        const adaptada = adaptarCamaraParaBoulevard(item.camara);
+        document.getElementById('inputCamara').value = adaptada.camara;
+        if (adaptada.dvr && document.getElementById('inputDvr')) {
+          document.getElementById('inputDvr').value = adaptada.dvr;
+        }
+        renderizarChipsCamarasFormulario();
+      }
 
       guardarBorradorFormulario();
 
@@ -4154,30 +4859,38 @@
       csv += incluirColumnaDvr
         ? "Estado,Categoria,DVR,Camara,Inicio,Fin,Duracion (HH:MM),Minutos,Bajar Video DVR,Observacion\n"
         : "Estado,Categoria,Camara,Inicio,Fin,Duracion (HH:MM),Minutos,Bajar Video DVR,Observacion\n";
+      const escCsv = val => {
+        const s = String(val ?? '');
+        const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
       registros.forEach(r => {
+        const listaC = obtenerListaCamarasRegistro(r);
+        const camsTexto = listaC.map(x => x.camara).join(' / ');
+        const dvrsTexto = Array.from(new Set(listaC.map(x => x.dvr).filter(Boolean))).join(' / ') || (r.dvr || '');
         const fila = incluirColumnaDvr
           ? [
             r.tipo,
-            `"${(r.categoria || '').replace(/"/g, '""')}"`,
-            `"${(r.dvr || '').replace(/"/g, '""')}"`,
-            `"${(r.camara || '').replace(/"/g, '""')}"`,
+            escCsv(r.categoria || ''),
+            escCsv(dvrsTexto),
+            escCsv(camsTexto),
             r.inicio,
             r.fin,
             minutosADuracionStr(r.minutos),
             r.minutos,
             r.bajarVideo ? 'SI' : 'NO',
-            `"${(r.detalle || '').replace(/"/g, '""')}"`
+            escCsv(r.detalle || '')
           ]
           : [
             r.tipo,
-            `"${(r.categoria || '').replace(/"/g, '""')}"`,
-            `"${(r.camara || '').replace(/"/g, '""')}"`,
+            escCsv(r.categoria || ''),
+            escCsv(camsTexto),
             r.inicio,
             r.fin,
             minutosADuracionStr(r.minutos),
             r.minutos,
             r.bajarVideo ? 'SI' : 'NO',
-            `"${(r.detalle || '').replace(/"/g, '""')}"`
+            escCsv(r.detalle || '')
           ];
         csv += fila.join(",") + "\n";
       });
@@ -4539,14 +5252,18 @@
     };
 
     window.guardarConfigSupabaseManual = async function () {
+      if (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.anonKey) {
+        mostrarToast('🔒 La conexión oficial ya está fijada por seguridad en js/supabase-config.js');
+        return;
+      }
       const url = document.getElementById('supaUrlInput').value.trim();
       const anonKey = document.getElementById('supaKeyInput').value.trim();
-      if (!url || !anonKey) {
-        mostrarToast('⚠️ Ingresa tanto el Project URL como la API Key anon');
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url) || !anonKey) {
+        mostrarToast('⚠️ Ingresa un Project URL oficial (https://*.supabase.co) y su API Key');
         return;
       }
       try {
-        localStorage.setItem(STORAGE_SUPA_CREDS_KEY, JSON.stringify({ url, anonKey }));
+        localStorage.setItem(STORAGE_SUPA_CREDS_KEY, JSON.stringify({ url: url.replace(/\/+$/, ''), anonKey }));
       } catch (e) { }
       await inicializarSupabase();
       if (supabaseClient) {
@@ -4622,6 +5339,11 @@
     };
 
     window.cerrarSesionSupabase = async function () {
+      cerrarModalSupabase();
+      if (window.CCTVAuthGate && typeof window.CCTVAuthGate.logout === 'function') {
+        await window.CCTVAuthGate.logout();
+        return;
+      }
       if (supabaseClient) {
         await supabaseClient.auth.signOut();
       }
@@ -4675,7 +5397,7 @@
       let clipsDvr = 0;
       registros.forEach(r => {
         const dur = calcularMinutos(r.inicio, r.fin);
-        if (r.bajarVideo) clipsDvr++;
+        if (r.bajarVideo) clipsDvr += obtenerListaCamarasRegistro(r).length;
         if (r.tipo === 'ASISTE') minAsiste += dur;
         else {
           minNoAsiste += dur;
