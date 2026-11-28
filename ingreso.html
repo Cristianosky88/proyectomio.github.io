@@ -193,7 +193,7 @@
                                 <label for="supervisor1" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">👤 Quién Informa Ingreso (Control Interno / Sala)</label>
                                 <button type="button" onclick="limpiarCampo('supervisor1')" class="text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer">Borrar</button>
                             </div>
-                            <input type="text" id="supervisor1" autocomplete="off" placeholder="Escribe 1 letra: ej. Yujra, Padilla, Rojas, Urbano..."
+                            <input type="text" id="supervisor1" autocomplete="off" placeholder="Escribe 1 letra (Control Interno / Encargado)..."
                                 class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500">
                             <div id="dropSupervisor1" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
                         </div>
@@ -460,54 +460,20 @@
             maxHistory: 50
         };
 
-        const SUPERVISORES_BASE = [
-            'Supervisor de Control Interno Padilla Jorge',
-            'Supervisora de Control Interno Rojas Dolly',
-            'Supervisor de Control Interno Urbano Daniel',
-            'Control Interno Yujra Fernando',
-            'Control Interno Rizzato Enzo',
-            'Control Interno Castaño Pablo',
-            'Control Interno Robinson Gonzalo',
-            'Enc. de Turno DENZ GIMENEZ, DEBORA ADRIANA',
-            'Enc. de Turno MOISES, ARIEL JESUS',
-            'Enc. de Turno RODRIGUEZ, MONICA ELIANA',
-            'Enc. de Turno ZAMBRANA, CARINA DEL VALLE',
-            'Enc. de Turno MARTINEZ GUAYMAS, CAROLINA ALEJANDRA',
-            'Asist. de Sala LAZARTE, LAURA LORENA',
-            'Asist. de Sala ALONSO, JOSE ANTONIO SEBASTIAN',
-            'Asist. de Sala CAMINOS, CINTIA SOLEDAD',
-            'Asist. de Sala PARADA, JULIO ALBERTO'
-        ];
+        let SUPERVISORES_BASE = [];
+        let EMPRESAS_BASE = [];
+        let WORKERS_BASE = [];
+        let CAMARAS_BOULEVARD = {};
 
-        const EMPRESAS_BASE = [
-            'Bazurco Facility',
-            'Mantenimiento Integral',
-            'Servicios Generales SRL',
-            'Limpieza Total SA',
-            'Servicio Técnico',
-            'Telecom / Proveedor ISP',
-            'EDESA'
-        ];
-
-        const WORKERS_BASE = [
-            'Sr. Sosa Lucas',
-            'Sr. Vilte Nicolas',
-            'Sra. Reyes Rosana',
-            'Sra. Calapeña Lorena',
-            'Sra. Chungara Leonor',
-            'Sr. Yapura Sergio',
-            'Sra. Bais Ivana',
-            'Sra. Mendieta Anahi',
-            'Sra. Solange Barboza'
-        ];
-
-        const CAMARAS_BOULEVARD = {
-            '101':'SALA SLOTS (DVR 1)','106':'CAJA SLOTS (DVR 1)','110':'TESORO SLOTS (DVR 1)','116':'ACCESO PERSONAL (DVR 1)',
-            '406':'TABLERO (DVR 4)','408':'DEPOSITO (DVR 4)','409':'OFICINAS (DVR 4)','410':'RACK (DVR 4)','411':'DPTO. TECNICO (DVR 4)','416':'CCTV (DVR 4)',
-            '601':'CAJA JV (DVR 6)','609':'TESORO JV (DVR 6)',
-            '701':'SALA JV (DVR 7)','706':'ACCESO (DVR 7)','709':'RELOJ (DVR 7)','712':'DEPOSITO JV (DVR 7)','715':'RECEPCION (DVR 7)','716':'RECEPCION (DVR 7)',
-            '801':'SALA SLOTS (DVR 8)','804':'DEPOSITO JV (DVR 8)','805':'RECEPCION (DVR 8)','806':'CCTV (DVR 8)'
-        };
+        function cargarCatalogosPrivadosIngreso() {
+            if (!window.CCTVCatalogos) return;
+            SUPERVISORES_BASE = window.CCTVCatalogos.getPersonal('ingreso_supervisores');
+            EMPRESAS_BASE = window.CCTVCatalogos.getPersonal('ingreso_empresas');
+            WORKERS_BASE = window.CCTVCatalogos.getPersonal('ingreso_workers');
+            CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
+        }
+        if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosIngreso);
+        window.addEventListener('cctv-catalogos-ready', cargarCatalogosPrivadosIngreso);
 
         const RANGO_HORARIO_REGEX = /\s*desde\s+las\s+\d{1,2}:\d{2}\s*Hs\.?\s+hasta\s+las\s+\d{1,2}:\d{2}\s*Hs\.?$/i;
 

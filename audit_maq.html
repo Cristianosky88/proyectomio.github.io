@@ -324,7 +324,7 @@
                         <div class="space-y-3">
                             <div class="relative">
                                 <label for="reporter-name" class="block text-xs text-slate-400 mb-1">Nombre de quien informa a CCTV (1 letra)</label>
-                                <input type="text" id="reporter-name" autocomplete="off" placeholder="Ej: Padilla Jorge, Rojas Dolly, Denz..."
+                                <input type="text" id="reporter-name" autocomplete="off" placeholder="Escribe apellido o cargo..."
                                     oninput="onReporterInput()" onfocus="onReporterInput()" onblur="hideReporterDropdown()"
                                     class="bg-slate-800 border border-slate-700 w-full rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-500 outline-none">
                                 <div id="dropdownReporter" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-xl bg-slate-800 border border-slate-700 shadow-2xl divide-y divide-slate-700"></div>
@@ -451,36 +451,17 @@
     </div>
 
     <script>
-        const PERSONAL_AUDIT_LIST = [
-            { nombre: 'PADILLA, JORGE DAVID', rol: 'Supervisor Control Interno' },
-            { nombre: 'ROJAS, DOLLY DEL CARMEN', rol: 'Supervisora Control Interno' },
-            { nombre: 'URBANO, FELIX DANIEL', rol: 'Supervisor Control Interno' },
-            { nombre: 'CASTAÑO, PABLO HORACIO', rol: 'Control Interno' },
-            { nombre: 'YUJRA, FERNANDO', rol: 'Control Interno' },
-            { nombre: 'RIZZATO, ENZO', rol: 'Control Interno' },
-            { nombre: 'ZAMBONI, RODRIGO', rol: 'Control Interno' },
-            { nombre: 'ALTAMIRANO, FRANCISCO ROBERTO', rol: 'Encargado Técnico' },
-            { nombre: 'BENACCHIO, ANGEL ISMAEL', rol: 'Técnico Slots' },
-            { nombre: 'PORCEL, FRANCO', rol: 'Técnico Slots' },
-            { nombre: 'TEJERINA, SERGIO MAURICIO', rol: 'Técnico Slots' },
-            { nombre: 'DENZ GIMENEZ, DEBORA ADRIANA', rol: 'Encargada de Turno' },
-            { nombre: 'MOISES, ARIEL JESUS', rol: 'Encargado de Turno' },
-            { nombre: 'RODRIGUEZ, MONICA ELIANA', rol: 'Encargada de Turno' },
-            { nombre: 'ZAMBRANA, CARINA DEL VALLE', rol: 'Encargada de Turno' },
-            { nombre: 'MARTINEZ GUAYMAS, CAROLINA ALEJANDRA', rol: 'Encargada de Turno' },
-            { nombre: 'LAZARTE, LAURA LORENA', rol: 'Asistente de Sala' },
-            { nombre: 'ALONSO, JOSE ANTONIO SEBASTIAN', rol: 'Asistente de Sala' }
-        ];
+        // Padrón y catálogo de cámaras cargados de forma privada desde Supabase tras iniciar sesión
+        let PERSONAL_AUDIT_LIST = [];
+        let CAMARAS_BOULEVARD = {};
 
-        const CAMARAS_BOULEVARD = {
-            '101':'SALA SLOTS (DVR 1)','102':'SALA SLOTS (DVR 1)','103':'SALA SLOTS (DVR 1)','104':'SALA SLOTS (DVR 1)','105':'SALA SLOTS (DVR 1)',
-            '106':'CAJA SLOTS (DVR 1)','107':'CAJA SLOTS (DVR 1)','108':'CAJA SLOTS (DVR 1)','109':'CAJA SLOTS (DVR 1)','110':'TESORO SLOTS (DVR 1)','116':'ACCESO PERSONAL (DVR 1)',
-            '201':'SALA SLOTS (DVR 2)','202':'SALA SLOTS (DVR 2)','203':'SALA SLOTS (DVR 2)','204':'SALA SLOTS (DVR 2)','205':'SALA SLOTS (DVR 2)','206':'SALA SLOTS (DVR 2)','207':'SALA SLOTS (DVR 2)','208':'SALA SLOTS (DVR 2)','209':'SALA SLOTS (DVR 2)','210':'SALA SLOTS (DVR 2)','211':'SALA SLOTS (DVR 2)','212':'SALA SLOTS (DVR 2)','213':'SALA SLOTS (DVR 2)','214':'SALA SLOTS (DVR 2)','215':'SALA SLOTS (DVR 2)','216':'SALA SLOTS (DVR 2)',
-            '301':'SALA SLOTS (DVR 3)','302':'SALA SLOTS (DVR 3)','303':'SALA SLOTS (DVR 3)','304':'SALA SLOTS (DVR 3)','305':'SALA SLOTS (DVR 3)','306':'SALA SLOTS (DVR 3)','307':'SALA SLOTS (DVR 3)','308':'SALA SLOTS (DVR 3)','309':'SALA SLOTS (DVR 3)','310':'SALA SLOTS (DVR 3)','311':'SALA SLOTS (DVR 3)','312':'SALA SLOTS (DVR 3)','313':'SALA SLOTS (DVR 3)','314':'SALA SLOTS (DVR 3)','315':'SALA SLOTS (DVR 3)','316':'SALA SLOTS (DVR 3)',
-            '401':'SALA SLOTS (DVR 4)','402':'SALA SLOTS (DVR 4)','403':'SALA SLOTS (DVR 4)','404':'SALA SLOTS (DVR 4)','405':'SALA SLOTS (DVR 4)','406':'TABLERO (DVR 4)','407':'SALA SLOTS (DVR 4)','408':'DEPOSITO (DVR 4)','409':'OFICINAS (DVR 4)','410':'RACK (DVR 4)','411':'DPTO. TECNICO (DVR 4)','416':'CCTV (DVR 4)',
-            '706':'ACCESO (DVR 7)','715':'RECEPCION (DVR 7)',
-            '801':'SALA SLOTS (DVR 8)','802':'SALA SLOTS (DVR 8)','803':'SALA SLOTS (DVR 8)','805':'RECEPCION (DVR 8)'
-        };
+        function cargarCatalogosPrivadosAuditMaq() {
+            if (!window.CCTVCatalogos) return;
+            PERSONAL_AUDIT_LIST = window.CCTVCatalogos.getPersonal('audit_maq');
+            CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
+        }
+        if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosAuditMaq);
+        window.addEventListener('cctv-catalogos-ready', cargarCatalogosPrivadosAuditMaq);
 
         const AUDIT_STORAGE = {
             logsKey: 'auditLogs',

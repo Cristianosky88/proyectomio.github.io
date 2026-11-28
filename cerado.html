@@ -126,7 +126,7 @@
 
                     <div class="relative">
                         <label for="tecnico" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Técnico Interviniente (escribe 1 letra para buscar)</label>
-                        <input type="text" id="tecnico" autocomplete="off" placeholder="Ej: Altamirano, Benacchio, Porcel..." oninput="alEscribirTecnico()" onfocus="alEscribirTecnico()" onblur="ocultarDropdownTecnico()" onkeydown="teclaDropdownTecnico(event)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
+                        <input type="text" id="tecnico" autocomplete="off" placeholder="Escribe apellido del técnico..." oninput="alEscribirTecnico()" onfocus="alEscribirTecnico()" onblur="ocultarDropdownTecnico()" onkeydown="teclaDropdownTecnico(event)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
                         <div id="dropdownTecnicos" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
                     </div>
                 </div>
@@ -270,19 +270,14 @@
 <script>
     const STORAGE_CERADO_KEY = 'cctv_cerado_state_v2';
 
-    const TECNICOS_PADRON = [
-        { nombre: 'ALTAMIRANO, FRANCISCO ROBERTO', detalle: 'Leg. 19 · Encargado Técnico Slots' },
-        { nombre: 'BENACCHIO, ANGEL ISMAEL', detalle: 'Leg. 370 · Aux. Técnico A Slots' },
-        { nombre: 'DANNUNZIO, ROBERTO AGUSTIN', detalle: 'Leg. 1 · Aux. Especializado B Slots' },
-        { nombre: 'CRUZ, SERGIO LEONARDO', detalle: 'Leg. 410 · Personal Auxiliar A Slots' },
-        { nombre: 'FIGUEROA, FEDERICO RAFAEL ERNESTO', detalle: 'Leg. 1041 · Aux. Técnico A Slots' },
-        { nombre: 'GUANTAY, EMILIO JOSE', detalle: 'Leg. 6 · Aux. Especializado B Slots' },
-        { nombre: 'LOPEZ RODRIGUEZ, SERGIO DAVID', detalle: 'Leg. 12 · Personal Auxiliar B Slots' },
-        { nombre: 'PORCEL, FRANCO', detalle: 'Leg. 309 · Aux. Técnico A Slots' },
-        { nombre: 'TEJERINA, SERGIO MAURICIO', detalle: 'Leg. 170 · Aux. Técnico A Slots' },
-        { nombre: 'USEDA, PEDRO MAXIMO', detalle: 'Leg. 10 · Personal Auxiliar B Slots' },
-        { nombre: 'Mansilla Nicolás', detalle: 'Técnico Slots' }
-    ];
+    // Padrón técnico cargado desde Supabase tras iniciar sesión
+    let TECNICOS_PADRON = [];
+    function cargarPadronPrivadoCerado() {
+        if (!window.CCTVCatalogos) return;
+        TECNICOS_PADRON = window.CCTVCatalogos.getPersonal('tecnicos_cerado');
+    }
+    if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoCerado);
+    window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoCerado);
 
     let maquinas = [];
     let backupUndoCerado = null;

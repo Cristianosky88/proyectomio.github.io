@@ -675,56 +675,23 @@
             procesarRegistros();
         }
 
-        // Mapa oficial de cámaras de Casino Boulevard (DVR 1 a DVR 8)
-        const SECTORES_POR_ID_BOULEVARD = (function () {
-            const m = {};
-            const addRango = (desde, hasta, dvrNum, sector) => {
-                for (let id = desde; id <= hasta; id++) {
-                    m[id] = { dvr: `DVR ${dvrNum}`, dvrNum, sector };
-                }
-            };
-            // DVR 1 (101-116)
-            addRango(101, 105, 1, 'SALA SLOTS');
-            addRango(106, 109, 1, 'CAJA SLOTS');
-            addRango(110, 115, 1, 'TESORO SLOTS');
-            addRango(116, 116, 1, 'ACCESO PERSONAL');
-            // DVR 2 (201-216)
-            addRango(201, 216, 2, 'SALA SLOTS');
-            // DVR 3 (301-316)
-            addRango(301, 316, 3, 'SALA SLOTS');
-            // DVR 4 (401-416)
-            addRango(401, 405, 4, 'SALA SLOTS');
-            addRango(406, 406, 4, 'TABLERO');
-            addRango(407, 407, 4, 'SALA SLOTS');
-            addRango(408, 408, 4, 'DEPOSITO');
-            addRango(409, 409, 4, 'OFICINAS');
-            addRango(410, 410, 4, 'RACK');
-            addRango(411, 411, 4, 'DPTO. TÉCNICO');
-            addRango(412, 415, 4, 'DESCANSO');
-            addRango(416, 416, 4, 'CCTV');
-            // DVR 5 (501-516)
-            addRango(501, 516, 5, 'SALA JV');
-            // DVR 6 (601-620)
-            addRango(601, 608, 6, 'CAJA JV');
-            addRango(609, 610, 6, 'TESORO JV');
-            addRango(611, 620, 6, 'SALA JV');
-            // DVR 7 (701-716)
-            addRango(701, 701, 7, 'SALA JV');
-            addRango(702, 705, 7, 'PASILLO');
-            addRango(706, 706, 7, 'ACCESO');
-            addRango(707, 708, 7, 'ESCALERA');
-            addRango(709, 709, 7, 'RELOJ');
-            addRango(710, 711, 7, 'PASILLO');
-            addRango(712, 713, 7, 'DEPOSITO JV');
-            addRango(714, 714, 7, 'PASILLO');
-            addRango(715, 716, 7, 'RECEPCION');
-            // DVR 8 (801-807)
-            addRango(801, 803, 8, 'SALA SLOTS');
-            addRango(804, 804, 8, 'DEPOSITO JV');
-            addRango(805, 805, 8, 'RECEPCION');
-            addRango(806, 807, 8, 'CCTV');
-            return m;
-        })();
+        // Mapa de cámaras cargado de forma privada desde Supabase tras iniciar sesión
+        let SECTORES_POR_ID_BOULEVARD = {};
+
+        function sincronizarCatalogoPrivadoCam() {
+            if (!window.CCTVCatalogos) return;
+            const flat = window.CCTVCatalogos.getMapaCamarasBoulevard();
+            const map = {};
+            Object.keys(flat).forEach(id => {
+                map[Number(id)] = { dvr: `DVR ${flat[id].dvrNum}`, dvrNum: flat[id].dvrNum, sector: flat[id].sector };
+            });
+            SECTORES_POR_ID_BOULEVARD = map;
+            if (typeof procesarRegistros === 'function' && document.getElementById('rawInput')) {
+                procesarRegistros();
+            }
+        }
+        if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(sincronizarCatalogoPrivadoCam);
+        window.addEventListener('cctv-catalogos-ready', sincronizarCatalogoPrivadoCam);
 
         function obtenerInfoBoulevard(camNum) {
             return SECTORES_POR_ID_BOULEVARD[Number(camNum)] || null;

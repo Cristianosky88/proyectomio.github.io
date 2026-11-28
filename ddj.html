@@ -151,7 +151,7 @@
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i data-lucide="user-check" class="w-4 h-4 text-slate-400"></i>
                             </div>
-                            <input type="text" id="d-personal" autocomplete="off" placeholder="Escribe 1 letra: ej. Denz, Moises, Lazarte, Gómez..."
+                            <input type="text" id="d-personal" autocomplete="off" placeholder="Escribe 1 letra (cargo o apellido)..."
                                 class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition">
                             <div id="dropdownPersonalDdj" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
                         </div>
@@ -414,38 +414,16 @@
             maxHistory: 50
         };
 
-        const PERSONAL_SUGERIDO = [
-            'Enc. de Turno DENZ GIMENEZ, DEBORA ADRIANA',
-            'Enc. de Turno MOISES, ARIEL JESUS',
-            'Enc. de Turno RODRIGUEZ, MONICA ELIANA',
-            'Enc. de Turno ZAMBRANA, CARINA DEL VALLE',
-            'Enc. de Turno MARTINEZ GUAYMAS, CAROLINA ALEJANDRA',
-            'Asist. de Sala LAZARTE, LAURA LORENA',
-            'Asist. de Sala ALONSO, JOSE ANTONIO SEBASTIAN',
-            'Asist. de Sala CAMINOS, CINTIA SOLEDAD',
-            'Asist. de Sala PARADA, JULIO ALBERTO',
-            'Jefe de Caja CARRIZO, NATALIA VALERIA',
-            'Op. de Caja CHOCOBAR, GISELA NOEMI',
-            'Op. de Caja FLORES, ROMINA PAOLA',
-            'Op. de Caja MAMANI, SILVANA SOLEDAD',
-            'Supervisor de Control Interno Padilla Jorge',
-            'Supervisora de Control Interno Rojas Dolly',
-            'Supervisor de Control Interno Urbano Daniel',
-            'Control Interno Yujra Fernando',
-            'Control Interno Rizzato Enzo',
-            'Control Interno Castaño Pablo'
-        ];
+        let PERSONAL_SUGERIDO = [];
+        let CAMARAS_BOULEVARD = {};
 
-        const CAMARAS_BOULEVARD = {
-            '101':'SALA SLOTS (DVR 1)','102':'SALA SLOTS (DVR 1)','103':'SALA SLOTS (DVR 1)','104':'SALA SLOTS (DVR 1)','105':'SALA SLOTS (DVR 1)',
-            '106':'CAJA SLOTS (DVR 1)','107':'CAJA SLOTS (DVR 1)','108':'CAJA SLOTS (DVR 1)','109':'CAJA SLOTS (DVR 1)',
-            '110':'TESORO SLOTS (DVR 1)','116':'ACCESO PERSONAL (DVR 1)',
-            '409':'OFICINAS (DVR 4)','416':'CCTV (DVR 4)',
-            '601':'CAJA JV (DVR 6)','602':'CAJA JV (DVR 6)','603':'CAJA JV (DVR 6)','604':'CAJA JV (DVR 6)',
-            '605':'CAJA JV (DVR 6)','606':'CAJA JV (DVR 6)','607':'CAJA JV (DVR 6)','608':'CAJA JV (DVR 6)',
-            '706':'ACCESO (DVR 7)','715':'RECEPCION (DVR 7)','716':'RECEPCION (DVR 7)',
-            '801':'SALA SLOTS (DVR 8)','805':'RECEPCION (DVR 8)'
-        };
+        function cargarCatalogosPrivadosDdjj() {
+            if (!window.CCTVCatalogos) return;
+            PERSONAL_SUGERIDO = window.CCTVCatalogos.getPersonal('ddjj_personal');
+            CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
+        }
+        if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosDdjj);
+        window.addEventListener('cctv-catalogos-ready', cargarCatalogosPrivadosDdjj);
 
         const CARGOS_PREFIJO_REGEX = /^(Enc\.?\s+de\s+Turno|Encargado(?:a)?\s+de\s+Turno|Enc\.?|Asist\.?\s+de\s+Sala|Asistente\s+de\s+Sala|As\.?|Op\.?\s+de\s+Caja|Operador(?:a)?\s+de\s+Caja|Op\.?|Jefe(?:a)?\s+de\s+Caja|Supervisor(?:a)?\s+de\s+Control\s+Interno|Control\s+Interno)\s+/i;
         const TRATO_CLIENTE_REGEX = /^(Sra\.?|Sr\.?|Srta\.?|Don|Doña)\s+/i;

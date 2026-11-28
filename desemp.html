@@ -210,7 +210,7 @@
             <label for="fichaEmpleado"
               class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Personal Auditado</label>
             <input type="text" id="fichaEmpleado" autocomplete="off" oninput="guardarFichaYActualizar()"
-              placeholder="Escribe 1 letra (ej: P, Padilla, 439)..."
+              placeholder="Escribe 1 letra (apellido o legajo)..."
               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none" />
             <div id="dropdownPersonalFicha"
               class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-64 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
@@ -782,9 +782,9 @@
                 class="px-2.5 py-1 bg-white dark:bg-emerald-950/40 hover:bg-emerald-50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 rounded-lg text-xs font-medium shadow-2xs transition cursor-pointer">+
                 Oficina de Encargado</button>
               <button type="button"
-                onclick="aplicarPlantilla('ASISTE','Operativo','CAM-05 (Oficina de Moya)','Oficina de Moya')"
+                onclick="aplicarPlantilla('ASISTE','Operativo','CAM-05 (Oficina Gerencia)','Oficina Gerencia')"
                 class="px-2.5 py-1 bg-white dark:bg-emerald-950/40 hover:bg-emerald-50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 rounded-lg text-xs font-medium shadow-2xs transition cursor-pointer">+
-                Oficina de Moya</button>
+                Oficina Gerencia</button>
               <button type="button"
                 onclick="aplicarPlantilla('ASISTE','Operativo','CAM-02 (Contadores)','Toma Contadores (Sala)')"
                 class="px-2.5 py-1 bg-white dark:bg-emerald-950/40 hover:bg-emerald-50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 rounded-lg text-xs font-medium shadow-2xs transition cursor-pointer">+
@@ -1403,7 +1403,7 @@
       'CAM-02 (Contadores)',
       'CAM-03 (Barra)',
       'CAM-04 (Recepción)',
-      'CAM-05 (Oficina de Moya)',
+      'CAM-05 (Oficina Gerencia)',
       'CAM-06 (Oficina de Encargado)',
       'CAM-07 (Acceso Personal)',
       'CAM-08 (Caja)',
@@ -1414,47 +1414,9 @@
       'CAM-13 (Sector Baño)'
     ];
 
-    const PERSONAL_RAW_LIST = [
-      "PADILLA, JORGE DAVID - 439 / SUPERVISOR DE CONTROL INTERNO (SEGURIDAD )",
-      "ROJAS, DOLLY DEL CARMEN - 442 / SUPERVISOR DE CONTROL INTERNO (SEGURIDAD )",
-      "URBANO, FELIX DANIEL - 444 / SUPERVISOR DE CONTROL INTERNO (SEGURIDAD )",
-      "CASTAÑO, PABLO HORACIO - 40 / AUX. CONTROL INTERNO (BOULEVARD SEGURIDAD)",
-      "DANNUNZIO, ROBERTO AGUSTIN - 1 / AUXILIAR ESPECIALIZADO B (SLOTS TECNICOS TRAGAMONEDAS)",
-      "ALTAMIRANO, FRANCISCO ROBERTO - 19 / ENCARGADO TECNICO (SLOTS TECNICOS TRAGAMONEDAS)",
-      "BENACCHIO, ANGEL ISMAEL - 370 / AUX. TECNICO A (SLOTS TECNICOS TRAGAMONEDAS)",
-      "CRUZ, SERGIO LEONARDO - 410 / PERSONAL AUXILIAR A (SLOTS TECNICOS TRAGAMONEDAS)",
-      "FIGUEROA, FEDERICO RAFAEL ERNESTO - 1041 / AUXILIAR TECNICO A ( SLOTS TECNICOS TRAGAMONEDAS )",
-      "GUANTAY, EMILIO JOSE - 6 / AUXILIAR ESPECIALIZADO B (SLOTS TECNICOS TRAGAMONEDAS)",
-      "LOPEZ RODRIGUEZ, SERGIO DAVID - 12 / PERSONAL AUXILIAR B (SLOTS TECNICOS TRAGAMONEDAS)",
-      "PORCEL, FRANCO - 309 / AUX. TECNICO A (SLOTS TECNICOS TRAGAMONEDAS)",
-      "TEJERINA, SERGIO MAURICIO - 170 / AUX. TECNICO A (SLOTS TECNICOS TRAGAMONEDAS)",
-      "USEDA, PEDRO MAXIMO - 10 / PERSONAL AUXILIAR B (SLOTS TECNICOS TRAGAMONEDAS)",
-      "MOYA VASMULAKYS, CARLOS GUSTAVO - 114 / RESPONSABLE DE CASINO BOULEVARD (BOULEVARD GERENCIA)",
-      "HERRERA, ALEJANDRA MERCEDES - 83 / JEFE DE CAJA B (BOULEVARD CAJAS)",
-      "YANELLO NASSER, CINTIA GRACIELA - 183 / JEFE DE CAJA B (BOULEVARD CAJAS)",
-      "PARRON, STELLA MARIS - 128 / ASISTENTE DE CAJA (BOULEVARD CAJAS)",
-      "PELOC, CLAUDIA MARIANA - 440 / ASISTENTE DE CAJA (BOULEVARD CAJAS)",
-      "PADILLA, SONIA RAQUEL - 125 / CAJERO A (BOULEVARD CAJAS)",
-      "PEÑALBA, MONICA RAQUEL - 240 / CAJERO B (BOULEVARD CAJAS)",
-      "PEREZ, CARMEN ELIZABETH - 130 / CAJERO B (BOULEVARD CAJAS)",
-      "DENZ GIMENEZ, DEBORA ADRIANA - 1035 / ENCARG.TURNO TRAGAMONEDAS A [Ti] ( TRAGAMONEDAS )",
-      "MOISES, ARIEL JESUS - 110 / ENCARG.TURNO TRAGAMONEDAS A (BOULEVARD TRAGAMONEDAS)",
-      "RODRIGUEZ, MONICA ELIANA - 149 / ENCARG.TURNO TRAGAMONEDAS A (BOULEVARD TRAGAMONEDAS)",
-      "ZAMBRANA, CARINA DEL VALLE - 185 / ENCARG.TURNO TRAGAMONEDAS A (BOULEVARD TRAGAMONEDAS)",
-      "MARTINEZ GUAYMAS, CAROLINA ALEJANDRA - 437 / ENCARG.TURNO TRAGAMONEDAS B (BOULEVARD TRAGAMONEDAS)",
-      "LAZARTE, LAURA LORENA - 93 / AS.SALA TRAGAMONEDAS A (BOULEVARD TRAGAMONEDAS)",
-      "ALONSO, JOSE ANTONIO SEBASTIAN - 432 / AS.SALA TRAGAMONEDAS B (BOULEVARD TRAGAMONEDAS)",
-      "CAMINOS, CINTIA SOLEDAD - 37 / AS.SALA TRAGAMONEDAS B (BOULEVARD TRAGAMONEDAS)",
-      "PARADA, JULIO ALBERTO - 127 / AS.SALA TRAGAMONEDAS B (BOULEVARD TRAGAMONEDAS)",
-      "RUIZ MATTEI, JOSE BALTASAR - 154 / ENCARG.SECTOR SERVICIOS (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "ACOSTA, CATALINA - 14 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "CORDOBA, RAFAEL ANTONIO - 233 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "GALVAN, IRIS JUDITH - 71 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "GUZMAN, DAYSI VANESSA - 192 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "NAVARRO, CLAUDIO FERNANDO - 255 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "RAMOS, ROSA PAULINA - 441 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)",
-      "RUIZ, ALEJANDRA DEL VALLE - 226 / AUX. MAEST. Y SERV. A (BOULEVARD MAESTRANZA Y SERVICIOS)"
-    ];
+    // Padrón de personal cargado de forma privada desde Supabase (public.catalogos_cctv) tras iniciar sesión
+    let PERSONAL_RAW_LIST = [];
+    let DIRECTORIO_PERSONAL = [];
 
     function normalizarTextoBusqueda(txt) {
       return String(txt || '')
@@ -1464,27 +1426,31 @@
         .trim();
     }
 
-    const DIRECTORIO_PERSONAL = PERSONAL_RAW_LIST.map((linea, index) => {
-      const [izq, der] = linea.split(' / ');
-      const idxGuion = izq.lastIndexOf(' - ');
-      const nombre = (idxGuion !== -1 ? izq.slice(0, idxGuion) : izq).trim();
-      const legajo = (idxGuion !== -1 ? izq.slice(idxGuion + 3) : '').trim();
-      const cargo = (der || '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
-      const normNombre = normalizarTextoBusqueda(nombre);
-      const palabrasNombre = normNombre.split(/[\s,]+/).filter(Boolean);
-      return {
-        index,
-        raw: linea,
-        nombre,
-        legajo,
-        fichaLabel: legajo ? `${nombre} - ${legajo}` : nombre,
-        cargo,
-        normFull: normalizarTextoBusqueda(linea),
-        normNombre,
-        normLegajo: normalizarTextoBusqueda(legajo),
-        palabrasNombre
-      };
-    });
+    function reconstruirDirectorioPersonal(listaCruda) {
+      PERSONAL_RAW_LIST = Array.isArray(listaCruda) ? listaCruda.slice() : [];
+      DIRECTORIO_PERSONAL = PERSONAL_RAW_LIST.map((linea, index) => {
+        const [izq, der] = String(linea || '').split(' / ');
+        const idxGuion = izq.lastIndexOf(' - ');
+        const nombre = (idxGuion !== -1 ? izq.slice(0, idxGuion) : izq).trim();
+        const legajo = (idxGuion !== -1 ? izq.slice(idxGuion + 3) : '').trim();
+        const cargo = (der || '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+        const normNombre = normalizarTextoBusqueda(nombre);
+        const palabrasNombre = normNombre.split(/[\s,]+/).filter(Boolean);
+        return {
+          index,
+          raw: linea,
+          nombre,
+          legajo,
+          fichaLabel: legajo ? `${nombre} - ${legajo}` : nombre,
+          cargo,
+          normFull: normalizarTextoBusqueda(linea),
+          normNombre,
+          normLegajo: normalizarTextoBusqueda(legajo),
+          palabrasNombre
+        };
+      });
+      regexPersonalCache = null;
+    }
 
     const SECTORES_CONVERSACION = [
       { nombre: 'Barra', camara: 'CAM-03 (Barra)' },
@@ -1496,7 +1462,7 @@
       { nombre: 'Cocina', camara: 'CAM-12 (Cocina)' },
       { nombre: 'Sala', camara: 'CAM-01 (Sala Gral)' },
       { nombre: 'Oficina de Encargado', camara: 'CAM-06 (Oficina de Encargado)' },
-      { nombre: 'Oficina de Moya', camara: 'CAM-05 (Oficina de Moya)' }
+      { nombre: 'Oficina Gerencia', camara: 'CAM-05 (Oficina Gerencia)' }
     ];
 
     const OBSERVACIONES_CATALOGO = [
@@ -1514,7 +1480,7 @@
       { texto: 'Cubre Sector Recepción', tipo: 'ASISTE', categoria: 'Operativo', camara: 'CAM-04 (Recepción)' },
       { texto: 'Cubre Sector Caja', tipo: 'ASISTE', categoria: 'Operativo', camara: 'CAM-08 (Caja)' },
       { texto: 'Oficina de Encargado', tipo: 'ASISTE', categoria: 'Operativo', camara: 'CAM-06 (Oficina de Encargado)' },
-      { texto: 'Oficina de Moya', tipo: 'ASISTE', categoria: 'Operativo', camara: 'CAM-05 (Oficina de Moya)' },
+      { texto: 'Oficina Gerencia', tipo: 'ASISTE', categoria: 'Operativo', camara: 'CAM-05 (Oficina Gerencia)' },
       { texto: 'Descanso', tipo: 'NO_ASISTE', categoria: 'Descanso', camara: 'CAM-09 (Descanso)' },
       { texto: 'Baño', tipo: 'NO_ASISTE', categoria: 'Baño', camara: 'CAM-13 (Sector Baño)' },
       { texto: 'Mira Tv', tipo: 'NO_ASISTE', categoria: 'TV', camara: 'CAM-03 (Barra)' },
@@ -1747,9 +1713,9 @@
     function prepararDatosIniciales() {
       const asisteRaw = [
         ["07:02", "07:49", "Toma Contadores (Sala)", "CAM-02 (Contadores)", "Operativo"],
-        ["07:49", "07:52", "Oficina Moya", "CAM-05 (Oficina Moya)", "Operativo"],
+        ["07:49", "07:52", "Oficina Gerencia", "CAM-05 (Oficina Gerencia)", "Operativo"],
         ["07:52", "07:55", "Toma Contadores (Sala)", "CAM-02 (Contadores)", "Operativo"],
-        ["08:01", "08:12", "Oficina Moya", "CAM-05 (Oficina Moya)", "Operativo"],
+        ["08:01", "08:12", "Oficina Gerencia", "CAM-05 (Oficina Gerencia)", "Operativo"],
         ["08:53", "09:01", "Sala", "CAM-01 (Sala Gral)", "Operativo"],
         ["09:07", "09:14", "Recorre (Sala)", "CAM-01 (Sala Gral)", "Operativo"],
         ["09:46", "09:47", "Asiste a Cliente (Sala)", "CAM-01 (Sala Gral)", "Operativo"],
@@ -1763,7 +1729,7 @@
         ["11:17", "11:19", "Recorre (Sala)", "CAM-01 (Sala Gral)", "Operativo"],
         ["11:32", "11:45", "Asiste a Cliente - Recorre (Sala)", "CAM-01 (Sala Gral)", "Operativo"],
         ["11:55", "11:56", "Asiste a Cliente (Sala)", "CAM-01 (Sala Gral)", "Operativo"],
-        ["12:04", "12:11", "Trabaja con Técnico A.Benacchio (Sala) - (Oficina E)", "CAM-06 (Oficina Enc.)", "Operativo"],
+        ["12:04", "12:11", "Trabaja con Técnico de Sala (Oficina Enc.)", "CAM-06 (Oficina Enc.)", "Operativo"],
         ["12:12", "12:13", "Cubre Recepción", "CAM-04 (Recepción)", "Operativo"],
         ["12:17", "12:18", "Recorre (Sala)", "CAM-01 (Sala Gral)", "Operativo"],
         ["12:18", "12:24", "Asiste en Sector Bar", "CAM-03 (Sector Bar)", "Operativo"],
@@ -1778,48 +1744,48 @@
       ];
 
       const noAsisteRaw = [
-        ["07:56", "08:01", "Prepara infusión, permanece conversando con M. Carolina (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["07:56", "08:01", "Prepara infusión, permanece conversando con Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Charla"],
         ["08:13", "08:52", "Descanso", "CAM-09 (Área Descanso)", "Descanso"],
-        ["09:02", "09:06", "Manipula Teléfono Celular - Permanece en Barra limpiando anteojo", "CAM-03 (Sector Bar)", "Celular"],
+        ["09:02", "09:06", "Manipula Teléfono Celular - Permanece en Barra", "CAM-03 (Sector Bar)", "Celular"],
         ["09:16", "09:18", "Mira TV (Bar)", "CAM-03 (Sector Bar)", "TV"],
-        ["09:18", "09:45", "Conversa con J. Padilla (Recepción)", "CAM-04 (Recepción)", "Charla"],
-        ["09:47", "09:49", "Conversa con P.Ramos (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["09:18", "09:45", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["09:47", "09:49", "Conversa con Aux. Servicios (Bar)", "CAM-03 (Sector Bar)", "Charla"],
         ["09:49", "09:50", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["09:52", "09:56", "Conversa con J. Padilla (Recepción)", "CAM-04 (Recepción)", "Charla"],
-        ["09:59", "10:09", "Manipula Teléfono Celular y conversa con M. Carolina (Bar)", "CAM-03 (Sector Bar)", "Celular"],
+        ["09:52", "09:56", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["09:59", "10:09", "Manipula Teléfono Celular y conversa con Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Celular"],
         ["10:10", "10:12", "Mira TV y Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "TV"],
-        ["10:13", "10:16", "Conversa con J. Padilla (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["10:13", "10:16", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
         ["10:17", "10:18", "Toma Café (Bar)", "CAM-03 (Sector Bar)", "Charla"],
         ["10:19", "10:20", "Mira TV (Sala)", "CAM-01 (Sala Gral)", "TV"],
-        ["10:20", "10:36", "Mira TV, conversa con P.Ramos y M. Carolina (Bar)", "CAM-03 (Sector Bar)", "TV"],
-        ["10:41", "10:42", "Permanece en Puerta Acceso junto a J. Padilla y M. Carolina", "CAM-07 (Acceso/Puerta)", "Charla"],
-        ["10:43", "10:45", "Conversa con M. Carolina (Bar)", "CAM-03 (Sector Bar)", "Charla"],
-        ["10:50", "10:54", "Conversa con J.Padilla y M. Carolina (Recepción)", "CAM-04 (Recepción)", "Charla"],
-        ["10:56", "10:57", "Conversa con M. Carolina (Sala)", "CAM-01 (Sala Gral)", "Charla"],
-        ["11:15", "11:16", "Conversa con M. Carolina (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["10:20", "10:36", "Mira TV y conversa con personal de turno (Bar)", "CAM-03 (Sector Bar)", "TV"],
+        ["10:41", "10:42", "Permanece en Puerta Acceso conversando", "CAM-07 (Acceso/Puerta)", "Charla"],
+        ["10:43", "10:45", "Conversa con Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["10:50", "10:54", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["10:56", "10:57", "Conversa con Enc. Turno (Sala)", "CAM-01 (Sala Gral)", "Charla"],
+        ["11:15", "11:16", "Conversa con Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Charla"],
         ["11:20", "11:25", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["11:26", "11:29", "Conversa con M.Carolina (Bar)", "CAM-03 (Sector Bar)", "Charla"],
-        ["11:30", "11:31", "Conversa con M.Carolina (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["11:26", "11:29", "Conversa con Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["11:30", "11:31", "Conversa con Enc. Turno (Recepción)", "CAM-04 (Recepción)", "Charla"],
         ["11:45", "11:46", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["11:47", "11:50", "Conversa con J. Padilla (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["11:47", "11:50", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
         ["11:50", "11:51", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["11:51", "11:54", "Conversa con M.Carolina (Bar)", "CAM-03 (Sector Bar)", "Charla"],
-        ["11:57", "12:03", "Conversa con J.Padilla y M. Carolina (Recepción) - (Bar)", "CAM-04 (Recepción)", "Charla"],
+        ["11:51", "11:54", "Conversa con Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["11:57", "12:03", "Conversa con Sup. Control Interno (Recepción - Bar)", "CAM-04 (Recepción)", "Charla"],
         ["12:14", "12:16", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
         ["12:24", "12:26", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["12:27", "12:33", "Mira TV - Conversa con M.Carolina (Sala - Bar)", "CAM-03 (Sector Bar)", "TV"],
+        ["12:27", "12:33", "Mira TV - Conversa con Enc. Turno (Sala - Bar)", "CAM-03 (Sector Bar)", "TV"],
         ["12:34", "13:11", "Descanso", "CAM-09 (Área Descanso)", "Descanso"],
         ["13:12", "13:15", "Toma bebida - Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["13:16", "13:32", "Conversa con J. Padilla (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["13:16", "13:32", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
         ["13:34", "13:35", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["13:36", "13:40", "Conversa con J. Padilla - Habla con M. Peñalba (Recepción) - (Caja)", "CAM-04 (Recepción)", "Charla"],
-        ["13:41", "13:46", "Conversa con G.Moya (Bar)", "CAM-03 (Sector Bar)", "Charla"],
-        ["13:46", "13:47", "Conversa con J. Padilla (Recepción)", "CAM-04 (Recepción)", "Charla"],
-        ["13:49", "13:54", "Conversa con G.Moya - Habla con C.Martinez (Bar)", "CAM-03 (Sector Bar)", "Charla"],
-        ["14:01", "14:10", "Conversa con M.Carolina (PITT) - (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["13:36", "13:40", "Conversa con Sup. Control Interno y Op. Caja (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["13:41", "13:46", "Conversa con Gerencia (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["13:46", "13:47", "Conversa con Sup. Control Interno (Recepción)", "CAM-04 (Recepción)", "Charla"],
+        ["13:49", "13:54", "Conversa con Gerencia y Enc. Turno (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["14:01", "14:10", "Conversa con Enc. Turno (PITT - Recepción)", "CAM-04 (Recepción)", "Charla"],
         ["14:21", "14:23", "Manipula Teléfono Celular (Bar)", "CAM-03 (Sector Bar)", "Celular"],
-        ["14:32", "14:37", "Conversa con M.Carolina y R. Altamirano (Bar)", "CAM-03 (Sector Bar)", "Charla"],
-        ["14:41", "14:47", "Conversa con M.Carolina y S. Camino (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["14:32", "14:37", "Conversa con Enc. Turno y Técnico (Bar)", "CAM-03 (Sector Bar)", "Charla"],
+        ["14:41", "14:47", "Conversa con Enc. Turno y Asist. Sala (Bar)", "CAM-03 (Sector Bar)", "Charla"],
         ["14:47", "15:31", "Descanso", "CAM-09 (Área Descanso)", "Descanso"]
       ];
 
@@ -2559,150 +2525,35 @@
     const STORAGE_CATALOGO_CCTV_KEY = 'auditoria_cctv_catalogo_camaras_v2';
     const SALAS_CCTV = ['Casino Boulevard', 'Sala Luxor', 'Slots Salvador Mazza', 'Slots Lajitas', 'Slots Mosconi', 'Slots Refinor', 'Sala VIP'];
 
-    const CAMARAS_CASINO_BOULEVARD = {
-      'DVR 1': [
-        '101 - SALA SLOTS',
-        '102 - SALA SLOTS',
-        '103 - SALA SLOTS',
-        '104 - SALA SLOTS',
-        '105 - SALA SLOTS',
-        '106 - CAJA SLOTS',
-        '107 - CAJA SLOTS',
-        '108 - CAJA SLOTS',
-        '109 - CAJA SLOTS',
-        '110 - TESORO SLOTS',
-        '111 - TESORO SLOTS',
-        '112 - TESORO SLOTS',
-        '113 - TESORO SLOTS',
-        '114 - TESORO SLOTS',
-        '115 - TESORO SLOTS',
-        '116 - ACCESO PERSONAL'
-      ],
-      'DVR 2': [
-        '201 - SALA SLOTS',
-        '202 - SALA SLOTS',
-        '203 - SALA SLOTS',
-        '204 - SALA SLOTS',
-        '205 - SALA SLOTS',
-        '206 - SALA SLOTS',
-        '207 - SALA SLOTS',
-        '208 - SALA SLOTS',
-        '209 - SALA SLOTS',
-        '210 - SALA SLOTS',
-        '211 - SALA SLOTS',
-        '212 - SALA SLOTS',
-        '213 - SALA SLOTS',
-        '214 - SALA SLOTS',
-        '215 - SALA SLOTS',
-        '216 - SALA SLOTS'
-      ],
-      'DVR 3': [
-        '301 - SALA SLOTS',
-        '302 - SALA SLOTS',
-        '303 - SALA SLOTS',
-        '304 - SALA SLOTS',
-        '305 - SALA SLOTS',
-        '306 - SALA SLOTS',
-        '307 - SALA SLOTS',
-        '308 - SALA SLOTS',
-        '309 - SALA SLOTS',
-        '310 - SALA SLOTS',
-        '311 - SALA SLOTS',
-        '312 - SALA SLOTS',
-        '313 - SALA SLOTS',
-        '314 - SALA SLOTS',
-        '315 - SALA SLOTS',
-        '316 - SALA SLOTS'
-      ],
-      'DVR 4': [
-        '401 - SALA SLOTS',
-        '402 - SALA SLOTS',
-        '403 - SALA SLOTS',
-        '404 - SALA SLOTS',
-        '405 - SALA SLOTS',
-        '406 - TABLERO',
-        '407 - SALA SLOTS',
-        '408 - DEPOSITO',
-        '409 - OFICINAS',
-        '410 - RACK',
-        '411 - DPTO. Técnico',
-        '412 - DESCANSO',
-        '413 - DESCANSO',
-        '414 - DESCANSO',
-        '415 - DESCANSO',
-        '416 - CCTV'
-      ],
-      'DVR 5': [
-        '501 - SALA JV',
-        '502 - SALA JV',
-        '503 - SALA JV',
-        '504 - SALA JV',
-        '505 - SALA JV',
-        '506 - SALA JV',
-        '507 - SALA JV',
-        '508 - SALA JV',
-        '509 - SALA JV',
-        '510 - SALA JV',
-        '511 - SALA JV',
-        '512 - SALA JV',
-        '513 - SALA JV',
-        '514 - SALA JV',
-        '515 - SALA JV',
-        '516 - SALA JV'
-      ],
-      'DVR 6': [
-        '601 - CAJA JV',
-        '602 - CAJA JV',
-        '603 - CAJA JV',
-        '604 - CAJA JV',
-        '605 - CAJA JV',
-        '606 - CAJA JV',
-        '607 - CAJA JV',
-        '608 - CAJA JV',
-        '609 - TESORO JV',
-        '610 - TESORO JV',
-        '611 - SALA JV',
-        '612 - SALA JV',
-        '613 - SALA JV',
-        '614 - SALA JV',
-        '615 - SALA JV',
-        '616 - SALA JV',
-        '617 - SALA JV',
-        '618 - SALA JV',
-        '619 - SALA JV',
-        '620 - SALA JV'
-      ],
-      'DVR 7': [
-        '701 - SALA JV',
-        '702 - PASILLO',
-        '703 - PASILLO',
-        '704 - PASILLO',
-        '705 - PASILLO',
-        '706 - ACCESO',
-        '707 - ESCALERA',
-        '708 - ESCALERA',
-        '709 - RELOJ',
-        '710 - PASILLO',
-        '711 - PASILLO',
-        '712 - DEPOSITO JV',
-        '713 - DEPOSITO JV',
-        '714 - PASILLO',
-        '715 - RECEPCION',
-        '716 - RECEPCION'
-      ],
-      'DVR 8': [
-        '801 - SALA SLOTS',
-        '802 - SALA SLOTS',
-        '803 - SALA SLOTS',
-        '804 - DEPOSITO JV',
-        '805 - RECEPCION',
-        '806 - CCTV',
-        '807 - CCTV'
-      ]
+    // Catálogo de cámaras por DVR cargado de forma privada desde Supabase (public.catalogos_cctv) tras iniciar sesión
+    let CAMARAS_CASINO_BOULEVARD = {
+      'DVR 1': [], 'DVR 2': [], 'DVR 3': [], 'DVR 4': [],
+      'DVR 5': [], 'DVR 6': [], 'DVR 7': [], 'DVR 8': []
     };
 
     let catalogoCctv = null;
     const selectorCctv = { paso: 1, sala: '', dvr: '', filtro: '', editando: false, listaSalas: [], listaDvrs: [], listaCams: [], listaGlobalSala: [] };
+
+    function sincronizarCatalogosPrivadosDesemp() {
+      if (!window.CCTVCatalogos) return;
+      const listaPersonal = window.CCTVCatalogos.getPersonal('desemp_raw');
+      if (listaPersonal.length > 0) {
+        reconstruirDirectorioPersonal(listaPersonal);
+      }
+      const camsPorDvr = window.CCTVCatalogos.getCamarasBoulevardPorDvr();
+      if (Object.keys(camsPorDvr).length > 0) {
+        CAMARAS_CASINO_BOULEVARD = camsPorDvr;
+        catalogoCctv = null;
+      }
+      if (!isBootstrappingApp) {
+        actualizarTodo(true);
+      }
+    }
+
+    if (window.CCTVCatalogos) {
+      window.CCTVCatalogos.onReady(sincronizarCatalogosPrivadosDesemp);
+    }
+    window.addEventListener('cctv-catalogos-ready', sincronizarCatalogosPrivadosDesemp);
 
     function construirCatalogoCctvPorDefecto() {
       const cat = {};
@@ -3870,6 +3721,9 @@
       cat[selectorCctv.sala] = cat[selectorCctv.sala] || {};
       cat[selectorCctv.sala][selectorCctv.dvr] = lineas;
       guardarCatalogoCctv();
+      if (esSalaBoulevard(selectorCctv.sala) && window.CCTVCatalogos && typeof window.CCTVCatalogos.saveCamarasBoulevardPorDvr === 'function') {
+        window.CCTVCatalogos.saveCamarasBoulevardPorDvr(cat[selectorCctv.sala]);
+      }
       selectorCctv.editando = false;
       renderizarSelectorCctv();
       mostrarToast(`✓ ${lineas.length} cámara(s) guardadas en ${selectorCctv.dvr}`);

@@ -214,7 +214,7 @@
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <i data-lucide="user-check" class="w-4 h-4 text-slate-400"></i>
                                 </div>
-                                <input type="text" id="controlInterno" autocomplete="off" placeholder="Escribe 1 letra: ej. Yujra, Padilla, Rojas, Denz..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                                <input type="text" id="controlInterno" autocomplete="off" placeholder="Escribe 1 letra (Control Interno / Supervisión)..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
                                 <div id="dropdownInformante" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
                             </div>
                             <!-- Chips rápidos de cargo -->
@@ -487,49 +487,18 @@
             informantesKey: 'cctv_policial_informantes_frecuentes'
         };
 
-        const INFORMANTES_BASE = [
-            'Supervisor de Seguridad Padilla Jorge',
-            'Supervisor de Control Interno Padilla Jorge',
-            'Supervisora de Control Interno Rojas Dolly',
-            'Supervisor de Control Interno Urbano Daniel',
-            'Control Interno Yujra Fernando',
-            'Control Interno Rizzato Enzo',
-            'Control Interno Castaño Pablo',
-            'Control Interno Robinson Gonzalo',
-            'Enc. de Turno DENZ GIMENEZ, DEBORA ADRIANA',
-            'Enc. de Turno MOISES, ARIEL JESUS',
-            'Enc. de Turno RODRIGUEZ, MONICA ELIANA',
-            'Enc. de Turno ZAMBRANA, CARINA DEL VALLE',
-            'Enc. de Turno MARTINEZ GUAYMAS, CAROLINA ALEJANDRA',
-            'Asist. de Sala LAZARTE, LAURA LORENA',
-            'Asist. de Sala ALONSO, JOSE ANTONIO SEBASTIAN',
-            'Asist. de Sala CAMINOS, CINTIA SOLEDAD',
-            'Asist. de Sala PARADA, JULIO ALBERTO'
-        ];
+        let INFORMANTES_BASE = [];
+        let OFICIALES_BASE = [];
+        let CAMARAS_BOULEVARD = {};
 
-        const OFICIALES_BASE = [
-            'Sr. Sosa Lucas',
-            'Sr. Vilte Nicolas',
-            'Sra. Reyes Rosana',
-            'Sra. Calapeña Lorena',
-            'Sra. Chungara Leonor'
-        ];
-
-        // Mapa rápido de cámaras de accesos y perímetro Casino Boulevard (DVR 1 a DVR 8)
-        const CAMARAS_BOULEVARD = {
-            '101':'SALA SLOTS (DVR 1)','102':'SALA SLOTS (DVR 1)','103':'SALA SLOTS (DVR 1)','104':'SALA SLOTS (DVR 1)','105':'SALA SLOTS (DVR 1)',
-            '106':'CAJA SLOTS (DVR 1)','107':'CAJA SLOTS (DVR 1)','108':'CAJA SLOTS (DVR 1)','109':'CAJA SLOTS (DVR 1)',
-            '110':'TESORO SLOTS (DVR 1)','111':'TESORO SLOTS (DVR 1)','112':'TESORO SLOTS (DVR 1)','113':'TESORO SLOTS (DVR 1)','114':'TESORO SLOTS (DVR 1)','115':'TESORO SLOTS (DVR 1)',
-            '116':'ACCESO PERSONAL (DVR 1)',
-            '406':'TABLERO (DVR 4)','408':'DEPOSITO (DVR 4)','409':'OFICINAS (DVR 4)','410':'RACK (DVR 4)','411':'DPTO. TECNICO (DVR 4)','416':'CCTV (DVR 4)',
-            '601':'CAJA JV (DVR 6)','609':'TESORO JV (DVR 6)','610':'TESORO JV (DVR 6)',
-            '701':'SALA JV (DVR 7)','702':'PASILLO (DVR 7)','703':'PASILLO (DVR 7)','704':'PASILLO (DVR 7)','705':'PASILLO (DVR 7)',
-            '706':'ACCESO (DVR 7)','707':'ESCALERA (DVR 7)','708':'ESCALERA (DVR 7)','709':'RELOJ (DVR 7)',
-            '710':'PASILLO (DVR 7)','711':'PASILLO (DVR 7)','712':'DEPOSITO JV (DVR 7)','713':'DEPOSITO JV (DVR 7)','714':'PASILLO (DVR 7)',
-            '715':'RECEPCION (DVR 7)','716':'RECEPCION (DVR 7)',
-            '801':'SALA SLOTS (DVR 8)','802':'SALA SLOTS (DVR 8)','803':'SALA SLOTS (DVR 8)','804':'DEPOSITO JV (DVR 8)',
-            '805':'RECEPCION (DVR 8)','806':'CCTV (DVR 8)','807':'CCTV (DVR 8)'
-        };
+        function cargarCatalogosPrivadosInpol() {
+            if (!window.CCTVCatalogos) return;
+            INFORMANTES_BASE = window.CCTVCatalogos.getPersonal('inpol_informantes');
+            OFICIALES_BASE = window.CCTVCatalogos.getPersonal('inpol_oficiales');
+            CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
+        }
+        if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosInpol);
+        window.addEventListener('cctv-catalogos-ready', cargarCatalogosPrivadosInpol);
 
         const JERARQUIAS_REGEX = /^(Of\.?\s*Principal|Of\.?\s*Auxiliar|Of\.?\s*Subinspector|Of\.?|Subof\.?\s*Mayor|Subof\.?\s*Principal|Subof\.?|Sgto\.?\s*Ayte\.?|Sgto\.?\s*1ro\.?|Sgto\.?|Cabo\s*1ro\.?|Cabo|Agte\.?|Comisario|Subcomisario|Sr\.?|Sra\.?|Srta\.?)\s+/i;
 

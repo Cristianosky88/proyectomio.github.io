@@ -19,7 +19,9 @@
     const SHIFT_UNTIL_KEY = 'cctv_auth_shift_until_v1';
     const LAST_ACTIVITY_KEY = 'cctv_auth_last_activity_v1';
     const LOGIN_THROTTLE_KEY = 'cctv_auth_throttle_v1';
+    const SESSION_CATALOGS_KEY = 'cctv_private_catalogs_session_v1';
     const SUPABASE_TABLE = 'reportes_cctv';
+    const SUPABASE_CATALOGS_TABLE = 'catalogos_cctv';
     const MAX_LOCAL_ITEMS = 250;
     const SHIFT_DURATION_MS = 12 * 3600 * 1000;     // 12 horas máximas de turno
     const IDLE_TIMEOUT_MS = 45 * 60 * 1000;         // 45 min de inactividad sin "Mantener sesión"
@@ -95,6 +97,97 @@
     let isSyncingQueue = false;
     let lastActivityWriteMs = 0;
     const listeners = [];
+    const catalogListeners = [];
+    let privateCatalogsMemory = null;
+    let isFetchingCatalogs = false;
+
+    // Intentar restaurar catálogos privados en memoria solo desde sessionStorage de la pestaña autenticada
+    (function restoreSessionCatalogsIfTrusted() {
+        try {
+            const raw = sessionStorage.getItem(SESSION_CATALOGS_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && (parsed.padron_personal || parsed.camaras_cctv)) {
+                    privateCatalogsMemory = parsed;
+                }
+            }
+        } catch (e) {}
+    })();
+
+    function buildFlatBoulevardCameraMap(porDvr) {
+        const flat = {};
+        if (!porDvr || typeof porDvr !== 'object') return flat;
+        Object.keys(porDvr).forEach(dvr => {
+            const arr = porDvr[dvr];
+            if (!Array.isArray(arr)) return;
+            const dvrNumMatch = String(dvr).match(/(\d+)/);
+            const dvrNum = dvrNumMatch ? parseInt(dvrNumMatch[1], 10) : null;
+            arr.forEach(entry => {
+                const m = String(entry || '').match(/^(\d{3})\s*-\s*(.+)$/);
+                if (m) {
+                    const id = m[1];
+                    const sector = m[2].trim();
+                    flat[id] = {
+                        id,
+                        dvr,
+                        dvrNum: dvrNum || parseInt(id[0], 10),
+                        sector,
+                        labelWithDvr: `${sector} (${dvr})`,
+                        fullLabel: `${id} - ${sector}`
+                    };
+                }
+            });
+        });
+        return flat;
+    }
+
+    function notifyCatalogListeners() {
+        if (!privateCatalogsMemory) return;
+        catalogListeners.forEach(fn => {
+            try { fn(privateCatalogsMemory); } catch (e) {}
+        });
+        try {
+            window.dispatchEvent(new CustomEvent('cctv-catalogos-ready', { detail: privateCatalogsMemory }));
+        } catch (e) {}
+    }
+
+    async function fetchPrivateCatalogsFromCloud(clientParam) {
+        if (isFetchingCatalogs || recoveryModeActive) return privateCatalogsMemory;
+        const client = clientParam || supabaseClient;
+        if (!client || !currentSession?.user) return privateCatalogsMemory;
+
+        isFetchingCatalogs = true;
+        try {
+            const { data, error } = await client
+                .from(SUPABASE_CATALOGS_TABLE)
+                .select('clave, datos');
+
+            if (!error && Array.isArray(data) && data.length > 0) {
+                const map = {};
+                data.forEach(row => {
+                    if (row && row.clave) map[row.clave] = row.datos || {};
+                });
+                privateCatalogsMemory = map;
+                try {
+                    sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(map));
+                } catch (e) {}
+                notifyCatalogListeners();
+            }
+        } catch (e) {
+            // Si está sin red temporalmente, conserva la copia de sesión activa
+        } finally {
+            isFetchingCatalogs = false;
+        }
+        return privateCatalogsMemory;
+    }
+
+    function clearPrivateCatalogsCache() {
+        privateCatalogsMemory = null;
+        try {
+            sessionStorage.removeItem(SESSION_CATALOGS_KEY);
+            localStorage.removeItem('auditoria_cctv_catalogo_camaras_v2');
+        } catch (e) {}
+    }
 
     function escapeHtml(str) {
         return String(str ?? '')
@@ -832,6 +925,7 @@
 
     async function logoutGlobal(reasonMsg) {
         recoveryModeActive = false;
+        clearPrivateCatalogsCache();
         try {
             sessionStorage.removeItem(TAB_VERIFIED_KEY);
             localStorage.removeItem(REMEMBER_PC_KEY);
@@ -1174,8 +1268,10 @@
 
                     if (currentSession?.user && isGateTrustedInBrowser()) {
                         applyGateState(true, currentSession.user.email || '');
+                        fetchPrivateCatalogsFromCloud(supabaseClient);
                         syncPendingToCloud();
                     } else {
+                        clearPrivateCatalogsCache();
                         applyGateState(false, '');
                     }
                     notifyListeners();
@@ -1225,8 +1321,10 @@
 
                 if (currentSession?.user && isGateTrustedInBrowser()) {
                     applyGateState(true, currentSession.user.email || '');
+                    fetchPrivateCatalogsFromCloud(supabaseClient);
                     verifyActiveUserOnServer(supabaseClient);
                 } else {
+                    clearPrivateCatalogsCache();
                     applyGateState(false, '');
                 }
 
@@ -1453,6 +1551,64 @@
             }
         }
     });
+
+    window.CCTVCatalogos = {
+        isLoaded: () => Boolean(privateCatalogsMemory),
+        getPersonal: (grupo) => {
+            const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
+            if (!p || !grupo) return [];
+            return Array.isArray(p[grupo]) ? JSON.parse(JSON.stringify(p[grupo])) : [];
+        },
+        getCamarasBoulevardPorDvr: () => {
+            const c = privateCatalogsMemory && privateCatalogsMemory.camaras_cctv;
+            if (!c || !c.boulevard_por_dvr || typeof c.boulevard_por_dvr !== 'object') return {};
+            return JSON.parse(JSON.stringify(c.boulevard_por_dvr));
+        },
+        getMapaCamarasBoulevard: () => {
+            const c = privateCatalogsMemory && privateCatalogsMemory.camaras_cctv;
+            if (!c || !c.boulevard_por_dvr) return {};
+            return buildFlatBoulevardCameraMap(c.boulevard_por_dvr);
+        },
+        getMapaTextoCamarasBoulevard: () => {
+            const flat = window.CCTVCatalogos.getMapaCamarasBoulevard();
+            const out = {};
+            Object.keys(flat).forEach(id => {
+                out[id] = flat[id].labelWithDvr;
+            });
+            return out;
+        },
+        saveCamarasBoulevardPorDvr: async (nuevoPorDvr) => {
+            const client = await ensureSupabaseReady();
+            if (!client || !currentSession?.user || !nuevoPorDvr) return false;
+            const datos = Object.assign({}, (privateCatalogsMemory && privateCatalogsMemory.camaras_cctv) || {}, {
+                boulevard_por_dvr: nuevoPorDvr
+            });
+            try {
+                const { error } = await client
+                    .from(SUPABASE_CATALOGS_TABLE)
+                    .upsert({
+                        clave: 'camaras_cctv',
+                        descripcion: 'Catálogo interno de cámaras y equipos DVR por sala',
+                        datos
+                    }, { onConflict: 'clave' });
+                if (!error) {
+                    privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { camaras_cctv: datos });
+                    try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+                    notifyCatalogListeners();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        },
+        refresh: () => fetchPrivateCatalogsFromCloud(supabaseClient),
+        onReady: (fn) => {
+            if (typeof fn !== 'function') return;
+            catalogListeners.push(fn);
+            if (privateCatalogsMemory) {
+                try { fn(privateCatalogsMemory); } catch (e) {}
+            }
+        }
+    };
 
     window.CCTVAuthGate = {
         logout: logoutGlobal,

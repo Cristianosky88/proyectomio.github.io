@@ -249,20 +249,13 @@
 <script>
     const STORAGE_CORTE_KEY = 'cctv_corte_luz_state_v2';
 
-    const PERSONAL_SALA_SUGERIDO = [
-        'Enc. Turno DENZ GIMENEZ, DEBORA ADRIANA',
-        'Enc. Turno MOISES, ARIEL JESUS',
-        'Enc. Turno RODRIGUEZ, MONICA ELIANA',
-        'Enc. Turno ZAMBRANA, CARINA DEL VALLE',
-        'Enc. Turno MARTINEZ GUAYMAS, CAROLINA ALEJANDRA',
-        'Asist. de Sala LAZARTE, LAURA LORENA',
-        'Asist. de Sala ALONSO, JOSE ANTONIO SEBASTIAN',
-        'Asist. de Sala CAMINOS, CINTIA SOLEDAD',
-        'Asist. de Sala PARADA, JULIO ALBERTO',
-        'Sup. Control Interno PADILLA, JORGE DAVID',
-        'Sup. Control Interno ROJAS, DOLLY DEL CARMEN',
-        'Sup. Control Interno URBANO, FELIX DANIEL'
-    ];
+    let PERSONAL_SALA_SUGERIDO = [];
+    function cargarPadronPrivadoCorte() {
+        if (!window.CCTVCatalogos) return;
+        PERSONAL_SALA_SUGERIDO = window.CCTVCatalogos.getPersonal('corte_luz');
+    }
+    if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoCorte);
+    window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoCorte);
 
     let eventosIntermedios = [];
 

@@ -10,6 +10,10 @@ supabase_setup.sql
 *.key
 node_modules/
 
+# Archivos exportados de reportes o turnos (nunca subir reportes reales al repositorio)
+*.csv
+libro_turno_*.txt
+
 # Archivos temporales del sistema operativo
 .DS_Store
 Thumbs.db
