@@ -220,19 +220,21 @@
 
                     <div>
                         <label for="inputUmbralAlerta" class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Tolerancia Dif. ($)</label>
-                        <input type="number" id="inputUmbralAlerta" min="0" step="10" value="1"
-                            title="Diferencias mayores o iguales a este monto se marcan en alerta roja/ámbar"
+                        <input type="text" id="inputUmbralAlerta" inputmode="decimal" autocomplete="off" value="1"
+                            title="Acepta miles con punto (ej: 5.000) y centavos con coma (ej: 100,50)"
                             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">
-                    <div class="lg:col-span-5">
+                    <div class="lg:col-span-5 relative">
                         <label for="inputResponsables" class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Recuento / Control Interno / Responsables</label>
-                        <input type="text" id="inputResponsables" list="datalistResponsablesSlots"
-                            placeholder="Seleccionar o escribir intervinientes del conteo..."
+                        <input type="text" id="inputResponsables" autocomplete="off"
+                            placeholder="Escribe en mayúscula o minúscula (separa varios con coma)..."
                             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <datalist id="datalistResponsablesSlots"></datalist>
+                        <div id="dropdownResponsablesSlots"
+                            class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-56 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
                     </div>
 
                     <div class="lg:col-span-5">

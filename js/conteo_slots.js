@@ -63,13 +63,35 @@
         return `${sign}$${fmtARS.format(Math.abs(val))}`;
     }
 
-    function parseFlexibleNumber(raw) {
+    function normalizeSearchText(str) {
+        if (window.CCTVTexto && typeof window.CCTVTexto.normalizar === 'function') {
+            return window.CCTVTexto.normalizar(str);
+        }
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function formatProperName(str) {
+        if (window.CCTVTexto && typeof window.CCTVTexto.formatearNombrePropio === 'function') {
+            return window.CCTVTexto.formatearNombrePropio(str);
+        }
+        return String(str || '').trim();
+    }
+
+    function parseFlexibleNumber(raw, isInteger = false) {
+        if (window.CCTVTexto && typeof window.CCTVTexto.parseNumeroAR === 'function') {
+            return window.CCTVTexto.parseNumeroAR(raw, { entero: isInteger });
+        }
         if (raw === null || raw === undefined) return 0;
-        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+        if (typeof raw === 'number') {
+            if (!Number.isFinite(raw)) return 0;
+            return isInteger ? Math.round(raw) : raw;
+        }
         let s = String(raw).trim();
         if (!s || s === '-') return 0;
-        s = s.replace(/\$/g, '').replace(/\s+/g, '');
-        // Detectar formato argentino 1.234.567,89 vs estándar 1234567.89
+        const neg = s.startsWith('-');
+        s = s.replace(/[^0-9.,]/g, '');
+        if (!s) return 0;
+
         if (s.includes(',') && s.includes('.')) {
             if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
                 s = s.replace(/\./g, '').replace(',', '.');
@@ -78,22 +100,43 @@
             }
         } else if (s.includes(',')) {
             const parts = s.split(',');
-            if (parts.length === 2 && parts[1].length <= 2) {
-                s = parts[0].replace(/\./g, '') + '.' + parts[1];
+            if (parts.length > 2) {
+                s = parts.join('');
+            } else if (isInteger && parts[1].length === 3 && parts[0] !== '0') {
+                s = parts[0] + parts[1];
             } else {
-                s = s.replace(/,/g, '');
+                s = parts[0] + '.' + parts[1];
             }
-        } else if ((s.match(/\./g) || []).length > 1) {
-            s = s.replace(/\./g, '');
         } else if (s.includes('.')) {
             const parts = s.split('.');
-            // Si tiene exactamente 3 dígitos después del punto (ej: 20.000), en es-AR es separador de miles
-            if (parts.length === 2 && parts[1].length === 3 && parts[0].length >= 1) {
-                s = parts[0] + parts[1];
+            if (parts.length > 2) {
+                const last = parts[parts.length - 1];
+                if (!isInteger && (last.length === 1 || last.length === 2)) {
+                    const dec = parts.pop();
+                    s = parts.join('') + '.' + dec;
+                } else {
+                    s = parts.join('');
+                }
+            } else {
+                const intPart = parts[0] || '0';
+                const fracPart = parts[1] || '';
+                if (fracPart.length === 3 && intPart !== '0') {
+                    s = intPart + fracPart;
+                } else {
+                    s = intPart + '.' + fracPart;
+                }
             }
         }
         const num = Number(s);
-        return Number.isFinite(num) ? num : 0;
+        if (!Number.isFinite(num)) return 0;
+        const signed = neg ? -num : num;
+        return isInteger ? Math.round(signed) : signed;
+    }
+
+    function formatCellInputAR(num, isInteger = false) {
+        const val = Number(num) || 0;
+        if (val <= 0) return '';
+        return isInteger ? fmtInt.format(Math.round(val)) : fmtARS.format(val);
     }
 
     function escapeHtml(str) {
@@ -330,9 +373,9 @@
 
     function rowMatchesActiveFilter(row, metrics) {
         if (state.busqueda) {
-            const q = state.busqueda.toLowerCase();
-            const matchSlot = row.slot.toLowerCase().includes(q);
-            const matchObs = (row.obs || '').toLowerCase().includes(q);
+            const q = normalizeSearchText(state.busqueda);
+            const matchSlot = normalizeSearchText(row.slot).includes(q);
+            const matchObs = normalizeSearchText(row.obs || '').includes(q);
             if (!matchSlot && !matchObs) return false;
         }
         switch (state.filtroActivo) {
@@ -392,7 +435,7 @@
 
             const denomCells = DENOMS.map((d, colIdx) => {
                 const val = Number(row.denoms[d]) || 0;
-                const displayVal = val === 0 ? '' : String(val);
+                const displayVal = formatCellInputAR(val, state.modoEntrada === 'billetes');
                 const invalidCls = (state.modoEntrada === 'pesos' && val > 0 && val % d !== 0) ? 'invalid-multiple' : '';
                 const nonZeroCls = val > 0 ? 'has-nonzero' : '';
                 const titleTip = val > 0
@@ -401,10 +444,9 @@
                         : `${formatMoney(val)} (${(val / d).toFixed(val % d === 0 ? 0 : 2)} billetes de $${fmtInt.format(d)})`)
                     : `Slot ${row.slot} · $${fmtInt.format(d)}`;
                 return `<td class="p-0.5">
-                    <input type="number" min="0" step="${state.modoEntrada === 'billetes' ? '1' : '10'}"
-                        inputmode="numeric"
+                    <input type="text" inputmode="${state.modoEntrada === 'billetes' ? 'numeric' : 'decimal'}" autocomplete="off"
                         data-row-idx="${idx}" data-col-type="denom" data-denom="${d}" data-nav-col="${colIdx}"
-                        value="${displayVal}"
+                        value="${escapeHtml(displayVal)}"
                         placeholder="0"
                         title="${escapeHtml(titleTip)}"
                         ${state.modoLectura ? 'readonly tabindex="-1"' : ''}
@@ -413,7 +455,7 @@
             }).join('');
 
             const puntaVal = Number(row.punta) || 0;
-            const puntaDisplay = puntaVal === 0 ? '' : String(puntaVal);
+            const puntaDisplay = formatCellInputAR(puntaVal, false);
 
             let diffBadgeClass = 'text-slate-400 dark:text-slate-500';
             let diffText = '$0';
@@ -442,11 +484,11 @@
                     ${formatMoney(m.subtotal)}
                 </td>
                 <td class="p-0.5 bg-amber-50/40 dark:bg-amber-950/15">
-                    <input type="number" min="0" step="0.01" inputmode="decimal"
+                    <input type="text" inputmode="decimal" autocomplete="off"
                         data-row-idx="${idx}" data-col-type="punta" data-nav-col="${DENOMS.length}"
-                        value="${puntaDisplay}"
+                        value="${escapeHtml(puntaDisplay)}"
                         placeholder="0"
-                        title="Punta Preliminar Sistema · Slot ${escapeHtml(row.slot)}"
+                        title="Punta Preliminar Sistema · Slot ${escapeHtml(row.slot)} (miles con punto, centavos con coma)"
                         ${state.modoLectura ? 'readonly tabindex="-1"' : ''}
                         class="slot-cell-input ${puntaVal > 0 ? 'has-nonzero' : ''}">
                 </td>
@@ -657,7 +699,7 @@
         if ($('inputHoraFin')) $('inputHoraFin').value = state.horaFin;
         if ($('inputResponsables')) $('inputResponsables').value = state.responsables;
         if ($('inputNotasGenerales')) $('inputNotasGenerales').value = state.notasGenerales;
-        if ($('inputUmbralAlerta')) $('inputUmbralAlerta').value = String(state.umbralAlerta);
+        if ($('inputUmbralAlerta')) $('inputUmbralAlerta').value = fmtARS.format(Number(state.umbralAlerta) || 0);
         if ($('checkCompartirEquipo')) $('checkCompartirEquipo').checked = Boolean(state.esCompartido);
         if ($('selectOrdenSlots')) $('selectOrdenSlots').value = state.ordenActivo;
         if ($('inputBuscarSlot')) $('inputBuscarSlot').value = state.busqueda;
@@ -690,8 +732,8 @@
         }
         if ($('modoEntradaSubhint')) {
             $('modoEntradaSubhint').textContent = state.modoEntrada === 'billetes'
-                ? 'Ingresando CANTIDAD de billetes (ej: 5 en $20.000 = $100.000)'
-                : 'Ingresando MONTO en pesos (ej: 100000 en $20.000 · valida múltiplos)';
+                ? 'Ingresando CANTIDAD de billetes (ej: 5 en $20.000 = $100.000) · Punta admite miles (20.000) y centavos (145,50)'
+                : 'Ingresando MONTO en pesos · Admite miles con punto (20.000) y centavos con coma (145,50)';
         }
 
         // Píldoras de filtro activas
@@ -1135,6 +1177,20 @@
         modal.classList.remove('flex');
     }
 
+    // Separador inteligente de filas importadas (protege comas decimales tipo 145.200,50)
+    function splitSmartImportColumns(line) {
+        const s = String(line || '').trim();
+        if (!s) return [];
+        if (s.includes('\t')) return s.split('\t').map(c => c.replace(/^"|"$/g, '').trim());
+        if (s.includes(';')) return s.split(';').map(c => c.replace(/^"|"$/g, '').trim());
+        // Si solo tiene coma, verificar si es "SLOT,Monto" (ej: "120550,145000" o "120550,\"145.200,50\"") vs un único monto decimal "145.200,50"
+        const mPair = s.match(/^([A-Za-z0-9_-]{3,12})\s*,\s*"?([0-9.$,\s-]+)"?$/);
+        if (mPair && !s.startsWith('0,') && (mPair[1].length >= 4 || /^slot/i.test(mPair[1]))) {
+            return [mPair[1].trim(), mPair[2].trim()];
+        }
+        return [s.replace(/^"|"$/g, '').trim()];
+    }
+
     function processBulkPuntaImport() {
         const rawText = ($('textareaImportPunta')?.value || '').trim();
         const mode = $('selectModoImportacion')?.value || 'auto';
@@ -1149,27 +1205,26 @@
         pushUndoSnapshot('Carga masiva de Punta Preliminar');
 
         const slotIndexMap = new Map();
-        state.rows.forEach((r, idx) => slotIndexMap.set(r.slot.toLowerCase(), idx));
+        state.rows.forEach((r, idx) => slotIndexMap.set(normalizeSearchText(r.slot), idx));
 
         let matchedBySlot = 0;
         let sequentialApplied = 0;
         let unmatchedSlots = [];
 
-        // Analizar primera fila útil para saber si trae 2+ columnas con SLOT NO.
-        const sampleCols = lines[0].split(/\t|;/).map(s => s.trim());
+        const sampleCols = splitSmartImportColumns(lines[0]);
         const looksLikePairs = mode === 'slot_punta' || (
             mode === 'auto' &&
             sampleCols.length >= 2 &&
-            (slotIndexMap.has(sampleCols[0].toLowerCase()) || /^slot/i.test(sampleCols[0]))
+            (slotIndexMap.has(normalizeSearchText(sampleCols[0])) || /^slot|^maquina/i.test(sampleCols[0]))
         );
 
         if (looksLikePairs) {
             lines.forEach(line => {
-                const cols = line.split(/\t|;/).map(c => c.trim());
+                const cols = splitSmartImportColumns(line);
                 if (cols.length < 2) return;
-                const key = cols[0].toLowerCase();
-                if (/^slot/i.test(key) || /^maquina/i.test(key)) return; // saltar encabezado
-                const val = parseFlexibleNumber(cols[cols.length - 1]);
+                const key = normalizeSearchText(cols[0]);
+                if (/^slot|^maquina/.test(key)) return;
+                const val = parseFlexibleNumber(cols[cols.length - 1], false);
                 if (slotIndexMap.has(key)) {
                     state.rows[slotIndexMap.get(key)].punta = Math.max(0, val);
                     matchedBySlot++;
@@ -1178,12 +1233,12 @@
                 }
             });
         } else {
-            // Modo columna única de Punta Preliminar en el orden actual de recorrido
             let rowPtr = 0;
             lines.forEach(line => {
                 if (/punta|preliminar|subtotal/i.test(line)) return;
                 if (rowPtr >= state.rows.length) return;
-                const val = parseFlexibleNumber(line.split(/\t|;/)[0]);
+                const cols = splitSmartImportColumns(line);
+                const val = parseFlexibleNumber(cols[0], false);
                 state.rows[rowPtr].punta = Math.max(0, val);
                 rowPtr++;
                 sequentialApplied++;
@@ -1239,10 +1294,10 @@
                 const rawCell = cols[cOff].trim();
                 if (targetCol >= 0 && targetCol < DENOMS.length) {
                     const denom = DENOMS[targetCol];
-                    rowObj.denoms[denom] = Math.max(0, parseFlexibleNumber(rawCell));
+                    rowObj.denoms[denom] = Math.max(0, parseFlexibleNumber(rawCell, state.modoEntrada === 'billetes'));
                     cellsUpdated++;
                 } else if (targetCol === DENOMS.length) {
-                    rowObj.punta = Math.max(0, parseFlexibleNumber(rawCell));
+                    rowObj.punta = Math.max(0, parseFlexibleNumber(rawCell, false));
                     cellsUpdated++;
                 } else if (targetCol === DENOMS.length + 1) {
                     rowObj.obs = rawCell.slice(0, 220);
@@ -1693,25 +1748,38 @@
     // =========================================================================
     // POBLADO PRIVADO DE AUTOCOMPLETADO DE PERSONAL Y PADRÓN DESDE SUPABASE
     // =========================================================================
+    let responsablesCatalogList = []; // [{ nombre, norm }]
+    let respActiveIndex = -1;
+
     function hydrateCatalogsData() {
         if (!window.CCTVCatalogos) return;
 
-        // 1. Autocompletado de personal para el campo Responsables
-        const datalist = $('datalistResponsablesSlots');
-        if (datalist) {
-            const namesSet = new Set();
-            ['tesoro_staff', 'control_interno', 'supervisores', 'encargados', 'caja_empleados'].forEach(grupo => {
-                const arr = window.CCTVCatalogos.getPersonal(grupo);
-                if (Array.isArray(arr)) {
-                    arr.forEach(item => {
-                        const nombre = typeof item === 'string' ? item : (item && (item.nombre || item.name));
-                        if (nombre) namesSet.add(String(nombre).trim());
-                    });
+        // 1. Catálogo unificado de personal sin duplicados y con mayúsculas/minúsculas de Nombre Propio
+        const byNorm = new Map();
+        ['tesoro_staff', 'control_interno', 'supervisores', 'encargados', 'caja_empleados', 'desemp_raw'].forEach(grupo => {
+            const arr = window.CCTVCatalogos.getPersonal(grupo);
+            if (!Array.isArray(arr)) return;
+            arr.forEach(item => {
+                let rawNombre = typeof item === 'string' ? item : (item && (item.nombre || item.name));
+                if (!rawNombre) return;
+                // Si viene de desemp_raw ("APELLIDO NOMBRE - 1234 / Cargo"), tomar solo el nombre
+                rawNombre = String(rawNombre).split(' / ')[0].replace(/\s+-\s+\d+\s*$/, '').trim();
+                if (!rawNombre) return;
+                const proper = formatProperName(rawNombre);
+                const key = normalizeSearchText(proper);
+                if (key && !byNorm.has(key)) {
+                    byNorm.set(key, { nombre: proper, norm: key });
                 }
             });
-            datalist.innerHTML = Array.from(namesSet)
-                .sort((a, b) => a.localeCompare(b, 'es'))
-                .map(n => `<option value="${escapeHtml(n)}"></option>`)
+        });
+
+        responsablesCatalogList = Array.from(byNorm.values())
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+        const datalist = $('datalistResponsablesSlots');
+        if (datalist) {
+            datalist.innerHTML = responsablesCatalogList
+                .map(p => `<option value="${escapeHtml(p.nombre)}"></option>`)
                 .join('');
         }
 
@@ -1725,6 +1793,72 @@
                 recalculateAllMetrics();
             }
         }
+    }
+
+    function getResponsablesMatches(fullInputVal) {
+        const parts = String(fullInputVal || '').split(/([,;/])/);
+        const lastToken = (parts[parts.length - 1] || '').trim();
+        const q = normalizeSearchText(lastToken);
+        if (!q) return [];
+
+        const alreadyIncluded = new Set(
+            parts.slice(0, -1)
+                .filter((_, idx) => idx % 2 === 0)
+                .map(s => normalizeSearchText(s))
+                .filter(Boolean)
+        );
+
+        const starts = [];
+        const contains = [];
+        responsablesCatalogList.forEach(p => {
+            if (alreadyIncluded.has(p.norm) || p.norm === q) return;
+            if (p.norm.startsWith(q) || p.norm.split(/\s+/).some(w => w.startsWith(q))) {
+                starts.push(p);
+            } else if (p.norm.includes(q)) {
+                contains.push(p);
+            }
+        });
+        return [...starts, ...contains].slice(0, 10);
+    }
+
+    function renderResponsablesDropdown() {
+        const inp = $('inputResponsables');
+        const menu = $('dropdownResponsablesSlots');
+        if (!inp || !menu) return;
+        const matches = getResponsablesMatches(inp.value);
+        if (matches.length === 0) {
+            menu.classList.add('hidden');
+            respActiveIndex = -1;
+            return;
+        }
+        if (respActiveIndex >= matches.length || respActiveIndex < 0) respActiveIndex = 0;
+
+        menu.innerHTML = matches.map((p, idx) => {
+            const cls = idx === respActiveIndex
+                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300'
+                : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200';
+            return `<button type="button" data-resp-pick="${escapeHtml(p.nombre)}"
+                class="w-full text-left px-3 py-2 text-xs font-semibold transition cursor-pointer ${cls}">
+                👤 ${escapeHtml(p.nombre)}
+            </button>`;
+        }).join('');
+        menu.classList.remove('hidden');
+    }
+
+    function pickResponsableFromDropdown(chosenName) {
+        const inp = $('inputResponsables');
+        const menu = $('dropdownResponsablesSlots');
+        if (!inp || !chosenName) return;
+        const parts = String(inp.value || '').split(/([,;/])/);
+        parts[parts.length - 1] = (parts.length > 1 ? ' ' : '') + chosenName;
+        const updated = formatProperName(parts.join('')) + ', ';
+        inp.value = updated;
+        state.responsables = formatProperName(parts.join(''));
+        menu?.classList.add('hidden');
+        respActiveIndex = -1;
+        recalculateAllMetrics();
+        scheduleDraftSave();
+        inp.focus();
     }
 
     function applyWideScreenPreference(isWide) {
@@ -1756,28 +1890,13 @@
                 if (e.target.classList.contains('slot-cell-input') && !state.modoLectura) {
                     e.target.select();
                 }
-            });
-
-            // Guardar snapshot de Undo al empezar a editar una celda (antes del cambio)
-            tbody.addEventListener('focusin', (e) => {
-                if (state.modoLectura) return;
-                const inp = e.target;
-                if (inp && inp.hasAttribute('data-row-idx')) {
-                    inp._initialValueBeforeFocus = inp.value;
+                if (!state.modoLectura && e.target && e.target.hasAttribute('data-row-idx')) {
+                    e.target._initialValueBeforeFocus = e.target.value;
                 }
             });
 
-            tbody.addEventListener('change', (e) => {
-                if (state.modoLectura) return;
-                const inp = e.target;
-                if (inp && inp.hasAttribute('data-row-idx') && inp._initialValueBeforeFocus !== inp.value) {
-                    // Registrar punto de restauración ligero
-                    inp._initialValueBeforeFocus = inp.value;
-                }
-            });
-
-            // Actualización instantánea al tipear
-            tbody.addEventListener('input', (e) => {
+            // Al salir de la celda: formatear puntos de miles (20.000) y comas decimales (145,50) estilo argentino
+            tbody.addEventListener('focusout', (e) => {
                 if (state.modoLectura) return;
                 const inp = e.target;
                 if (!inp || !inp.hasAttribute('data-row-idx')) return;
@@ -1788,12 +1907,36 @@
 
                 if (colType === 'denom') {
                     const denom = Number(inp.getAttribute('data-denom'));
-                    const val = Math.max(0, parseFlexibleNumber(inp.value));
+                    const val = Number(row.denoms[denom]) || 0;
+                    inp.value = formatCellInputAR(val, state.modoEntrada === 'billetes');
+                } else if (colType === 'punta') {
+                    const val = Number(row.punta) || 0;
+                    inp.value = formatCellInputAR(val, false);
+                }
+            });
+
+            // Actualización instantánea al tipear (permitiendo puntos de miles y coma decimal sin bloqueos)
+            tbody.addEventListener('input', (e) => {
+                if (state.modoLectura) return;
+                const inp = e.target;
+                if (!inp || !inp.hasAttribute('data-row-idx')) return;
+                const idx = Number(inp.getAttribute('data-row-idx'));
+                const colType = inp.getAttribute('data-col-type');
+                const row = state.rows[idx];
+                if (!row) return;
+
+                if (colType === 'denom') {
+                    const cleaned = inp.value.replace(/[^0-9.,]/g, '');
+                    if (cleaned !== inp.value) inp.value = cleaned;
+                    const denom = Number(inp.getAttribute('data-denom'));
+                    const val = Math.max(0, parseFlexibleNumber(cleaned, state.modoEntrada === 'billetes'));
                     row.denoms[denom] = val;
                     inp.classList.toggle('has-nonzero', val > 0);
                     inp.classList.toggle('invalid-multiple', state.modoEntrada === 'pesos' && val > 0 && val % denom !== 0);
                 } else if (colType === 'punta') {
-                    const val = Math.max(0, parseFlexibleNumber(inp.value));
+                    const cleaned = inp.value.replace(/[^0-9.,]/g, '');
+                    if (cleaned !== inp.value) inp.value = cleaned;
+                    const val = Math.max(0, parseFlexibleNumber(cleaned, false));
                     row.punta = val;
                     inp.classList.toggle('has-nonzero', val > 0);
                 } else if (colType === 'obs') {
@@ -1831,9 +1974,62 @@
         bindField('selectTurnoConteo', 'turno');
         bindField('inputHoraInicio', 'horaInicio');
         bindField('inputHoraFin', 'horaFin');
-        bindField('inputResponsables', 'responsables');
+        bindField('inputResponsables', 'responsables', v => v.replace(/,\s*$/, '').trim());
         bindField('inputNotasGenerales', 'notasGenerales');
-        bindField('inputUmbralAlerta', 'umbralAlerta', v => Math.max(0, Number(v) || 0));
+        bindField('inputUmbralAlerta', 'umbralAlerta', v => Math.max(0, parseFlexibleNumber(v, false)));
+
+        $('inputUmbralAlerta')?.addEventListener('blur', (e) => {
+            e.target.value = fmtARS.format(Number(state.umbralAlerta) || 0);
+        });
+
+        // Autocompletado inteligente multi-persona en #inputResponsables (insensible a mayúsculas/minúsculas/tildes)
+        const inpResp = $('inputResponsables');
+        const menuResp = $('dropdownResponsablesSlots');
+        if (inpResp && menuResp) {
+            inpResp.addEventListener('input', () => {
+                respActiveIndex = 0;
+                renderResponsablesDropdown();
+            });
+            inpResp.addEventListener('focus', () => {
+                if (inpResp.value.trim()) renderResponsablesDropdown();
+            });
+            inpResp.addEventListener('blur', () => {
+                setTimeout(() => {
+                    menuResp.classList.add('hidden');
+                    const cleaned = formatProperName(inpResp.value.replace(/[,;\s]+$/, ''));
+                    if (cleaned !== inpResp.value) {
+                        inpResp.value = cleaned;
+                        state.responsables = cleaned;
+                        scheduleDraftSave();
+                    }
+                }, 160);
+            });
+            inpResp.addEventListener('keydown', (e) => {
+                if (menuResp.classList.contains('hidden')) return;
+                const matches = getResponsablesMatches(inpResp.value);
+                if (!matches.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    respActiveIndex = (respActiveIndex + 1) % matches.length;
+                    renderResponsablesDropdown();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    respActiveIndex = (respActiveIndex - 1 + matches.length) % matches.length;
+                    renderResponsablesDropdown();
+                } else if (e.key === 'Enter' && matches[respActiveIndex]) {
+                    e.preventDefault();
+                    pickResponsableFromDropdown(matches[respActiveIndex].nombre);
+                } else if (e.key === 'Escape') {
+                    menuResp.classList.add('hidden');
+                }
+            });
+            menuResp.addEventListener('mousedown', (e) => {
+                const btn = e.target.closest('[data-resp-pick]');
+                if (!btn) return;
+                e.preventDefault();
+                pickResponsableFromDropdown(btn.getAttribute('data-resp-pick'));
+            });
+        }
 
         $('btnSetHoraInicioNow')?.addEventListener('click', () => {
             state.horaInicio = nowHHMM();

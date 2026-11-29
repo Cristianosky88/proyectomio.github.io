@@ -456,11 +456,15 @@
             const cards = Array.from(document.querySelectorAll('#modulesGrid [data-card-search]'));
             const emptyMsg = document.getElementById('noResultsMsg');
 
+            function normSearch(s) {
+                return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            }
+
             function filterCards(val) {
-                const q = (val || '').trim().toLowerCase();
+                const q = normSearch(val);
                 let visible = 0;
                 cards.forEach(function (card) {
-                    const text = (card.textContent + ' ' + card.getAttribute('data-card-search')).toLowerCase();
+                    const text = normSearch(card.textContent + ' ' + card.getAttribute('data-card-search'));
                     const show = !q || text.indexOf(q) !== -1;
                     card.classList.toggle('hidden', !show);
                     if (show) visible++;

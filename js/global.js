@@ -7,6 +7,193 @@
 
     const THEME_KEY = 'cctv_theme';
 
+    // =========================================================================
+    // UTILIDADES UNIVERSALES DE TEXTO, NOMBRES PROPIOS Y NÚMEROS (es-AR)
+    // =========================================================================
+    const LOWERCASE_CONNECTORS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e', 'al', 'a', 'en', 'con', 'por']);
+    const UPPERCASE_ACRONYMS = new Set(['dni', 'cctv', 'vip', 'srl', 'sa', 'sas', 'dvr', 'nvr', 'ups', 'led', 'tv', 'qr', 'id', 'rrhh', 'cuit', 'cuil']);
+
+    function normalizarTextoUniversal(str) {
+        return String(str == null ? '' : str)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function capitalizarPalabraIndividual(word, esPrimeraPalabra) {
+        if (!word) return word;
+        // Preservar números o códigos con dígitos (ej. legajos, Cám-03)
+        if (/\d/.test(word)) return word;
+
+        // Manejar iniciales con punto tipo "j.gomez" -> "J.Gomez" o "j." -> "J."
+        if (word.indexOf('.') !== -1) {
+            return word
+                .split('.')
+                .map(function (seg) {
+                    if (!seg) return '';
+                    const lowSeg = seg.toLowerCase();
+                    if (UPPERCASE_ACRONYMS.has(lowSeg)) return lowSeg.toUpperCase();
+                    return lowSeg.charAt(0).toUpperCase() + lowSeg.slice(1);
+                })
+                .join('.');
+        }
+
+        const cleanLow = normalizarTextoUniversal(word);
+        const rawLow = word.toLowerCase();
+
+        if (UPPERCASE_ACRONYMS.has(cleanLow)) {
+            return rawLow.toUpperCase();
+        }
+        if (!esPrimeraPalabra && LOWERCASE_CONNECTORS.has(rawLow)) {
+            return rawLow;
+        }
+        return rawLow.charAt(0).toUpperCase() + rawLow.slice(1);
+    }
+
+    function formatearNombrePropioUniversal(texto) {
+        const raw = String(texto == null ? '' : texto).replace(/\s+/g, ' ').trim();
+        if (!raw) return '';
+
+        // Separar por delimitadores habituales de múltiples personas (, / ; + | - ) conservándolos
+        const partes = raw.split(/(\s*[,/;+|]\s*|\s+-\s+)/);
+        return partes.map(function (segmento, idx) {
+            if (idx % 2 === 1) return segmento; // Es el separador
+            const palabras = segmento.trim().split(' ');
+            return palabras.map(function (pal, wIdx) {
+                if (!pal) return '';
+                // Soportar apellidos compuestos con guion corto sin espacios (ej: "perez-gomez")
+                if (pal.indexOf('-') !== -1 && !/\d/.test(pal)) {
+                    return pal.split('-').map(function (sub, sIdx) {
+                        return capitalizarPalabraIndividual(sub, wIdx === 0 && sIdx === 0);
+                    }).join('-');
+                }
+                return capitalizarPalabraIndividual(pal, wIdx === 0);
+            }).join(' ');
+        }).join('');
+    }
+
+    function parseNumeroArgentino(raw, opciones) {
+        const esEntero = Boolean(opciones && opciones.entero);
+        if (raw === null || raw === undefined) return 0;
+        if (typeof raw === 'number') {
+            if (!Number.isFinite(raw)) return 0;
+            return esEntero ? Math.round(raw) : raw;
+        }
+        let s = String(raw).trim();
+        if (!s || s === '-') return 0;
+        const neg = s.charAt(0) === '-';
+        s = s.replace(/[^0-9.,]/g, '');
+        if (!s) return 0;
+
+        const hasComma = s.indexOf(',') !== -1;
+        const hasDot = s.indexOf('.') !== -1;
+
+        if (hasComma && hasDot) {
+            // El último separador define el decimal: "1.234.567,89" (es-AR) vs "1,234,567.89" (en-US)
+            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                s = s.replace(/\./g, '').replace(',', '.');
+            } else {
+                s = s.replace(/,/g, '');
+            }
+        } else if (hasComma) {
+            const parts = s.split(',');
+            if (parts.length > 2) {
+                s = parts.join('');
+            } else if (esEntero && parts[1].length === 3 && parts[0] !== '0') {
+                s = parts[0] + parts[1];
+            } else {
+                s = parts[0] + '.' + parts[1];
+            }
+        } else if (hasDot) {
+            const parts = s.split('.');
+            if (parts.length > 2) {
+                // Múltiples puntos: "1.250.000" -> miles; si el último bloque tiene 1-2 dígitos -> centavos
+                const last = parts[parts.length - 1];
+                if (!esEntero && (last.length === 1 || last.length === 2)) {
+                    const dec = parts.pop();
+                    s = parts.join('') + '.' + dec;
+                } else {
+                    s = parts.join('');
+                }
+            } else {
+                // Un solo punto: en Argentina 3 dígitos tras el punto (ej: "20.000", "145.500") es SIEMPRE miles (salvo "0.500")
+                const intPart = parts[0] || '0';
+                const fracPart = parts[1] || '';
+                if (fracPart.length === 3 && intPart !== '0') {
+                    s = intPart + fracPart;
+                } else if (esEntero && fracPart.length === 0) {
+                    s = intPart;
+                } else {
+                    s = intPart + '.' + fracPart;
+                }
+            }
+        }
+
+        let num = Number(s);
+        if (!Number.isFinite(num)) return 0;
+        if (neg) num = -num;
+        return esEntero ? Math.round(num) : num;
+    }
+
+    const fmtNumeroInputAR = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const fmtEnteroInputAR = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+
+    function formatearNumeroArgentino(num, esEntero) {
+        const val = Number(num) || 0;
+        if (val === 0) return '';
+        return esEntero ? fmtEnteroInputAR.format(Math.round(val)) : fmtNumeroInputAR.format(val);
+    }
+
+    window.CCTVTexto = {
+        normalizar: normalizarTextoUniversal,
+        formatearNombrePropio: formatearNombrePropioUniversal,
+        parseNumeroAR: parseNumeroArgentino,
+        formatearNumeroAR: formatearNumeroArgentino
+    };
+
+    // Campos de nombres de personas en los módulos donde se normalizan mayúsculas/minúsculas automáticamente al salir del campo
+    const PERSON_NAME_INPUT_IDS = new Set([
+        'tecnico', 'operador1', 'operador2', 'personal_argos', 'informante1', 'informante2', 'argos',
+        'inputResponsables', 'asistente', 'd-personal', 'd-cliente', 'd-personal-cierre',
+        'g-jefe', 'g-responsable', 'g-custodia', 'supervisor1', 'worker1', 'supervisor2', 'worker2',
+        'controlInterno', 'policiaSaliente', 'policia', 'compSujeto', 'reporter-name',
+        'nombre_llama', 'nombre_cliente', 'nombre_paga', 'nombre_descarga',
+        'nombrePersonal', 'cliente', 'responsableDescarga',
+        'nombreCliente', 'nombreGlobal', 'nombreEncOp', 'nombreEmpleado', 'nombrePersona'
+    ]);
+
+    function isPersonNameInput(el) {
+        if (!el || el.tagName !== 'INPUT') return false;
+        const type = (el.getAttribute('type') || 'text').toLowerCase();
+        if (type !== 'text') return false;
+        if (el.readOnly || el.disabled) return false;
+        if (el.hasAttribute('data-proper-name')) return true;
+        if (el.id && PERSON_NAME_INPUT_IDS.has(el.id)) return true;
+        if (el.id && /^staffStep\d+$/i.test(el.id)) return true;
+        return false;
+    }
+
+    let isDispatchingProperName = false;
+    document.addEventListener('focusout', function (e) {
+        if (isDispatchingProperName) return;
+        const el = e.target;
+        if (!isPersonNameInput(el)) return;
+        const original = el.value;
+        if (!original || !original.trim()) return;
+        const formatted = formatearNombrePropioUniversal(original);
+        if (formatted && formatted !== original) {
+            isDispatchingProperName = true;
+            try {
+                el.value = formatted;
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            } finally {
+                isDispatchingProperName = false;
+            }
+        }
+    });
+
     const MODULES = [
         { group: 'General', href: 'index.html', label: 'Menú Principal', desc: 'Centro de Reportes', icon: 'layout-grid' },
         { group: 'General', href: 'bitacora.html', label: 'Bitácora Nube & Local', desc: 'Archivo Central de Reportes CCTV', icon: 'database' },
@@ -133,7 +320,7 @@
                     const iconCls = isActive ? 'text-white' : 'text-indigo-400';
 
                     return (
-                        '<a href="' + m.href + '" data-nav-item="' + (m.label + ' ' + m.desc + ' ' + m.group).toLowerCase() + '" ' +
+                        '<a href="' + m.href + '" data-nav-item="' + normalizarTextoUniversal(m.label + ' ' + m.desc + ' ' + m.group) + '" ' +
                         'class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition ' + itemCls + '">' +
                         '<span class="w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700/80 flex items-center justify-center shrink-0">' +
                         '<i data-lucide="' + m.icon + '" class="w-4 h-4 ' + iconCls + '"></i>' +
@@ -225,7 +412,7 @@
             }
 
             function filterItems(query) {
-                const q = (query || '').trim().toLowerCase();
+                const q = normalizarTextoUniversal(query || '');
                 container.querySelectorAll('[data-nav-group]').forEach(function (grp) {
                     let visibleInGroup = 0;
                     grp.querySelectorAll('[data-nav-item]').forEach(function (link) {
