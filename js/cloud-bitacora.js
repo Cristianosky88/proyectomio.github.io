@@ -87,7 +87,8 @@
         cctv_policial_historial: { modulo: 'Adicional Policial', categoria: 'Seguridad y Accesos', archivo: 'Inpol.html' },
         chkBuleHistorial: { modulo: 'Botones Bulevard', categoria: 'Seguridad y Accesos', archivo: 'chk_bule.html', salaDefault: 'Casino Boulevard' },
         chkLuxorHistorial: { modulo: 'Botones Sala Luxor', categoria: 'Seguridad y Accesos', archivo: 'chk_luxor.html', salaDefault: 'Sala Luxor' },
-        auditArchivedSessions_v1: { modulo: 'Auditoría de Máquinas', categoria: 'Técnica y Sala', archivo: 'audit_maq.html' }
+        auditArchivedSessions_v1: { modulo: 'Auditoría de Máquinas', categoria: 'Técnica y Sala', archivo: 'audit_maq.html' },
+        cctv_conteo_slots_historial_v1: { modulo: 'Conteo de Slots · Recaudación', categoria: 'Pagos y Valores', archivo: 'conteo_slots.html', salaDefault: 'Casino Boulevard' }
     };
 
     const rawSetItem = Storage.prototype.setItem;
@@ -107,7 +108,7 @@
             const raw = sessionStorage.getItem(SESSION_CATALOGS_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed === 'object' && (parsed.padron_personal || parsed.camaras_cctv)) {
+                if (parsed && typeof parsed === 'object' && (parsed.padron_personal || parsed.camaras_cctv || parsed.padron_slots)) {
                     privateCatalogsMemory = parsed;
                 }
             }
@@ -1576,6 +1577,36 @@
                 out[id] = flat[id].labelWithDvr;
             });
             return out;
+        },
+        getSlotsOrdenSala: () => {
+            const s = privateCatalogsMemory && privateCatalogsMemory.padron_slots;
+            if (!s || !Array.isArray(s.slots_orden_sala)) return [];
+            return s.slots_orden_sala.map(x => String(x).trim()).filter(Boolean);
+        },
+        saveSlotsOrdenSala: async (listaSlots) => {
+            const client = await ensureSupabaseReady();
+            if (!client || !currentSession?.user || !Array.isArray(listaSlots)) return false;
+            const clean = listaSlots.map(x => String(x || '').trim()).filter(Boolean);
+            const datos = Object.assign({}, (privateCatalogsMemory && privateCatalogsMemory.padron_slots) || {}, {
+                slots_orden_sala: clean,
+                updated_at: new Date().toISOString()
+            });
+            try {
+                const { error } = await client
+                    .from(SUPABASE_CATALOGS_TABLE)
+                    .upsert({
+                        clave: 'padron_slots',
+                        descripcion: 'Padrón y orden físico de máquinas tragamonedas para Conteo de Slots',
+                        datos
+                    }, { onConflict: 'clave' });
+                if (!error) {
+                    privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { padron_slots: datos });
+                    try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+                    notifyCatalogListeners();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
         },
         saveCamarasBoulevardPorDvr: async (nuevoPorDvr) => {
             const client = await ensureSupabaseReady();

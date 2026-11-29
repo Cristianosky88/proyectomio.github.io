@@ -10,6 +10,7 @@
     const MODULES = [
         { group: 'General', href: 'index.html', label: 'Menú Principal', desc: 'Centro de Reportes', icon: 'layout-grid' },
         { group: 'General', href: 'bitacora.html', label: 'Bitácora Nube & Local', desc: 'Archivo Central de Reportes CCTV', icon: 'database' },
+        { group: 'Pagos y Valores', href: 'conteo_slots.html', label: 'Conteo de Slots', desc: 'Recaudación, Billeteros y Punta', icon: 'coins' },
         { group: 'Pagos y Valores', href: 'palvar.html', label: 'Pal Var', desc: 'Pagos Altos Salas Varias', icon: 'ticket' },
         { group: 'Pagos y Valores', href: 'pagoaltoluxor.html', label: 'Pago Alto Luxor', desc: 'Redención Tickets Sala Luxor', icon: 'building-2' },
         { group: 'Pagos y Valores', href: 'palcap.html', label: 'Pal Cap', desc: 'Pagos y Tickets Caja Capital', icon: 'wallet-cards' },

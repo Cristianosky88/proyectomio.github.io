@@ -1,0 +1,244 @@
+/* ==========================================================================
+   ESTILOS DE GRILLA PROFESIONAL — CONTEO DE SLOTS (css/conteo_slots.css)
+   - Encabezados dobles fijos (sticky) + fila de totales fija
+   - Columna SLOT NO. fija a la izquierda al desplazar horizontalmente
+   - Semáforo visual de diferencias contra Punta Preliminar
+   - Modo Lectura (bloqueado) vs Modo Carga de Datos
+   ========================================================================== */
+
+.slots-sheet-wrapper {
+    max-height: 64vh;
+    overflow: auto;
+    border-radius: 0.875rem;
+    position: relative;
+}
+
+.slots-sheet-wrapper.sheet-expanded {
+    max-height: none;
+}
+
+.slots-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 1180px;
+}
+
+.slots-table th,
+.slots-table td {
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+}
+
+html.dark .slots-table th,
+html.dark .slots-table td {
+    border-bottom-color: #1e293b;
+    border-right-color: #1e293b;
+}
+
+/* Fila 1 de encabezado: Títulos de columna */
+.slots-table thead tr.header-row-main th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 0.55rem 0.45rem;
+    white-space: nowrap;
+}
+
+/* Fila 2 de encabezado: Sumatoria acumulada fija debajo de las denominaciones */
+.slots-table thead tr.header-row-totals th {
+    position: sticky;
+    top: 34px;
+    z-index: 19;
+    background-color: #eef2ff;
+    color: #1e1b4b;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0.4rem 0.45rem;
+    border-bottom: 2px solid #6366f1;
+    white-space: nowrap;
+}
+
+html.dark .slots-table thead tr.header-row-totals th {
+    background-color: #1e1b4b;
+    color: #e0e7ff;
+    border-bottom-color: #6366f1;
+}
+
+/* Primera columna fija (SLOT NO.) */
+.slots-table .sticky-slot-col {
+    position: sticky;
+    left: 0;
+    z-index: 12;
+    background-color: #f8fafc;
+    border-right: 2px solid #cbd5e1;
+}
+
+html.dark .slots-table .sticky-slot-col {
+    background-color: #0f172a;
+    border-right-color: #334155;
+}
+
+.slots-table thead tr.header-row-main th.sticky-slot-col {
+    z-index: 30;
+    background-color: #020617;
+}
+
+.slots-table thead tr.header-row-totals th.sticky-slot-col {
+    z-index: 29;
+    background-color: #e0e7ff;
+}
+
+html.dark .slots-table thead tr.header-row-totals th.sticky-slot-col {
+    background-color: #312e81;
+}
+
+/* Resaltado de fila activa mientras se tipea */
+.slots-table tbody tr.row-focused td {
+    background-color: rgba(99, 102, 241, 0.09) !important;
+}
+
+.slots-table tbody tr.row-focused td.sticky-slot-col {
+    background-color: #e0e7ff !important;
+}
+
+html.dark .slots-table tbody tr.row-focused td.sticky-slot-col {
+    background-color: #1e1b4b !important;
+}
+
+/* Semáforo sutil en filas con diferencia */
+.slots-table tbody tr.row-has-diff td {
+    background-color: rgba(244, 63, 94, 0.05);
+}
+
+html.dark .slots-table tbody tr.row-has-diff td {
+    background-color: rgba(244, 63, 94, 0.09);
+}
+
+.slots-table tbody tr.row-counted:not(.row-has-diff) td.sticky-slot-col {
+    border-left: 3px solid #10b981;
+}
+
+.slots-table tbody tr.row-has-diff td.sticky-slot-col {
+    border-left: 3px solid #f43f5e;
+}
+
+/* Inputs de celda tipo Excel (sin flechas nativas y foco nítido) */
+.slot-cell-input {
+    width: 100%;
+    min-width: 58px;
+    text-align: right;
+    padding: 0.35rem 0.4rem;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    outline: none;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.slot-cell-input::-webkit-outer-spin-button,
+.slot-cell-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.slot-cell-input:focus {
+    background-color: #ffffff !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22);
+}
+
+html.dark .slot-cell-input:focus {
+    background-color: #020617 !important;
+    border-color: #818cf8 !important;
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25);
+}
+
+.slot-cell-input.has-nonzero {
+    font-weight: 700;
+    color: #4338ca;
+    background-color: rgba(99, 102, 241, 0.08);
+}
+
+html.dark .slot-cell-input.has-nonzero {
+    color: #a5b4fc;
+    background-color: rgba(99, 102, 241, 0.16);
+}
+
+.slot-cell-input.invalid-multiple {
+    border-color: #f43f5e !important;
+    background-color: rgba(244, 63, 94, 0.12) !important;
+}
+
+.slot-obs-input {
+    width: 100%;
+    min-width: 155px;
+    text-align: left;
+    padding: 0.35rem 0.5rem;
+    font-size: 11.5px;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    outline: none;
+}
+
+.slot-obs-input:focus {
+    background-color: #ffffff !important;
+    border-color: #4f46e5 !important;
+}
+
+html.dark .slot-obs-input:focus {
+    background-color: #020617 !important;
+    border-color: #818cf8 !important;
+}
+
+/* Bloqueo visual en MODO LECTURA */
+.modo-lectura-activo .slot-cell-input,
+.modo-lectura-activo .slot-obs-input {
+    pointer-events: none;
+    opacity: 0.88;
+}
+
+/* Impresión limpia A4 Horizontal */
+@media print {
+    @page {
+        size: landscape;
+        margin: 8mm;
+    }
+
+    .slots-sheet-wrapper {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .slots-table {
+        min-width: 0 !important;
+        font-size: 9px !important;
+    }
+
+    .slots-table thead tr.header-row-main th,
+    .slots-table thead tr.header-row-totals th,
+    .slots-table .sticky-slot-col {
+        position: static !important;
+    }
+
+    .slot-cell-input,
+    .slot-obs-input {
+        padding: 1px 2px !important;
+        font-size: 9px !important;
+    }
+}

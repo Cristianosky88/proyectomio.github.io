@@ -95,9 +95,10 @@
         </button>
 
         <button type="button" onclick="exportarCSV()"
-          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition cursor-pointer"
-          title="Exportar planilla a Excel (CSV)">
-          <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500 text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+          title="Exportar planilla comparativa ASISTE / NO ASISTE a Excel (.xlsx)">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Excel</span>
         </button>
 
         <button type="button" onclick="restaurarPlanillaOriginal()"
@@ -1039,11 +1040,18 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Síntesis formal con porcentajes, desglose de
               distracciones y observaciones destacadas</p>
           </div>
-          <button type="button" onclick="copiarResumenEjecutivo()"
-            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            Copiar Informe Ejecutivo
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportarCSV()"
+              class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              Descargar Excel (.xlsx)
+            </button>
+            <button type="button" onclick="copiarResumenEjecutivo()"
+              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              Copiar Informe Ejecutivo
+            </button>
+          </div>
         </div>
 
         <textarea id="resumenEjecutivoTexto" rows="8" spellcheck="false"
@@ -4701,65 +4709,369 @@
       mostrarToast('Planilla de ejemplo cargada', Boolean(ultimoRespaldo));
     };
 
+    // ==================== GENERADOR NATIVO EXCEL (.XLSX) FORMATO OFICIAL ASISTE / NO ASISTE ====================
+    function buildUncompressedZipBlob(filesMap) {
+      const encoder = new TextEncoder();
+      const crcTable = (function () {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      const localChunks = [];
+      const centralChunks = [];
+      let offset = 0;
+
+      filesMap.forEach(entry => {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = typeof entry.content === 'string' ? encoder.encode(entry.content) : entry.content;
+        const crc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+        lv.setUint16(8, 0, true);      // STORE (0)
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x2100, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localChunks.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x2100, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralChunks.push(centralHeader);
+        offset += localHeader.length + size;
+      });
+
+      const centralSize = centralChunks.reduce((acc, b) => acc + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, filesMap.length, true);
+      ev.setUint16(10, filesMap.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localChunks, ...centralChunks, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    function escapeXmlXlsx(str) {
+      let s = String(str ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function hhmmToExcelSerial(hhmm) {
+      if (!hhmm || typeof hhmm !== 'string' || !/^\d{1,2}:\d{2}$/.test(hhmm.trim())) return null;
+      const [h, m] = hhmm.trim().split(':').map(Number);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+      return ((h * 60) + m) / 1440;
+    }
+
     window.exportarCSV = function () {
       if (registros.length === 0) {
         mostrarToast('No hay registros para exportar');
         return;
       }
-      const f = obtenerFichaActual();
-      const incluirColumnaDvr = esSalaBoulevard(f.sala) || registros.some(r => Boolean(r.dvr));
-      let csv = `Fecha Auditada,${f.fechaDisplay},Turno,${f.turno},Personal,"${f.empleado.replace(/"/g, '""')}",Sala,"${f.sala.replace(/"/g, '""')}"\n`;
-      csv += `Horarios Referencia (No computan),Marca Ingreso,${f.marcaIngreso || '-'},Sale a Sala,${f.saleSala || '-'},Marca Salida,${f.marcaSalida || '-'}\n\n`;
-      csv += incluirColumnaDvr
-        ? "Estado,Categoria,DVR,Camara,Inicio,Fin,Duracion (HH:MM),Minutos,Bajar Video DVR,Observacion\n"
-        : "Estado,Categoria,Camara,Inicio,Fin,Duracion (HH:MM),Minutos,Bajar Video DVR,Observacion\n";
-      const escCsv = val => {
-        const s = String(val ?? '');
-        const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-        return `"${safe.replace(/"/g, '""')}"`;
-      };
-      registros.forEach(r => {
-        const listaC = obtenerListaCamarasRegistro(r);
-        const camsTexto = listaC.map(x => x.camara).join(' / ');
-        const dvrsTexto = Array.from(new Set(listaC.map(x => x.dvr).filter(Boolean))).join(' / ') || (r.dvr || '');
-        const fila = incluirColumnaDvr
-          ? [
-            r.tipo,
-            escCsv(r.categoria || ''),
-            escCsv(dvrsTexto),
-            escCsv(camsTexto),
-            r.inicio,
-            r.fin,
-            minutosADuracionStr(r.minutos),
-            r.minutos,
-            r.bajarVideo ? 'SI' : 'NO',
-            escCsv(r.detalle || '')
-          ]
-          : [
-            r.tipo,
-            escCsv(r.categoria || ''),
-            escCsv(camsTexto),
-            r.inicio,
-            r.fin,
-            minutosADuracionStr(r.minutos),
-            r.minutos,
-            r.bajarVideo ? 'SI' : 'NO',
-            escCsv(r.detalle || '')
-          ];
-        csv += fila.join(",") + "\n";
-      });
 
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const f = obtenerFichaActual();
+      // Nombre limpio en mayúsculas (quitando sufijo " - legajo" si lo tuviera para que quede idéntico al encabezado)
+      const nombreLimpio = (f.empleado || 'SIN NOMBRE')
+        .replace(/\s+-\s+\d+\s*$/, '')
+        .trim()
+        .toUpperCase() || 'PERSONAL AUDITADO';
+
+      // Fecha con guiones DD-MM-YYYY + TURNO igual a la planilla modelo
+      const partesIso = (f.fechaIso || '').split('-');
+      const fechaGuiones = partesIso.length === 3
+        ? `${partesIso[2]}-${partesIso[1]}-${partesIso[0]}`
+        : (f.fechaDisplay || '').replace(/\//g, '-');
+      const subtituloFechaTurno = `${fechaGuiones} ${(f.turno || '').toUpperCase()}`.trim();
+
+      const asisteList = registros.filter(r => r.tipo === 'ASISTE');
+      const noAsisteList = registros.filter(r => r.tipo !== 'ASISTE');
+
+      // Mínimo 35 filas de cuerpo como en la plantilla Excel original (las vacías muestran 00:00)
+      const bodyRowCount = Math.max(35, asisteList.length + 2, noAsisteList.length + 2);
+      const firstDataRow = 5;
+      const lastDataRow = firstDataRow + bodyRowCount - 1;
+      const totalRowNum = lastDataRow + 1;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="hh:mm"/>
+    <numFmt numFmtId="165" formatCode="[hh]:mm&quot; hs&quot;"/>
+  </numFmts>
+  <fonts count="3">
+    <font><sz val="10"/><color rgb="FF000000"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF000000"/><name val="Calibri"/></font>
+    <font><b/><sz val="10.5"/><color rgb="FF000000"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF00FF00"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="7">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>
+    <border><left style="medium"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>
+    <border><left style="thin"><color rgb="FF000000"/></left><right style="medium"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>
+    <border><left style="medium"><color rgb="FF000000"/></left><right style="medium"><color rgb="FF000000"/></right><top style="medium"><color rgb="FF000000"/></top><bottom style="medium"><color rgb="FF000000"/></bottom><diagonal/></border>
+    <border><left style="medium"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="medium"><color rgb="FF000000"/></top><bottom style="medium"><color rgb="FF000000"/></bottom><diagonal/></border>
+    <border><left style="thin"><color rgb="FF000000"/></left><right style="medium"><color rgb="FF000000"/></right><top style="medium"><color rgb="FF000000"/></top><bottom style="medium"><color rgb="FF000000"/></bottom><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="14">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="2" fillId="2" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="3" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="1" fillId="2" borderId="6" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+      // Índices de estilos:
+      // 1 = Verde brillante #00FF00 centrado negrita borde grueso (Filas 1 y 3)
+      // 2 = Gris claro centrado negrita borde grueso (Fila 2 Fecha + Turno)
+      // 3 = Cabecera tabla izq (Inicio A4 / E4)
+      // 4 = Cabecera tabla centro (Fin, SECTOR, OBSERVACION)
+      // 5 = Cabecera tabla der (Tiempo D4 / H4 con borde derecho medio)
+      // 6 = Hora Inicio dato (A / E con borde izquierdo medio, formato hh:mm)
+      // 7 = Hora Fin dato (B / F con borde fino, formato hh:mm)
+      // 8 = Texto centrado dato (C SECTOR / G OBSERVACION)
+      // 9 = Tiempo fórmula (D / H con borde derecho medio, formato hh:mm)
+      // 10 = Total izq verde "Total:"
+      // 11 = Total relleno verde intermedio
+      // 12 = Total suma verde formato [hh]:mm" hs"
+
+      const xmlRows = [];
+
+      // Fila 1: Nombre del empleado duplicado en ambos bloques (A1:D1 y E1:H1)
+      xmlRows.push(`<row r="1" ht="19" customHeight="1">
+        <c r="A1" s="1" t="inlineStr"><is><t>${escapeXmlXlsx(nombreLimpio)}</t></is></c>
+        <c r="B1" s="1"/><c r="C1" s="1"/><c r="D1" s="1"/>
+        <c r="E1" s="1" t="inlineStr"><is><t>${escapeXmlXlsx(nombreLimpio)}</t></is></c>
+        <c r="F1" s="1"/><c r="G1" s="1"/><c r="H1" s="1"/>
+      </row>`);
+
+      // Fila 2: Fecha y Turno (A2:D2 y E2:H2)
+      xmlRows.push(`<row r="2" ht="18.5" customHeight="1">
+        <c r="A2" s="2" t="inlineStr"><is><t>${escapeXmlXlsx(subtituloFechaTurno)}</t></is></c>
+        <c r="B2" s="2"/><c r="C2" s="2"/><c r="D2" s="2"/>
+        <c r="E2" s="2" t="inlineStr"><is><t>${escapeXmlXlsx(subtituloFechaTurno)}</t></is></c>
+        <c r="F2" s="2"/><c r="G2" s="2"/><c r="H2" s="2"/>
+      </row>`);
+
+      // Fila 3: ASISTE | NO ASISTE
+      xmlRows.push(`<row r="3" ht="18.5" customHeight="1">
+        <c r="A3" s="1" t="inlineStr"><is><t>ASISTE</t></is></c>
+        <c r="B3" s="1"/><c r="C3" s="1"/><c r="D3" s="1"/>
+        <c r="E3" s="1" t="inlineStr"><is><t>NO ASISTE</t></is></c>
+        <c r="F3" s="1"/><c r="G3" s="1"/><c r="H3" s="1"/>
+      </row>`);
+
+      // Fila 4: Títulos de columnas
+      xmlRows.push(`<row r="4" ht="18.5" customHeight="1">
+        <c r="A4" s="3" t="inlineStr"><is><t>Inicio</t></is></c>
+        <c r="B4" s="4" t="inlineStr"><is><t>Fin</t></is></c>
+        <c r="C4" s="13" t="inlineStr"><is><t>SECTOR</t></is></c>
+        <c r="D4" s="5" t="inlineStr"><is><t>Tiempo</t></is></c>
+        <c r="E4" s="3" t="inlineStr"><is><t>Inicio</t></is></c>
+        <c r="F4" s="4" t="inlineStr"><is><t>Fin</t></is></c>
+        <c r="G4" s="13" t="inlineStr"><is><t>OBSERVACION</t></is></c>
+        <c r="H4" s="5" t="inlineStr"><is><t>Tiempo</t></is></c>
+      </row>`);
+
+      let sumAsisteMin = 0;
+      let sumNoAsisteMin = 0;
+
+      for (let i = 0; i < bodyRowCount; i++) {
+        const rNum = firstDataRow + i;
+        const regA = asisteList[i] || null;
+        const regN = noAsisteList[i] || null;
+
+        const iniA = regA ? hhmmToExcelSerial(regA.inicio) : null;
+        const finA = regA ? hhmmToExcelSerial(regA.fin) : null;
+        const durA = (regA && iniA !== null && finA !== null) ? (Math.max(0, Number(regA.minutos) || 0) / 1440) : 0;
+        if (regA) sumAsisteMin += Math.max(0, Number(regA.minutos) || 0);
+
+        const iniN = regN ? hhmmToExcelSerial(regN.inicio) : null;
+        const finN = regN ? hhmmToExcelSerial(regN.fin) : null;
+        const durN = (regN && iniN !== null && finN !== null) ? (Math.max(0, Number(regN.minutos) || 0) / 1440) : 0;
+        if (regN) sumNoAsisteMin += Math.max(0, Number(regN.minutos) || 0);
+
+        const cellA = iniA !== null ? `<c r="A${rNum}" s="6"><v>${iniA.toFixed(10)}</v></c>` : `<c r="A${rNum}" s="6"/>`;
+        const cellB = finA !== null ? `<c r="B${rNum}" s="7"><v>${finA.toFixed(10)}</v></c>` : `<c r="B${rNum}" s="7"/>`;
+        const cellC = (regA && regA.detalle)
+          ? `<c r="C${rNum}" s="8" t="inlineStr"><is><t>${escapeXmlXlsx(regA.detalle)}</t></is></c>`
+          : `<c r="C${rNum}" s="8"/>`;
+        const cellD = `<c r="D${rNum}" s="9"><f>IF(OR(A${rNum}="",B${rNum}=""),0,MOD(B${rNum}-A${rNum},1))</f><v>${durA.toFixed(10)}</v></c>`;
+
+        const cellE = iniN !== null ? `<c r="E${rNum}" s="6"><v>${iniN.toFixed(10)}</v></c>` : `<c r="E${rNum}" s="6"/>`;
+        const cellF = finN !== null ? `<c r="F${rNum}" s="7"><v>${finN.toFixed(10)}</v></c>` : `<c r="F${rNum}" s="7"/>`;
+        const cellG = (regN && regN.detalle)
+          ? `<c r="G${rNum}" s="8" t="inlineStr"><is><t>${escapeXmlXlsx(regN.detalle)}</t></is></c>`
+          : `<c r="G${rNum}" s="8"/>`;
+        const cellH = `<c r="H${rNum}" s="9"><f>IF(OR(E${rNum}="",F${rNum}=""),0,MOD(F${rNum}-E${rNum},1))</f><v>${durN.toFixed(10)}</v></c>`;
+
+        xmlRows.push(`<row r="${rNum}" ht="17" customHeight="1">${cellA}${cellB}${cellC}${cellD}${cellE}${cellF}${cellG}${cellH}</row>`);
+      }
+
+      // Fila Final Total: verde con suma dinámica en ambos bloques ASISTE y NO ASISTE
+      const sumAsisteSerial = (sumAsisteMin / 1440).toFixed(10);
+      const sumNoAsisteSerial = (sumNoAsisteMin / 1440).toFixed(10);
+      xmlRows.push(`<row r="${totalRowNum}" ht="19.5" customHeight="1">
+        <c r="A${totalRowNum}" s="10" t="inlineStr"><is><t>Total:</t></is></c>
+        <c r="B${totalRowNum}" s="11"/><c r="C${totalRowNum}" s="11"/>
+        <c r="D${totalRowNum}" s="12"><f>SUM(D${firstDataRow}:D${lastDataRow})</f><v>${sumAsisteSerial}</v></c>
+        <c r="E${totalRowNum}" s="10" t="inlineStr"><is><t>Total:</t></is></c>
+        <c r="F${totalRowNum}" s="11"/><c r="G${totalRowNum}" s="11"/>
+        <c r="H${totalRowNum}" s="12"><f>SUM(H${firstDataRow}:H${lastDataRow})</f><v>${sumNoAsisteSerial}</v></c>
+      </row>`);
+
+      const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews>
+    <sheetView workbookViewId="0"/>
+  </sheetViews>
+  <cols>
+    <col min="1" max="1" width="9.5" customWidth="1"/>
+    <col min="2" max="2" width="9.5" customWidth="1"/>
+    <col min="3" max="3" width="44" customWidth="1"/>
+    <col min="4" max="4" width="11.5" customWidth="1"/>
+    <col min="5" max="5" width="9.5" customWidth="1"/>
+    <col min="6" max="6" width="9.5" customWidth="1"/>
+    <col min="7" max="7" width="48" customWidth="1"/>
+    <col min="8" max="8" width="11.5" customWidth="1"/>
+  </cols>
+  <sheetData>
+    ${xmlRows.join('\n    ')}
+  </sheetData>
+  <mergeCells count="8">
+    <mergeCell ref="A1:D1"/>
+    <mergeCell ref="E1:H1"/>
+    <mergeCell ref="A2:D2"/>
+    <mergeCell ref="E2:H2"/>
+    <mergeCell ref="A3:D3"/>
+    <mergeCell ref="E3:H3"/>
+    <mergeCell ref="A${totalRowNum}:C${totalRowNum}"/>
+    <mergeCell ref="E${totalRowNum}:G${totalRowNum}"/>
+  </mergeCells>
+  <pageMargins left="0.35" right="0.35" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
+  <pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Control Turno" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+      const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+      const blob = buildUncompressedZipBlob([
+        { name: '[Content_Types].xml', content: contentTypesXml },
+        { name: '_rels/.rels', content: rootRelsXml },
+        { name: 'xl/workbook.xml', content: workbookXml },
+        { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+        { name: 'xl/styles.xml', content: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml }
+      ]);
+
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const slugEmp = (f.empleado || 'empleado').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      a.download = `auditoria_cctv_${slugEmp}_${f.fechaIso}.csv`;
+      const slugEmp = nombreLimpio.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'empleado';
+      a.download = `Control_${slugEmp}_${fechaGuiones}.xlsx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      mostrarToast('📥 Archivo CSV descargado');
+      mostrarToast('📊 Planilla Excel (.xlsx) descargada con formato oficial');
     };
 
     // ==================== HISTORIAL DE AUDITORÍAS GUARDADAS ====================
