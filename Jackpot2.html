@@ -388,8 +388,30 @@
 
         function cargarPadronPrivadoJp2() {
             if (!window.CCTVCatalogos) return;
-            STAFF_SALA_JP = window.CCTVCatalogos.getPersonal('jackpot_m2_sala');
-            STAFF_CAJA_JP = window.CCTVCatalogos.getPersonal('jackpot_m2_caja');
+            const baseSala = window.CCTVCatalogos.getPersonal('jackpot_m2_sala') || [];
+            const baseCaja = window.CCTVCatalogos.getPersonal('jackpot_m2_caja') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+
+            const seenSala = new Set(baseSala.map(p => normJp(p.texto)));
+            const extraSala = dir
+                .map(p => ({ texto: p.conPrefijo, rol: p.cargoLimpio }))
+                .filter(it => !seenSala.has(normJp(it.texto)));
+            STAFF_SALA_JP = [...baseSala, ...extraSala];
+
+            const seenCaja = new Set(baseCaja.map(p => normJp(p.texto)));
+            const extraCaja = dir
+                .filter(p => !seenCaja.has(p.normNombre))
+                .sort((a, b) => Number(b.esCaja) - Number(a.esCaja))
+                .map(p => ({
+                    texto: p.nombre,
+                    rol: /jefa.*caja/i.test(p.cargoLimpio) ? 'Jefa de Caja'
+                        : (/jefe.*caja/i.test(p.cargoLimpio) ? 'Jefe de Caja'
+                        : (/cajera/i.test(p.cargoLimpio) ? 'Cajera'
+                        : (/cajero/i.test(p.cargoLimpio) ? 'Cajero' : 'Asistente de Caja')))
+                }));
+            STAFF_CAJA_JP = [...baseCaja, ...extraCaja];
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoJp2);
         window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoJp2);

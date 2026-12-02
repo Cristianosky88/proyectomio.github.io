@@ -346,7 +346,18 @@
         let INFORMANTES_BULE_BASE = [];
         function cargarPadronPrivadoBule() {
             if (!window.CCTVCatalogos) return;
-            INFORMANTES_BULE_BASE = window.CCTVCatalogos.getPersonal('informantes_bule');
+            const base = window.CCTVCatalogos.getPersonal('informantes_bule') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+            const merged = [...base, ...dir.map(p => p.conPrefijo)];
+            const seen = new Set();
+            INFORMANTES_BULE_BASE = merged.filter(x => {
+                const k = normStr(x);
+                if (!k || seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            });
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoBule);
         window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoBule);

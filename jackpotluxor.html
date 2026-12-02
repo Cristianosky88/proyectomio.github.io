@@ -813,8 +813,20 @@
                 '15012': 'Dragon Link',
                 '14200': '88 Fortunes'
             };
-            let frequentStaff = ['Gómez', 'Rodríguez', 'Fernández', 'López', 'Martínez', 'Pérez'];
+            let frequentStaff = [];
             let luxorHistory = [];
+
+            function hydrateLuxorStaffFromCloud() {
+                if (!window.CCTVCatalogos || typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal !== 'function') return;
+                const dir = window.CCTVCatalogos.getDirectorioUnificadoPersonal();
+                if (dir.length > 0) {
+                    const topNames = dir.slice(0, 8).map(p => p.nombre);
+                    frequentStaff = Array.from(new Set([...frequentStaff, ...topNames]));
+                    if (typeof renderDatalists === 'function') renderDatalists();
+                }
+            }
+            if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(hydrateLuxorStaffFromCloud);
+            window.addEventListener('cctv-catalogos-ready', hydrateLuxorStaffFromCloud);
 
             function escapeHtml(str) {
                 return String(str ?? '')

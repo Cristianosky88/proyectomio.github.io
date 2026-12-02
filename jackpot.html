@@ -457,8 +457,38 @@
 
         function cargarPadronPrivadoM1() {
             if (!window.CCTVCatalogos) return;
-            STAFF_SALA_M1 = window.CCTVCatalogos.getPersonal('jackpot_m1_sala');
-            STAFF_CAJA_M1 = window.CCTVCatalogos.getPersonal('jackpot_m1_caja');
+            const baseSala = window.CCTVCatalogos.getPersonal('jackpot_m1_sala') || [];
+            const baseCaja = window.CCTVCatalogos.getPersonal('jackpot_m1_caja') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+
+            const seenSala = new Set(baseSala.map(p => normStr(p.nombre)));
+            const extraSala = dir
+                .filter(p => !seenSala.has(p.normNombre))
+                .map(p => ({
+                    nombre: p.nombre,
+                    cargo: /encargada/i.test(p.cargoLimpio) ? 'Encargada'
+                        : (/encargado|^enc/i.test(p.cargoLimpio) ? 'Encargado'
+                        : (/superv/i.test(p.cargoLimpio) ? 'Supervisor'
+                        : (/operadora/i.test(p.cargoLimpio) ? 'Operadora'
+                        : (/operador/i.test(p.cargoLimpio) ? 'Operador' : 'Asistente'))))
+                }));
+            STAFF_SALA_M1 = [...baseSala, ...extraSala];
+
+            const seenCaja = new Set(baseCaja.map(p => normStr(p.nombre)));
+            const extraCaja = dir
+                .filter(p => !seenCaja.has(p.normNombre))
+                .sort((a, b) => Number(b.esCaja) - Number(a.esCaja))
+                .map(p => ({
+                    nombre: p.nombre,
+                    cargo: /jefa.*caja/i.test(p.cargoLimpio) ? 'Jefa de Caja'
+                        : (/jefe.*caja/i.test(p.cargoLimpio) ? 'Jefe de Caja'
+                        : (/cajera/i.test(p.cargoLimpio) ? 'Cajera'
+                        : (/cajero/i.test(p.cargoLimpio) ? 'Cajero'
+                        : (/superv/i.test(p.cargoLimpio) ? 'Supervisor' : 'Asistente de Caja'))))
+                }));
+            STAFF_CAJA_M1 = [...baseCaja, ...extraCaja];
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoM1);
         window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoM1);

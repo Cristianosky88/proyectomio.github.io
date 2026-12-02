@@ -274,7 +274,19 @@
     let TECNICOS_PADRON = [];
     function cargarPadronPrivadoCerado() {
         if (!window.CCTVCatalogos) return;
-        TECNICOS_PADRON = window.CCTVCatalogos.getPersonal('tecnicos_cerado');
+        const baseTec = window.CCTVCatalogos.getPersonal('tecnicos_cerado') || [];
+        const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+            ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+            : [];
+        const seen = new Set(baseTec.map(t => normTxt(t.nombre)));
+        const extraDir = dir
+            .filter(p => !seen.has(p.normNombre))
+            .sort((a, b) => Number(b.esTecnico) - Number(a.esTecnico))
+            .map(p => ({
+                nombre: `${p.esTecnico ? 'Téc.' : p.rolAbrev} ${p.nombre}`,
+                detalle: p.cargo || p.cargoLimpio
+            }));
+        TECNICOS_PADRON = [...baseTec, ...extraDir];
     }
     if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoCerado);
     window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoCerado);

@@ -396,7 +396,16 @@
 
         function cargarCatalogosPrivadosPalCap() {
             if (!window.CCTVCatalogos) return;
-            PERSONAL_CAJA_BASE = window.CCTVCatalogos.getPersonal('palcap_caja');
+            const base = window.CCTVCatalogos.getPersonal('palcap_caja') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+            const seen = new Set(base.map(p => normStr(p.nombre)));
+            const extrasDir = dir
+                .filter(p => !seen.has(p.normNombre))
+                .sort((a, b) => Number(b.esCaja) - Number(a.esCaja))
+                .map(p => ({ nombre: p.nombre, rol: p.cargoLimpio }));
+            PERSONAL_CAJA_BASE = [...base, ...extrasDir];
             CAMARAS_CAJA = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosPalCap);

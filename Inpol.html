@@ -493,8 +493,18 @@
 
         function cargarCatalogosPrivadosInpol() {
             if (!window.CCTVCatalogos) return;
-            INFORMANTES_BASE = window.CCTVCatalogos.getPersonal('inpol_informantes');
-            OFICIALES_BASE = window.CCTVCatalogos.getPersonal('inpol_oficiales');
+            const baseInf = window.CCTVCatalogos.getPersonal('inpol_informantes') || [];
+            OFICIALES_BASE = window.CCTVCatalogos.getPersonal('inpol_oficiales') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+            const seenInf = new Set(baseInf.map(s => normStr(String(s).replace(CARGOS_REGEX, ''))));
+            const extraInf = dir
+                .filter(p => !p.esPolicia && !seenInf.has(p.normNombre))
+                .map(p => p.rolAbrev === 'Sup.'
+                    ? `Supervisor de Control Interno ${p.nombre}`
+                    : (p.rolAbrev === 'Enc.' ? `Enc. de Turno ${p.nombre}` : `Asist. de Sala ${p.nombre}`));
+            INFORMANTES_BASE = [...baseInf, ...extraInf];
             CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosInpol);

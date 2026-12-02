@@ -457,7 +457,15 @@
 
         function cargarCatalogosPrivadosAuditMaq() {
             if (!window.CCTVCatalogos) return;
-            PERSONAL_AUDIT_LIST = window.CCTVCatalogos.getPersonal('audit_maq');
+            const base = window.CCTVCatalogos.getPersonal('audit_maq') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+            const seen = new Set(base.map(p => normAudit(p.nombre)));
+            const extras = dir
+                .filter(p => !seen.has(p.normNombre))
+                .map(p => ({ rol: p.cargoLimpio, nombre: p.nombre }));
+            PERSONAL_AUDIT_LIST = [...base, ...extras];
             CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosAuditMaq);

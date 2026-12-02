@@ -467,9 +467,25 @@
 
         function cargarCatalogosPrivadosIngreso() {
             if (!window.CCTVCatalogos) return;
-            SUPERVISORES_BASE = window.CCTVCatalogos.getPersonal('ingreso_supervisores');
-            EMPRESAS_BASE = window.CCTVCatalogos.getPersonal('ingreso_empresas');
-            WORKERS_BASE = window.CCTVCatalogos.getPersonal('ingreso_workers');
+            const supBase = window.CCTVCatalogos.getPersonal('ingreso_supervisores') || [];
+            EMPRESAS_BASE = window.CCTVCatalogos.getPersonal('ingreso_empresas') || [];
+            const workBase = window.CCTVCatalogos.getPersonal('ingreso_workers') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+
+            const seenSup = new Set(supBase.map(s => normStr(s)));
+            const extraSup = dir
+                .map(p => p.conPrefijo)
+                .filter(txt => !seenSup.has(normStr(txt)));
+            SUPERVISORES_BASE = [...supBase, ...extraSup];
+
+            const seenWork = new Set(workBase.map(w => normStr(w)));
+            const extraWork = dir
+                .map(p => p.nombre)
+                .filter(n => !seenWork.has(normStr(n)));
+            WORKERS_BASE = [...workBase, ...extraWork];
+
             CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosIngreso);

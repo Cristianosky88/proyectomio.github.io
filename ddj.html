@@ -419,7 +419,20 @@
 
         function cargarCatalogosPrivadosDdjj() {
             if (!window.CCTVCatalogos) return;
-            PERSONAL_SUGERIDO = window.CCTVCatalogos.getPersonal('ddjj_personal');
+            const base = window.CCTVCatalogos.getPersonal('ddjj_personal') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+            const seen = new Set(base.map(s => normStr(String(s).replace(CARGOS_PREFIJO_REGEX, ''))));
+            const extrasDir = dir
+                .filter(p => !seen.has(p.normNombre))
+                .map(p => {
+                    if (p.esCaja) return `Op. de Caja ${p.nombre}`;
+                    if (p.rolAbrev === 'Enc.') return `Enc. de Turno ${p.nombre}`;
+                    if (p.rolAbrev === 'Sup.') return `Supervisor de Control Interno ${p.nombre}`;
+                    return `Asist. de Sala ${p.nombre}`;
+                });
+            PERSONAL_SUGERIDO = [...base, ...extrasDir];
             CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosDdjj);

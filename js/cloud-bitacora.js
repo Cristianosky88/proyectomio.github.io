@@ -1553,12 +1553,153 @@
         }
     });
 
+    function buildUnifiedStaffDirectory(padronObj) {
+        if (!padronObj || typeof padronObj !== 'object') return [];
+
+        const ROLE_PREFIX_RE = /^(?:Supervisor(?:a)?\s+de\s+Control\s+Interno|Supervisor(?:a)?\s+de\s+Seguridad|Control\s+Interno|Jefe(?:a)?\s+de\s+Caja|Jefe(?:a)?\s+de\s+Tesoro|Jefe(?:a)?\s+de\s+Sala|Encargado(?:a)?\s+de\s+Turno|Enc\.?\s+de\s+Turno|Encargado(?:a)?|Enc\.?|Asistente\s+de\s+Sala|Asist\.?\s+de\s+Sala|As\.?\s+de\s+Sala|Asistente\s+de\s+Caja|Asist\.?\s+de\s+Caja|Asistente|Asist\.?|As\.?|Operador(?:a)?\s+de\s+Caja|Op\.?\s+de\s+Caja|Operador(?:a)?\s+de\s+CCTV|Operador(?:a)?|Op\.?|Cajero(?:a)?|Supervisor(?:a)?|Sup\.?|T[eé]cnico(?:a)?|T[eé]c\.?|Of\.?\s*Principal|Of\.?\s*Auxiliar|Of\.?\s*Subinspector|Subof\.?\s*Mayor|Subof\.?\s*Principal|Subof\.?|Sgto\.?\s*Ayte\.?|Sgto\.?\s*1ro\.?|Sgto\.?|Cabo\s*1ro\.?|Cabo|Agte\.?|Comisario|Subcomisario|Of\.?)\s+/i;
+
+        const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const toTitle = (s) => {
+            if (window.CCTVTexto && typeof window.CCTVTexto.formatearNombrePropio === 'function') {
+                return window.CCTVTexto.formatearNombrePropio(s);
+            }
+            return String(s || '').trim().toLowerCase().replace(/(?:^|\s|-|\.)\S/g, c => c.toUpperCase());
+        };
+
+        const mapByNorm = new Map();
+
+        function upsertPerson(rawName, rawCargo, rawLegajo, grupoKey) {
+            let cleanName = String(rawName || '').replace(/\s+/g, ' ').trim();
+            if (!cleanName) return;
+            // Ignorar nombres genéricos de empresas o instituciones
+            if (/empresa|tesorer[ií]a\s+central|caudales|transportadora|personal\s+de\s+argos/i.test(cleanName)) return;
+
+            let extractedRole = String(rawCargo || '').trim();
+            const prefMatch = cleanName.match(ROLE_PREFIX_RE);
+            if (prefMatch) {
+                if (!extractedRole) extractedRole = prefMatch[0].trim();
+                cleanName = cleanName.slice(prefMatch[0].length).trim();
+            }
+
+            // Limpiar sufijos eventuales de legajo
+            let legajo = String(rawLegajo || '').trim();
+            const legMatch = cleanName.match(/^(.*?)\s+-\s+(\d{2,8})$/);
+            if (legMatch) {
+                cleanName = legMatch[1].trim();
+                if (!legajo) legajo = legMatch[2];
+            }
+
+            const properName = toTitle(cleanName);
+            const key = norm(properName);
+            if (!key || key.length < 2) return;
+
+            const existing = mapByNorm.get(key);
+            if (existing) {
+                if (!existing.legajo && legajo) existing.legajo = legajo;
+                if ((!existing.cargo || existing.cargo.length < extractedRole.length) && extractedRole) {
+                    existing.cargo = extractedRole;
+                }
+                if (grupoKey && !existing.grupos.includes(grupoKey)) {
+                    existing.grupos.push(grupoKey);
+                }
+                return;
+            }
+
+            mapByNorm.set(key, {
+                nombre: properName,
+                legajo,
+                cargo: extractedRole,
+                grupos: grupoKey ? [grupoKey] : []
+            });
+        }
+
+        // 1. Padrón completo con legajo y función (desemp_raw)
+        if (Array.isArray(padronObj.desemp_raw)) {
+            padronObj.desemp_raw.forEach(line => {
+                const [izq, der] = String(line || '').split(' / ');
+                const idxG = izq.lastIndexOf(' - ');
+                const nom = idxG !== -1 ? izq.slice(0, idxG) : izq;
+                const leg = idxG !== -1 ? izq.slice(idxG + 3) : '';
+                const car = String(der || '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+                upsertPerson(nom, car, leg, 'desemp_raw');
+            });
+        }
+
+        // 2. Todos los grupos específicos por módulo (excluyendo ingreso_empresas que son razones sociales)
+        const PERSON_GROUPS = [
+            'jackpot_m1_sala', 'jackpot_m1_caja', 'jackpot_m2_sala', 'jackpot_m2_caja',
+            'palcap_caja', 'tesoro_staff', 'tesoro_responsables', 'ddjj_personal',
+            'informantes_bule', 'corte_luz', 'tecnicos_cerado', 'ingreso_supervisores',
+            'ingreso_workers', 'inpol_informantes', 'inpol_oficiales', 'audit_maq'
+        ];
+
+        PERSON_GROUPS.forEach(gk => {
+            const arr = padronObj[gk];
+            if (!Array.isArray(arr)) return;
+            arr.forEach(item => {
+                if (!item) return;
+                if (typeof item === 'string') {
+                    upsertPerson(item, '', '', gk);
+                } else if (typeof item === 'object') {
+                    const n = item.nombre || item.texto || item.name || '';
+                    const c = item.cargo || item.rol || item.detalle || '';
+                    upsertPerson(n, c, item.legajo || '', gk);
+                }
+            });
+        });
+
+        // 3. Enriquecer metadatos estandarizados de cargo y rol corto para cada módulo
+        return Array.from(mapByNorm.values()).map(p => {
+            const cNorm = norm(p.cargo);
+            let cargoSinSala = String(p.cargo || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+            let rolAbrev = 'Op.';
+            let cargoEstandar = cargoSinSala || 'Asistente de Sala';
+
+            if (/jefa\s+de\s+caja/.test(cNorm)) { rolAbrev = 'Jefe de Caja'; cargoEstandar = 'Jefa de Caja'; }
+            else if (/jefe\s+de\s+caja/.test(cNorm)) { rolAbrev = 'Jefe de Caja'; cargoEstandar = 'Jefe de Caja'; }
+            else if (/cajera/.test(cNorm)) { rolAbrev = 'Cajera'; cargoEstandar = 'Cajera'; }
+            else if (/cajero/.test(cNorm)) { rolAbrev = 'Cajero'; cargoEstandar = 'Cajero'; }
+            else if (/caja/.test(cNorm)) { rolAbrev = 'Op.'; cargoEstandar = cargoSinSala || 'Operador de Caja'; }
+            else if (/control\s+interno|seguridad|superv|sup\b/.test(cNorm)) { rolAbrev = 'Sup.'; cargoEstandar = cargoSinSala || 'Supervisor'; }
+            else if (/jefe\s+de\s+sala/.test(cNorm)) { rolAbrev = 'Jefe de Sala'; cargoEstandar = 'Jefe de Sala'; }
+            else if (/encargada/.test(cNorm)) { rolAbrev = 'Enc.'; cargoEstandar = 'Encargada'; }
+            else if (/encargado|enc\b/.test(cNorm)) { rolAbrev = 'Enc.'; cargoEstandar = 'Encargado'; }
+            else if (/tecnic|tec\b|slot/.test(cNorm) && p.grupos.includes('tecnicos_cerado')) { rolAbrev = 'Téc.'; cargoEstandar = cargoSinSala || 'Técnico'; }
+            else if (/sgto|cabo|oficial|subof|agte|comisario/.test(cNorm) || p.grupos.includes('inpol_oficiales')) { rolAbrev = 'Of.'; cargoEstandar = cargoSinSala || 'Efectivo Policial'; }
+            else if (/asist|^as\b/.test(cNorm)) { rolAbrev = 'As.'; cargoEstandar = 'Asistente de Sala'; }
+            else if (/operador|cctv|^op\b/.test(cNorm)) { rolAbrev = 'Op.'; cargoEstandar = cargoSinSala || 'Operador'; }
+
+            const normNombre = norm(p.nombre);
+            const palabras = normNombre.split(/[\s-]+/).filter(Boolean);
+            return {
+                nombre: p.nombre,
+                legajo: p.legajo,
+                cargo: p.cargo || cargoEstandar,
+                cargoLimpio: cargoEstandar,
+                rolAbrev,
+                conPrefijo: `${rolAbrev} ${p.nombre}`,
+                grupos: p.grupos,
+                esCaja: /caja|cajer|tesor/.test(cNorm) || p.grupos.some(g => /caja|tesoro/.test(g)),
+                esTecnico: /tecnic|mantenim/.test(cNorm) || p.grupos.includes('tecnicos_cerado'),
+                esPolicia: p.grupos.includes('inpol_oficiales'),
+                normNombre,
+                normLegajo: norm(p.legajo),
+                normCargo: cNorm,
+                palabras
+            };
+        }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    }
+
     window.CCTVCatalogos = {
         isLoaded: () => Boolean(privateCatalogsMemory),
         getPersonal: (grupo) => {
             const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
             if (!p || !grupo) return [];
             return Array.isArray(p[grupo]) ? JSON.parse(JSON.stringify(p[grupo])) : [];
+        },
+        getDirectorioUnificadoPersonal: () => {
+            const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
+            return buildUnifiedStaffDirectory(p);
         },
         getCamarasBoulevardPorDvr: () => {
             const c = privateCatalogsMemory && privateCatalogsMemory.camaras_cctv;

@@ -461,6 +461,358 @@
         });
     }
 
+    // =========================================================================
+    // MOTOR FLOTANTE UNIVERSAL DE AUTOCOMPLETADO DE PERSONAL A 1 LETRA
+    // Cubre automáticamente todos los campos de personal que no posean menú propio
+    // =========================================================================
+    const GLOBAL_STAFF_FIELD_RULES = {
+        // palvar.html
+        'nombrePersona': { mode: 'name', syncInputRole: 'tipoCargo' },
+        // pagoaltoluxor.html
+        'nombreEncOp': { mode: 'name', syncSelectLuxorPago: 'cargoEncOp' },
+        // chk_luxor.html
+        'operador1': { mode: 'prefix_name', stripNativeList: true },
+        'operador2': { mode: 'prefix_name', stripNativeList: true },
+        'personal_argos': { mode: 'name', extraStorageHistoryKey: 'chkLuxorHistorial', extraHistoryProp: 'personalArgos' },
+        // jackpotluxor.html
+        'nombreGlobal': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rolGlobal' },
+        'nom1': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rol1' },
+        'nom3': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rol3' },
+        'nom4': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rol4' },
+        'nom5': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rol5' },
+        'nom6': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rol6' },
+        'nom7': { mode: 'name', stripNativeList: true, syncSelectJpLuxor: 'rol7' },
+        // jackpot.html (campo descarga adicional)
+        'nombre_descarga': { mode: 'name', markDatasetManual: true, syncSelectJpM1Descarga: 'quien_descarga' },
+        // Jackpot2.html (campo descarga adicional)
+        'responsableDescarga': { mode: 'prefix_name' },
+        // ddj.html (cierre)
+        'd-personal-cierre': { mode: 'ddjj_prefix' },
+        // iedin.html (custodia múltiple)
+        'g-custodia': { mode: 'name', multi: true },
+        // ingreso.html (egreso / retiro)
+        'worker2': { mode: 'name', multi: true },
+        'company2': { mode: 'company' },
+        // audit_maq.html (cabecera operador/autor)
+        'reporter-name': { mode: 'name', syncInputRoleIfEmpty: 'reporter-role' }
+    };
+
+    let staffPopoverEl = null;
+    let activeStaffInput = null;
+    let activeStaffRule = null;
+    let activeStaffMatches = [];
+    let activeStaffIdx = 0;
+
+    function escPopHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function ensureStaffPopover() {
+        if (staffPopoverEl) return staffPopoverEl;
+        staffPopoverEl = document.createElement('div');
+        staffPopoverEl.id = 'cctvGlobalStaffPopover';
+        staffPopoverEl.className = 'hidden no-print';
+        document.body.appendChild(staffPopoverEl);
+
+        staffPopoverEl.addEventListener('mousedown', function (e) {
+            const btn = e.target.closest('[data-gstaff-idx]');
+            if (!btn) return;
+            e.preventDefault();
+            const idx = Number(btn.getAttribute('data-gstaff-idx'));
+            applyGlobalStaffSelection(idx);
+        });
+
+        window.addEventListener('scroll', positionStaffPopover, true);
+        window.addEventListener('resize', positionStaffPopover);
+        return staffPopoverEl;
+    }
+
+    function hideStaffPopover() {
+        if (staffPopoverEl) staffPopoverEl.classList.add('hidden');
+        activeStaffMatches = [];
+        activeStaffIdx = 0;
+    }
+
+    function positionStaffPopover() {
+        if (!staffPopoverEl || staffPopoverEl.classList.contains('hidden') || !activeStaffInput) return;
+        const rect = activeStaffInput.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+            hideStaffPopover();
+            return;
+        }
+        const width = Math.max(rect.width, 250);
+        const maxLeft = Math.max(8, window.innerWidth - width - 8);
+        const left = Math.min(Math.max(8, rect.left), maxLeft);
+        const spaceBelow = window.innerHeight - rect.bottom;
+        staffPopoverEl.style.width = width + 'px';
+        staffPopoverEl.style.left = left + 'px';
+        if (spaceBelow < 180 && rect.top > 200) {
+            staffPopoverEl.style.top = 'auto';
+            staffPopoverEl.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+        } else {
+            staffPopoverEl.style.bottom = 'auto';
+            staffPopoverEl.style.top = (rect.bottom + 4) + 'px';
+        }
+    }
+
+    function splitMultiToken(rawVal, allowMulti) {
+        const val = String(rawVal || '');
+        if (!allowMulti) return { prefix: '', term: val };
+        const m = val.match(/^(.*?(?:\s+y\s+|,\s*|\s*\/\s*|\s*;\s*))([^,\/;]*)$/i);
+        if (m) return { prefix: m[1], term: m[2] };
+        return { prefix: '', term: val };
+    }
+
+    function queryUnifiedCandidates(term, rule, prefixAlready) {
+        const q = normalizarTextoUniversal(term);
+        if (!q) return []; // Aparece inmediatamente al escribir 1 letra o número
+        if (!window.CCTVCatalogos) return [];
+
+        if (rule && rule.mode === 'company') {
+            const comps = window.CCTVCatalogos.getPersonal('ingreso_empresas') || [];
+            return comps
+                .map(function (c) { return { nombre: String(c).trim(), cargoLimpio: 'Empresa / Proveedor', legajo: '', rolAbrev: '' }; })
+                .filter(function (it) {
+                    const n = normalizarTextoUniversal(it.nombre);
+                    return n && n.indexOf(q) !== -1 && n !== q;
+                })
+                .slice(0, 10);
+        }
+
+        const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+            ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+            : [];
+
+        const extras = [];
+        if (rule && rule.extraStorageHistoryKey && rule.extraHistoryProp) {
+            try {
+                const hist = JSON.parse(localStorage.getItem(rule.extraStorageHistoryKey) || '[]');
+                if (Array.isArray(hist)) {
+                    hist.forEach(function (h) {
+                        const v = h && h[rule.extraHistoryProp];
+                        if (v) extras.push({ nombre: formatearNombrePropioUniversal(v), cargoLimpio: 'Frecuente', legajo: '', rolAbrev: 'Op.', normNombre: normalizarTextoUniversal(v), palabras: normalizarTextoUniversal(v).split(/\s+/), normLegajo: '' });
+                    });
+                }
+            } catch (e) {}
+        }
+
+        const pool = extras.concat(dir);
+        const seen = new Set();
+        const normPref = normalizarTextoUniversal(prefixAlready || '');
+        const p1 = [];
+        const p2 = [];
+        const p3 = [];
+
+        pool.forEach(function (item) {
+            if (!item || !item.normNombre) return;
+            if (seen.has(item.normNombre)) return;
+            seen.add(item.normNombre);
+            if (item.normNombre === q) return;
+            if (normPref && normPref.indexOf(item.normNombre) !== -1) return;
+
+            if (item.normNombre.indexOf(q) === 0 || (item.normLegajo && item.normLegajo.indexOf(q) === 0)) {
+                p1.push(item);
+            } else if (Array.isArray(item.palabras) && item.palabras.some(function (w) { return w.indexOf(q) === 0; })) {
+                p2.push(item);
+            } else if (item.normNombre.indexOf(q) !== -1 || (item.normCargo && item.normCargo.indexOf(q) !== -1)) {
+                p3.push(item);
+            }
+        });
+
+        return p1.concat(p2, p3).slice(0, 12);
+    }
+
+    function formatItemForRule(item, rule) {
+        if (!item) return '';
+        if (!rule || rule.mode === 'name' || rule.mode === 'company') return item.nombre;
+        if (rule.mode === 'prefix_name') return (item.rolAbrev ? item.rolAbrev + ' ' : '') + item.nombre;
+        if (rule.mode === 'ddjj_prefix') {
+            if (item.esCaja) return 'Op. de Caja ' + item.nombre;
+            if (item.rolAbrev === 'Enc.') return 'Enc. de Turno ' + item.nombre;
+            if (item.rolAbrev === 'Sup.') return 'Supervisor de Control Interno ' + item.nombre;
+            return 'Asist. de Sala ' + item.nombre;
+        }
+        return item.nombre;
+    }
+
+    function syncPairedRoleControl(item, rule) {
+        if (!item || !rule) return;
+        const cNorm = normalizarTextoUniversal(item.cargo || item.cargoLimpio || '');
+
+        if (rule.syncInputRole) {
+            const roleInp = document.getElementById(rule.syncInputRole);
+            if (roleInp && item.cargoLimpio) {
+                roleInp.value = item.cargoLimpio;
+                roleInp.dispatchEvent(new Event('input', { bubbles: true }));
+                roleInp.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+        if (rule.syncInputRoleIfEmpty) {
+            const roleInp = document.getElementById(rule.syncInputRoleIfEmpty);
+            if (roleInp && !roleInp.value.trim() && item.cargoLimpio) {
+                roleInp.value = item.cargoLimpio;
+                roleInp.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+        if (rule.syncSelectLuxorPago) {
+            const sel = document.getElementById(rule.syncSelectLuxorPago);
+            if (sel) {
+                let targetVal = 'Op.';
+                if (/jefe.*caja|jefa.*caja/.test(cNorm)) targetVal = 'Jefe de Caja';
+                else if (/cajera/.test(cNorm)) targetVal = 'Cajera';
+                else if (/cajero/.test(cNorm)) targetVal = 'Cajero';
+                else if (/asist|^as\b/.test(cNorm)) targetVal = 'As. de Sala';
+                else if (/encarg|superv|jefe.*sala|^enc\b/.test(cNorm)) targetVal = 'Enc.';
+                sel.value = targetVal;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+        if (rule.syncSelectJpLuxor) {
+            const sel = document.getElementById(rule.syncSelectJpLuxor);
+            if (sel) {
+                let targetVal = 'Op.';
+                if (/jefe.*sala/.test(cNorm)) targetVal = 'Jefe de Sala';
+                else if (/superv|^sup\b/.test(cNorm)) targetVal = 'Sup.';
+                else if (/encarg|^enc\b/.test(cNorm)) targetVal = 'Enc.';
+                else if (/asist|^as\b/.test(cNorm)) targetVal = 'As.';
+                sel.value = targetVal;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+        if (rule.syncSelectJpM1Descarga) {
+            const sel = document.getElementById(rule.syncSelectJpM1Descarga);
+            if (sel) {
+                let targetVal = 'Asistente';
+                if (/encargada/.test(cNorm)) targetVal = 'Encargada';
+                else if (/encargado|^enc\b/.test(cNorm)) targetVal = 'Encargado';
+                else if (/superv|^sup\b/.test(cNorm)) targetVal = 'Supervisor';
+                else if (/operadora/.test(cNorm)) targetVal = 'Operadora';
+                else if (/operador|^op\b/.test(cNorm)) targetVal = 'Operador';
+                sel.value = targetVal;
+                sel.dataset.manual = '1';
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+    }
+
+    function renderStaffPopoverForInput(inp, rule) {
+        const pop = ensureStaffPopover();
+        const seg = splitMultiToken(inp.value, Boolean(rule && rule.multi));
+        const matches = queryUnifiedCandidates(seg.term, rule, seg.prefix);
+
+        if (!matches.length) {
+            hideStaffPopover();
+            return;
+        }
+
+        activeStaffInput = inp;
+        activeStaffRule = rule;
+        activeStaffMatches = matches;
+        if (activeStaffIdx >= matches.length || activeStaffIdx < 0) activeStaffIdx = 0;
+
+        pop.innerHTML = matches.map(function (m, idx) {
+            const activeCls = idx === activeStaffIdx ? ' is-active' : '';
+            const legTxt = m.legajo ? ' · Leg. ' + escPopHtml(m.legajo) : '';
+            const roleTxt = m.cargoLimpio || m.cargo || '';
+            return (
+                '<button type="button" data-gstaff-idx="' + idx + '" class="cctv-staff-opt' + activeCls + '">' +
+                '<span class="font-semibold truncate">👤 ' + escPopHtml(formatItemForRule(m, rule)) +
+                (legTxt ? '<span class="text-[10px] font-mono text-indigo-500 font-normal">' + legTxt + '</span>' : '') +
+                '</span>' +
+                (roleTxt ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 shrink-0">' + escPopHtml(roleTxt) + '</span>' : '') +
+                '</button>'
+            );
+        }).join('');
+
+        pop.classList.remove('hidden');
+        positionStaffPopover();
+    }
+
+    function applyGlobalStaffSelection(idx) {
+        const item = activeStaffMatches[idx];
+        const inp = activeStaffInput;
+        const rule = activeStaffRule;
+        if (!item || !inp) return;
+
+        const seg = splitMultiToken(inp.value, Boolean(rule && rule.multi));
+        const chosenText = formatItemForRule(item, rule);
+        if (rule && rule.markDatasetManual) inp.dataset.manual = '1';
+
+        inp.value = seg.prefix + chosenText;
+        syncPairedRoleControl(item, rule);
+        hideStaffPopover();
+
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        inp.focus();
+    }
+
+    function resolveRuleForTargetInput(el) {
+        if (!el || el.tagName !== 'INPUT' || el.readOnly || el.disabled) return null;
+        const type = (el.getAttribute('type') || 'text').toLowerCase();
+        if (type !== 'text' && type !== 'search') return null;
+        if (el.id && GLOBAL_STAFF_FIELD_RULES[el.id]) {
+            const rule = GLOBAL_STAFF_FIELD_RULES[el.id];
+            if (rule.stripNativeList && el.hasAttribute('list')) {
+                el.removeAttribute('list');
+                el.setAttribute('autocomplete', 'off');
+            }
+            return rule;
+        }
+        if (el.hasAttribute('data-cctv-staff-ac')) {
+            return { mode: el.getAttribute('data-cctv-staff-ac') || 'name', multi: el.hasAttribute('data-cctv-staff-multi') };
+        }
+        return null;
+    }
+
+    document.addEventListener('input', function (e) {
+        const rule = resolveRuleForTargetInput(e.target);
+        if (!rule) return;
+        activeStaffIdx = 0;
+        renderStaffPopoverForInput(e.target, rule);
+    });
+
+    document.addEventListener('focusin', function (e) {
+        const rule = resolveRuleForTargetInput(e.target);
+        if (!rule) {
+            if (staffPopoverEl && !staffPopoverEl.contains(e.target)) hideStaffPopover();
+            return;
+        }
+        if (e.target.value && e.target.value.trim()) {
+            renderStaffPopoverForInput(e.target, rule);
+        }
+    });
+
+    document.addEventListener('focusout', function (e) {
+        if (activeStaffInput && e.target === activeStaffInput) {
+            setTimeout(hideStaffPopover, 150);
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (!staffPopoverEl || staffPopoverEl.classList.contains('hidden') || !activeStaffMatches.length) return;
+        if (document.activeElement !== activeStaffInput) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeStaffIdx = (activeStaffIdx + 1) % activeStaffMatches.length;
+            renderStaffPopoverForInput(activeStaffInput, activeStaffRule);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeStaffIdx = (activeStaffIdx - 1 + activeStaffMatches.length) % activeStaffMatches.length;
+            renderStaffPopoverForInput(activeStaffInput, activeStaffRule);
+        } else if (e.key === 'Enter' && activeStaffIdx >= 0 && activeStaffMatches[activeStaffIdx]) {
+            e.preventDefault();
+            applyGlobalStaffSelection(activeStaffIdx);
+        } else if (e.key === 'Escape') {
+            hideStaffPopover();
+        }
+    });
+
     function initGlobalUI() {
         syncThemeUI(getSavedTheme() === 'dark');
         renderModuleSwitchers();

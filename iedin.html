@@ -434,9 +434,25 @@
 
         function cargarCatalogosPrivadosIedin() {
             if (!window.CCTVCatalogos) return;
-            TESORO_STAFF_BASE = window.CCTVCatalogos.getPersonal('tesoro_staff');
-            const resp = window.CCTVCatalogos.getPersonal('tesoro_responsables');
-            if (resp.length > 0) RESPONSABLES_BASE = resp;
+            const baseTesoro = window.CCTVCatalogos.getPersonal('tesoro_staff') || [];
+            const resp = window.CCTVCatalogos.getPersonal('tesoro_responsables') || [];
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+            const seenT = new Set(baseTesoro.map(p => normStr(p.nombre)));
+            const extraT = dir
+                .filter(p => !seenT.has(p.normNombre))
+                .map(p => ({ nombre: p.nombre, rol: p.cargoLimpio }));
+            TESORO_STAFF_BASE = [...baseTesoro, ...extraT];
+
+            const mergedResp = [...resp, ...dir.map(p => p.conPrefijo)];
+            const seenR = new Set();
+            RESPONSABLES_BASE = mergedResp.filter(v => {
+                const k = normStr(v);
+                if (!k || seenR.has(k)) return false;
+                seenR.add(k);
+                return true;
+            });
             CAMARAS_TESORO = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
         if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosIedin);

@@ -2922,22 +2922,17 @@
 
     function hydrateCatalogsData() {
         if (!window.CCTVCatalogos) return;
-        const byNorm = new Map();
-        ['tesoro_staff', 'control_interno', 'supervisores', 'encargados', 'caja_empleados', 'desemp_raw'].forEach(grupo => {
-            const arr = window.CCTVCatalogos.getPersonal(grupo);
-            if (!Array.isArray(arr)) return;
-            arr.forEach(item => {
-                let rawNombre = typeof item === 'string' ? item : (item && (item.nombre || item.name));
-                if (!rawNombre) return;
-                rawNombre = String(rawNombre).split(' / ')[0].replace(/\s+-\s+\d+\s*$/, '').trim();
-                if (!rawNombre) return;
-                const proper = formatProperName(rawNombre);
-                const key = normalizeSearchText(proper);
-                if (key && !byNorm.has(key)) byNorm.set(key, { nombre: proper, norm: key });
-            });
-        });
+        const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+            ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+            : [];
 
-        responsablesCatalogList = Array.from(byNorm.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+        responsablesCatalogList = dir.map(p => ({
+            nombre: p.nombre,
+            cargo: p.cargoLimpio || p.cargo || '',
+            legajo: p.legajo || '',
+            norm: p.normNombre
+        }));
+
         const datalist = $('datalistResponsablesSlots');
         if (datalist) {
             datalist.innerHTML = responsablesCatalogList.map(p => `<option value="${escapeHtml(p.nombre)}"></option>`).join('');
@@ -2966,10 +2961,10 @@
         const contains = [];
         responsablesCatalogList.forEach(p => {
             if (alreadyIncluded.has(p.norm) || p.norm === q) return;
-            if (p.norm.startsWith(q) || p.norm.split(/\s+/).some(w => w.startsWith(q))) starts.push(p);
+            if (p.norm.startsWith(q) || p.norm.split(/\s+/).some(w => w.startsWith(q)) || (p.legajo && p.legajo.startsWith(q))) starts.push(p);
             else if (p.norm.includes(q)) contains.push(p);
         });
-        return [...starts, ...contains].slice(0, 10);
+        return [...starts, ...contains].slice(0, 12);
     }
 
     function renderResponsablesDropdown() {
@@ -2987,7 +2982,10 @@
             const cls = idx === respActiveIndex
                 ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300'
                 : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200';
-            return `<button type="button" data-resp-pick="${escapeHtml(p.nombre)}" class="w-full text-left px-3 py-2 text-xs font-semibold transition cursor-pointer ${cls}">👤 ${escapeHtml(p.nombre)}</button>`;
+            return `<button type="button" data-resp-pick="${escapeHtml(p.nombre)}" class="w-full text-left px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${cls}">
+                <span class="truncate">👤 ${escapeHtml(p.nombre)}${p.legajo ? ` <span class="text-[10px] font-mono text-indigo-500 font-normal">· Leg. ${escapeHtml(p.legajo)}</span>` : ''}</span>
+                ${p.cargo ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 shrink-0">${escapeHtml(p.cargo)}</span>` : ''}
+            </button>`;
         }).join('');
         menu.classList.remove('hidden');
     }

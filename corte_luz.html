@@ -252,7 +252,18 @@
     let PERSONAL_SALA_SUGERIDO = [];
     function cargarPadronPrivadoCorte() {
         if (!window.CCTVCatalogos) return;
-        PERSONAL_SALA_SUGERIDO = window.CCTVCatalogos.getPersonal('corte_luz');
+        const base = window.CCTVCatalogos.getPersonal('corte_luz') || [];
+        const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+            ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+            : [];
+        const merged = [...base, ...dir.map(p => p.conPrefijo)];
+        const seen = new Set();
+        PERSONAL_SALA_SUGERIDO = merged.filter(x => {
+            const k = normStr(x);
+            if (!k || seen.has(k)) return false;
+            seen.add(k);
+            return true;
+        });
     }
     if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarPadronPrivadoCorte);
     window.addEventListener('cctv-catalogos-ready', cargarPadronPrivadoCorte);
