@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Jackpot · Sala Luxor — Monitoreo CCTV</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/global.css">
     <script src="js/supabase-config.js"></script>
     <script src="js/cloud-bitacora.js"></script>
@@ -39,19 +42,23 @@
             appearance: none;
             margin: 0;
         }
+
         input[type="number"] {
             -moz-appearance: textfield;
             appearance: textfield;
         }
+
         @media print {
             body {
                 background: #ffffff !important;
                 color: #000000 !important;
                 padding: 0 !important;
             }
+
             .no-print {
                 display: none !important;
             }
+
             #printSheet {
                 display: block !important;
             }
@@ -65,30 +72,36 @@
                 } else {
                     document.documentElement.classList.remove('dark');
                 }
-            } catch (e) {}
+            } catch (e) { }
         })();
     </script>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 md:p-8 text-slate-800 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+<body
+    class="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 md:p-8 text-slate-800 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
 
     <!-- Hoja exclusiva de impresión -->
     <div id="printSheet" class="hidden p-8 text-black bg-white font-sans">
         <div class="border-b-2 border-slate-900 pb-3 mb-5 flex items-start justify-between">
             <div>
                 <h1 class="text-xl font-bold uppercase tracking-wide">Acta de Procedimiento Jackpot · Sala Luxor</h1>
-                <p class="text-xs text-slate-600 mt-0.5">Monitoreo CCTV · Registro de Verificación, Documentación y Arqueo de Pago</p>
+                <p class="text-xs text-slate-600 mt-0.5">Monitoreo CCTV · Registro de Verificación, Documentación y
+                    Arqueo de Pago</p>
             </div>
             <div class="text-right text-xs font-mono">
                 <div id="printDate"></div>
                 <div id="printMeta" class="font-bold mt-0.5"></div>
             </div>
         </div>
-        <pre id="printBody" class="whitespace-pre-wrap font-mono text-sm leading-relaxed border border-slate-300 rounded-lg p-5 bg-slate-50"></pre>
+        <pre id="printBody"
+            class="whitespace-pre-wrap font-mono text-sm leading-relaxed border border-slate-300 rounded-lg p-5 bg-slate-50"></pre>
     </div>
 
-    <div class="no-print max-w-6xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+    <div
+        class="no-print max-w-6xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 transition-colors duration-200">
 
-        <header class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-4 rounded-t-2xl text-white flex flex-wrap items-center justify-between gap-3">
+        <header
+            class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-4 rounded-t-2xl text-white flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="bg-indigo-600 p-2.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center">
                     <i data-lucide="coins" class="w-6 h-6 text-white"></i>
@@ -96,46 +109,55 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-bold leading-tight text-white">Jackpot · Sala Luxor</h1>
-                        <span id="cloudStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <span id="cloudStatusBadge"
+                            class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                             <span id="cloudStatusText">Autoguardado local</span>
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 uppercase tracking-wider">CCTV · Arqueo de Billetes, Variantes y Memoria de Sala</p>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">CCTV · Arqueo de Billetes, Variantes y
+                        Memoria de Sala</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <a href="jackpot.html" title="Ir a Jackpot Modelo 1" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                <a href="jackpot.html" title="Ir a Jackpot Modelo 1"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
                     <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
                     <span class="hidden sm:inline">Modelo 1</span>
                 </a>
-                <a href="Jackpot2.html" title="Ir a Jackpot Modelo 2" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                <a href="Jackpot2.html" title="Ir a Jackpot Modelo 2"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
                     <i data-lucide="zap" class="w-4 h-4 text-indigo-400"></i>
                     <span class="hidden sm:inline">Modelo 2</span>
                 </a>
-                <button type="button" onclick="confirmReset()" title="Limpiar formulario" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                <button type="button" onclick="confirmReset()" title="Limpiar formulario"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span class="hidden md:inline">Limpiar</span>
                 </button>
-                <button type="button" onclick="copyAndSaveReport()" title="Copiar y guardar en historial (Ctrl+Enter)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <button type="button" onclick="copyAndSaveReport()" title="Copiar y guardar en historial (Ctrl+Enter)"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Copiar</span>
                 </button>
 
-                <div class="hidden md:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-200">
+                <div
+                    class="hidden md:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-200">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
                     <span data-cctv-clock class="tabular-nums">00:00:00 Hs.</span>
                 </div>
 
                 <div data-cctv-nav></div>
 
-                <button type="button" onclick="toggleTheme()" title="Cambiar modo claro / oscuro" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center justify-center cursor-pointer">
+                <button type="button" onclick="toggleTheme()" title="Cambiar modo claro / oscuro"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center justify-center cursor-pointer">
                     <i data-lucide="sun" id="themeIconSun" class="w-5 h-5 text-amber-400 hidden dark:block"></i>
                     <i data-lucide="moon" id="themeIconMoon" class="w-5 h-5 text-slate-200 block dark:hidden"></i>
                     <span id="themeLabel" class="sr-only"></span>
                 </button>
-                <a href="index.html" title="Volver al Menú Principal" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center justify-center">
+                <a href="index.html" title="Volver al Menú Principal"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center justify-center">
                     <i data-lucide="home" class="w-5 h-5"></i>
                 </a>
             </div>
@@ -152,21 +174,30 @@
             <div class="lg:col-span-7 space-y-5">
 
                 <!-- SECCIÓN 1: DATOS DE LA MÁQUINA Y PREMIO + MEMORIA -->
-                <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <section
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">1</span>
-                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Datos de Máquina y Premio</h2>
+                            <span
+                                class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">1</span>
+                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Datos
+                                de Máquina y Premio</h2>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span id="machineMemoryBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                            <span id="machineMemoryBadge"
+                                class="hidden text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                 ✓ Juego autocompletado
                             </span>
-                            <button type="button" onclick="saveMachineAssociation()" title="Asociar máquina y juego para próximos reportes" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-indigo-600 dark:text-sky-400 border border-slate-300 dark:border-slate-700 transition flex items-center gap-1 cursor-pointer font-medium">
+                            <button type="button" onclick="saveMachineAssociation()"
+                                title="Asociar máquina y juego para próximos reportes"
+                                class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-indigo-600 dark:text-sky-400 border border-slate-300 dark:border-slate-700 transition flex items-center gap-1 cursor-pointer font-medium">
                                 <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
                                 Asociar Máq/Juego
                             </button>
-                            <button type="button" onclick="toggleCatalogModal()" title="Ver base de máquinas y personal guardados" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                            <button type="button" onclick="toggleCatalogModal()"
+                                title="Ver base de máquinas y personal guardados"
+                                class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
                                 Catálogo
                             </button>
                         </div>
@@ -174,31 +205,44 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="maquina" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex justify-between">
+                            <label for="maquina"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex justify-between">
                                 <span>N° de Máquina</span>
-                                <span id="savedMachinesCount" class="text-[10px] text-slate-400 dark:text-slate-500">0 en memoria</span>
+                                <span id="savedMachinesCount" class="text-[10px] text-slate-400 dark:text-slate-500">0
+                                    en memoria</span>
                             </label>
-                            <input type="text" id="maquina" list="machinesList" inputmode="numeric" maxlength="10" placeholder="Ej: 12045" oninput="onMachineInput()"
+                            <input type="text" id="maquina" list="machinesList" inputmode="numeric" maxlength="10"
+                                placeholder="Ej: 12045" oninput="onMachineInput()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 outline-none transition font-mono">
                         </div>
                         <div>
-                            <label for="valorPremio" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex justify-between">
+                            <label for="valorPremio"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex justify-between">
                                 <span>Monto del Jackpot ($)</span>
-                                <button type="button" onclick="formatJackpotInput()" class="text-[11px] text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer">Formatear miles</button>
+                                <button type="button" onclick="formatJackpotInput()"
+                                    class="text-[11px] text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer">Formatear
+                                    miles</button>
                             </label>
                             <div class="relative">
-                                <span class="absolute left-3.5 top-2 text-slate-400 dark:text-slate-500 font-mono">$</span>
-                                <input type="text" id="valorPremio" inputmode="decimal" placeholder="Ej: 1.250.000,00" oninput="onJackpotAmountInput()" onblur="formatJackpotInput()"
+                                <span
+                                    class="absolute left-3.5 top-2 text-slate-400 dark:text-slate-500 font-mono">$</span>
+                                <input type="text" id="valorPremio" inputmode="decimal" placeholder="Ej: 1.250.000,00"
+                                    oninput="onJackpotAmountInput()" onblur="formatJackpotInput()"
                                     class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl pl-8 pr-3.5 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 font-mono placeholder-slate-400 dark:placeholder-slate-600 outline-none transition">
                             </div>
                         </div>
                         <div>
-                            <label for="juego" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nombre del Juego</label>
-                            <input type="text" id="juego" list="gamesList" placeholder="Ej: Buffalo Gold / Link King" oninput="updateReport()" onblur="autoRememberMachine()"
+                            <label for="juego"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nombre del
+                                Juego</label>
+                            <input type="text" id="juego" list="gamesList" placeholder="Ej: Buffalo Gold / Link King"
+                                oninput="updateReport()" onblur="autoRememberMachine()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 outline-none transition">
                         </div>
                         <div>
-                            <label for="ordenPago" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Orden de Pago</label>
+                            <label for="ordenPago"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Orden de
+                                Pago</label>
                             <input type="text" id="ordenPago" placeholder="Ej: 0004582" oninput="updateReport()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 outline-none transition font-mono">
                         </div>
@@ -206,37 +250,53 @@
                 </section>
 
                 <!-- SECCIÓN VARIANTES DEL PROCEDIMIENTO -->
-                <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <section
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-bold">★</span>
-                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Modalidad y Variantes del Procedimiento</h2>
+                            <span
+                                class="flex items-center justify-center w-6 h-6 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-bold">★</span>
+                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+                                Modalidad y Variantes del Procedimiento</h2>
                         </div>
                         <span class="text-[11px] text-slate-500 dark:text-slate-400">Ajusta el acta según el caso</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-                            <label for="varDocMode" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1.5">Documentación (Paso 5)</label>
-                            <select id="varDocMode" onchange="handleVariantChange()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white outline-none">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <label for="varDocMode"
+                                class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1.5">Documentación
+                                (Paso 5)</label>
+                            <select id="varDocMode" onchange="handleVariantChange()"
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white outline-none">
                                 <option value="ddjj_pep" selected>Completa DDJJ y PEP (Estándar)</option>
                                 <option value="solo_ddjj">Solo completa DDJJ</option>
                                 <option value="sin_ddjj">Sin DDJJ ni PEP (No supera tope)</option>
                             </select>
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-                            <label for="varUbicacion" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1.5">Lugar de Gestión / Pago</label>
-                            <select id="varUbicacion" onchange="handleVariantChange()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white outline-none">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <label for="varUbicacion"
+                                class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1.5">Lugar
+                                de Gestión / Pago</label>
+                            <select id="varUbicacion" onchange="handleVariantChange()"
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white outline-none">
                                 <option value="ventanilla" selected>Ventanilla de Caja (Estándar)</option>
                                 <option value="maquina">En la misma Máquina / Sala</option>
                                 <option value="vip">Sector VIP / Exclusivo</option>
                             </select>
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-                            <label for="varMedioPago" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1.5">Ajuste / Medio de Pago</label>
-                            <select id="varMedioPago" onchange="handleVariantChange()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white outline-none">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <label for="varMedioPago"
+                                class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1.5">Ajuste
+                                / Medio de Pago</label>
+                            <select id="varMedioPago" onchange="handleVariantChange()"
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white outline-none">
                                 <option value="efectivo" selected>100% Efectivo (Estándar)</option>
                                 <option value="redondeo">Efectivo (Redondeo de centavos)</option>
                                 <option value="retencion">Efectivo c/ Descuento o Retención</option>
@@ -245,74 +305,105 @@
                         </div>
                     </div>
 
-                    <div id="retencionBox" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="retencionBox"
+                        class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="montoRetencion" class="block text-xs font-semibold text-amber-700 dark:text-amber-300 mb-1">Monto Retenido / Diferencia ($)</label>
-                            <input type="text" id="montoRetencion" inputmode="decimal" placeholder="Ej: 15.000,00" oninput="calculateBills()" onblur="formatRetencionInput()"
+                            <label for="montoRetencion"
+                                class="block text-xs font-semibold text-amber-700 dark:text-amber-300 mb-1">Monto
+                                Retenido / Diferencia ($)</label>
+                            <input type="text" id="montoRetencion" inputmode="decimal" placeholder="Ej: 15.000,00"
+                                oninput="calculateBills()" onblur="formatRetencionInput()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-amber-400 dark:border-amber-500/40 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
                         </div>
                         <div>
-                            <label for="obsVariante" class="block text-xs font-semibold text-amber-700 dark:text-amber-300 mb-1">Observación adicional (opcional)</label>
-                            <input type="text" id="obsVariante" placeholder="Ej: CBU verificado / Descuento ley provincial" oninput="updateReport()"
+                            <label for="obsVariante"
+                                class="block text-xs font-semibold text-amber-700 dark:text-amber-300 mb-1">Observación
+                                adicional (opcional)</label>
+                            <input type="text" id="obsVariante"
+                                placeholder="Ej: CBU verificado / Descuento ley provincial" oninput="updateReport()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white outline-none">
                         </div>
                     </div>
                 </section>
 
                 <!-- SECCIÓN 2: DATOS DEL CLIENTE -->
-                <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                <section
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
                     <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
-                        <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">2</span>
-                        <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Datos del Cliente</h2>
+                        <span
+                            class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">2</span>
+                        <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Datos del
+                            Cliente</h2>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                         <div class="sm:col-span-4">
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Género / Trato</label>
-                            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-                                <button type="button" id="btnGenM" onclick="setGender('M')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer">
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Género /
+                                Trato</label>
+                            <div
+                                class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                                <button type="button" id="btnGenM" onclick="setGender('M')"
+                                    class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer">
                                     Cliente (Sr.)
                                 </button>
-                                <button type="button" id="btnGenF" onclick="setGender('F')" class="py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+                                <button type="button" id="btnGenF" onclick="setGender('F')"
+                                    class="py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
                                     Clienta (Sra.)
                                 </button>
                             </div>
                         </div>
                         <div class="sm:col-span-8">
-                            <label for="nombreCliente" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nombre y Apellido Completo</label>
-                            <input type="text" id="nombreCliente" placeholder="Ej: Juan Carlos Pérez" oninput="updateReport()"
+                            <label for="nombreCliente"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nombre y
+                                Apellido Completo</label>
+                            <input type="text" id="nombreCliente" placeholder="Ej: Juan Carlos Pérez"
+                                oninput="updateReport()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 outline-none transition">
                         </div>
                         <div class="sm:col-span-12">
-                            <label for="vestimenta" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vestimenta / Descripción física ("viste de...")</label>
-                            <input type="text" id="vestimenta" placeholder="Ej: camisa a cuadros azul, pantalón de jean negro y zapatillas blancas" oninput="updateReport()"
+                            <label for="vestimenta"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vestimenta /
+                                Descripción física ("viste de...")</label>
+                            <input type="text" id="vestimenta"
+                                placeholder="Ej: camisa a cuadros azul, pantalón de jean negro y zapatillas blancas"
+                                oninput="updateReport()"
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 outline-none transition">
                         </div>
                     </div>
                 </section>
 
                 <!-- SECCIÓN 3: CRONOLOGÍA, PERSONAL Y CONTROL HORARIO -->
-                <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <section
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">3</span>
-                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Cronología y Personal (7 Pasos)</h2>
+                            <span
+                                class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">3</span>
+                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+                                Cronología y Personal (7 Pasos)</h2>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="suggestSequenceTimes()" title="Autocompletar secuencia horaria estimada a partir del Paso 1" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 transition flex items-center gap-1 cursor-pointer">
+                            <button type="button" onclick="suggestSequenceTimes()"
+                                title="Autocompletar secuencia horaria estimada a partir del Paso 1"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 transition flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                                 Sugerir secuencia 1→7
                             </button>
-                            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                                <input type="checkbox" id="syncStaff" checked onchange="handleStaffSync()" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                            <label
+                                class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                                <input type="checkbox" id="syncStaff" checked onchange="handleStaffSync()"
+                                    class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500">
                                 <span>Mismo personal</span>
                             </label>
                         </div>
                     </div>
 
                     <!-- Alerta de inconsistencia cronológica -->
-                    <div id="timeWarningBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2.5">
-                        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                    <div id="timeWarningBanner"
+                        class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2.5">
+                        <i data-lucide="alert-triangle"
+                            class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
                         <div class="flex-1">
                             <span class="font-bold block">Atención en la secuencia de horarios:</span>
                             <ul id="timeWarningList" class="list-disc list-inside mt-1 space-y-0.5 text-[11px]"></ul>
@@ -320,11 +411,15 @@
                     </div>
 
                     <!-- Selector de Personal Unificado -->
-                    <div id="unifiedStaffBox" class="mb-5 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-500/25 rounded-xl space-y-2.5">
+                    <div id="unifiedStaffBox"
+                        class="mb-5 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-500/25 rounded-xl space-y-2.5">
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                             <div class="sm:col-span-4">
-                                <label for="rolGlobal" class="block text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-1">Cargo del Personal</label>
-                                <select id="rolGlobal" onchange="syncAllStaff()" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white outline-none">
+                                <label for="rolGlobal"
+                                    class="block text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-1">Cargo
+                                    del Personal</label>
+                                <select id="rolGlobal" onchange="syncAllStaff()"
+                                    class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white outline-none">
                                     <option value="Enc.">Enc. (Encargado/a)</option>
                                     <option value="As.">As. (Asistente de Sala)</option>
                                     <option value="Op." selected>Op. (Operador/a)</option>
@@ -333,12 +428,18 @@
                                 </select>
                             </div>
                             <div class="sm:col-span-6">
-                                <label for="nombreGlobal" class="block text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-1">Nombre / Apellido del Personal</label>
-                                <input type="text" id="nombreGlobal" list="staffList" placeholder="Ej: Gómez / Rodríguez" oninput="syncAllStaff()" onblur="rememberStaffName(this.value)"
+                                <label for="nombreGlobal"
+                                    class="block text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-1">Nombre
+                                    / Apellido del Personal</label>
+                                <input type="text" id="nombreGlobal" list="staffList"
+                                    placeholder="Ej: Gómez / Rodríguez" oninput="syncAllStaff()"
+                                    onblur="rememberStaffName(this.value)"
                                     class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 outline-none">
                             </div>
                             <div class="sm:col-span-2">
-                                <button type="button" onclick="saveCurrentStaffManual()" title="Guardar apellido en lista frecuente" class="w-full py-2 px-2 bg-white dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-700 dark:text-sky-400 rounded-lg text-xs font-semibold border border-indigo-200 dark:border-slate-700 transition cursor-pointer">
+                                <button type="button" onclick="saveCurrentStaffManual()"
+                                    title="Guardar apellido en lista frecuente"
+                                    class="w-full py-2 px-2 bg-white dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-700 dark:text-sky-400 rounded-lg text-xs font-semibold border border-indigo-200 dark:border-slate-700 transition cursor-pointer">
                                     + Guardar
                                 </button>
                             </div>
@@ -348,171 +449,239 @@
 
                     <div class="space-y-2.5">
                         <!-- Evento 1 -->
-                        <div id="rowHora1" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora1"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">1. Llamada a CCTV (Aviso de Jackpot)</span>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Hora en que CCTV recibe el aviso desde sala.</p>
+                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">1. Llamada a CCTV
+                                    (Aviso de Jackpot)</span>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Hora en que CCTV recibe el
+                                    aviso desde sala.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="staff-individual hidden flex items-center gap-1.5">
-                                    <select id="rol1" onchange="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <select id="rol1" onchange="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                         <option value="Enc.">Enc.</option>
                                         <option value="As.">As.</option>
                                         <option value="Op." selected>Op.</option>
                                         <option value="Sup.">Sup.</option>
                                         <option value="Jefe de Sala">Jefe de Sala</option>
                                     </select>
-                                    <input type="text" id="nom1" list="staffList" placeholder="Apellido" oninput="updateReport()" onblur="rememberStaffName(this.value)" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <input type="text" id="nom1" list="staffList" placeholder="Apellido"
+                                        oninput="updateReport()" onblur="rememberStaffName(this.value)"
+                                        class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="adjustTime('hora1', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                    <input type="time" id="hora1" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                    <button type="button" onclick="adjustTime('hora1', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                    <button type="button" onclick="setNow('hora1')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                    <button type="button" onclick="adjustTime('hora1', -1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                    <input type="time" id="hora1" oninput="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                    <button type="button" onclick="adjustTime('hora1', 1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                    <button type="button" onclick="setNow('hora1')"
+                                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Evento 2 -->
-                        <div id="rowHora2" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora2"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400">2. Hora de salida del Premio (Revisión CCTV)</span>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Hora en grabación al salir el premio (suele ser ≤ a la llamada).</p>
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400">2. Hora de salida del
+                                    Premio (Revisión CCTV)</span>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Hora en grabación al salir el
+                                    premio (suele ser ≤ a la llamada).</p>
                             </div>
                             <div class="flex items-center gap-1 self-end sm:self-center">
-                                <button type="button" onclick="adjustTime('hora2', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                <input type="time" id="hora2" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                <button type="button" onclick="adjustTime('hora2', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                <button type="button" onclick="setNow('hora2')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                <button type="button" onclick="adjustTime('hora2', -1)"
+                                    class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                <input type="time" id="hora2" oninput="updateReport()"
+                                    class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                <button type="button" onclick="adjustTime('hora2', 1)"
+                                    class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                <button type="button" onclick="setNow('hora2')"
+                                    class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                             </div>
                         </div>
 
                         <!-- Evento 3 -->
-                        <div id="rowHora3" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora3"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">3. Confirmación de Verificación</span>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">CCTV confirma verificación de cliente al personal.</p>
+                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">3. Confirmación de
+                                    Verificación</span>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">CCTV confirma verificación de
+                                    cliente al personal.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="staff-individual hidden flex items-center gap-1.5">
-                                    <select id="rol3" onchange="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <select id="rol3" onchange="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                         <option value="Enc.">Enc.</option>
                                         <option value="As.">As.</option>
                                         <option value="Op." selected>Op.</option>
                                         <option value="Sup.">Sup.</option>
                                         <option value="Jefe de Sala">Jefe de Sala</option>
                                     </select>
-                                    <input type="text" id="nom3" list="staffList" placeholder="Apellido" oninput="updateReport()" onblur="rememberStaffName(this.value)" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <input type="text" id="nom3" list="staffList" placeholder="Apellido"
+                                        oninput="updateReport()" onblur="rememberStaffName(this.value)"
+                                        class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="adjustTime('hora3', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                    <input type="time" id="hora3" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                    <button type="button" onclick="adjustTime('hora3', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                    <button type="button" onclick="setNow('hora3')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                    <button type="button" onclick="adjustTime('hora3', -1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                    <input type="time" id="hora3" oninput="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                    <button type="button" onclick="adjustTime('hora3', 1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                    <button type="button" onclick="setNow('hora3')"
+                                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Evento 4 -->
-                        <div id="rowHora4" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora4"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">4. Registro y Descarga del Premio</span>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Personal registra y descarga el premio de la máquina.</p>
+                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">4. Registro y Descarga
+                                    del Premio</span>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Personal registra y descarga
+                                    el premio de la máquina.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="staff-individual hidden flex items-center gap-1.5">
-                                    <select id="rol4" onchange="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <select id="rol4" onchange="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                         <option value="Enc.">Enc.</option>
                                         <option value="As.">As.</option>
                                         <option value="Op." selected>Op.</option>
                                         <option value="Sup.">Sup.</option>
                                         <option value="Jefe de Sala">Jefe de Sala</option>
                                     </select>
-                                    <input type="text" id="nom4" list="staffList" placeholder="Apellido" oninput="updateReport()" onblur="rememberStaffName(this.value)" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <input type="text" id="nom4" list="staffList" placeholder="Apellido"
+                                        oninput="updateReport()" onblur="rememberStaffName(this.value)"
+                                        class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="adjustTime('hora4', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                    <input type="time" id="hora4" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                    <button type="button" onclick="adjustTime('hora4', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                    <button type="button" onclick="setNow('hora4')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                    <button type="button" onclick="adjustTime('hora4', -1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                    <input type="time" id="hora4" oninput="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                    <button type="button" onclick="adjustTime('hora4', 1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                    <button type="button" onclick="setNow('hora4')"
+                                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Evento 5 -->
-                        <div id="rowHora5" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora5"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span id="labelStep5Title" class="text-xs font-bold text-indigo-600 dark:text-sky-400">5. Completado de DDJJ y PEP</span>
-                                <p id="labelStep5Desc" class="text-[11px] text-slate-500 dark:text-slate-400">Cliente completa documentación al costado de ventanilla de caja.</p>
+                                <span id="labelStep5Title"
+                                    class="text-xs font-bold text-indigo-600 dark:text-sky-400">5. Completado de DDJJ y
+                                    PEP</span>
+                                <p id="labelStep5Desc" class="text-[11px] text-slate-500 dark:text-slate-400">Cliente
+                                    completa documentación al costado de ventanilla de caja.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="staff-individual hidden flex items-center gap-1.5">
-                                    <select id="rol5" onchange="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <select id="rol5" onchange="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                         <option value="Enc.">Enc.</option>
                                         <option value="As.">As.</option>
                                         <option value="Op." selected>Op.</option>
                                         <option value="Sup.">Sup.</option>
                                         <option value="Jefe de Sala">Jefe de Sala</option>
                                     </select>
-                                    <input type="text" id="nom5" list="staffList" placeholder="Apellido" oninput="updateReport()" onblur="rememberStaffName(this.value)" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <input type="text" id="nom5" list="staffList" placeholder="Apellido"
+                                        oninput="updateReport()" onblur="rememberStaffName(this.value)"
+                                        class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="adjustTime('hora5', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                    <input type="time" id="hora5" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                    <button type="button" onclick="adjustTime('hora5', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                    <button type="button" onclick="setNow('hora5')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                    <button type="button" onclick="adjustTime('hora5', -1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                    <input type="time" id="hora5" oninput="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                    <button type="button" onclick="adjustTime('hora5', 1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                    <button type="button" onclick="setNow('hora5')"
+                                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Evento 6 -->
-                        <div id="rowHora6" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora6"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">6. Entrega de Billetes por Ventanilla</span>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Informa entrega de efectivo desde ventanilla de caja.</p>
+                                <span class="text-xs font-bold text-indigo-600 dark:text-sky-400">6. Entrega de Billetes
+                                    por Ventanilla</span>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Informa entrega de efectivo
+                                    desde ventanilla de caja.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="staff-individual hidden flex items-center gap-1.5">
-                                    <select id="rol6" onchange="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <select id="rol6" onchange="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                         <option value="Enc.">Enc.</option>
                                         <option value="As.">As.</option>
                                         <option value="Op." selected>Op.</option>
                                         <option value="Sup.">Sup.</option>
                                         <option value="Jefe de Sala">Jefe de Sala</option>
                                     </select>
-                                    <input type="text" id="nom6" list="staffList" placeholder="Apellido" oninput="updateReport()" onblur="rememberStaffName(this.value)" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <input type="text" id="nom6" list="staffList" placeholder="Apellido"
+                                        oninput="updateReport()" onblur="rememberStaffName(this.value)"
+                                        class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="adjustTime('hora6', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                    <input type="time" id="hora6" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                    <button type="button" onclick="adjustTime('hora6', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                    <button type="button" onclick="setNow('hora6')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                    <button type="button" onclick="adjustTime('hora6', -1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                    <input type="time" id="hora6" oninput="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                    <button type="button" onclick="adjustTime('hora6', 1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                    <button type="button" onclick="setNow('hora6')"
+                                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Evento 7 -->
-                        <div id="rowHora7" class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                        <div id="rowHora7"
+                            class="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                             <div class="space-y-0.5">
-                                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">7. Entrega de Efectivo al Cliente</span>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Personal entrega el dinero directamente al cliente.</p>
+                                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">7. Entrega de
+                                    Efectivo al Cliente</span>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Personal entrega el dinero
+                                    directamente al cliente.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="staff-individual hidden flex items-center gap-1.5">
-                                    <select id="rol7" onchange="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <select id="rol7" onchange="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                         <option value="Enc.">Enc.</option>
                                         <option value="As.">As.</option>
                                         <option value="Op." selected>Op.</option>
                                         <option value="Sup.">Sup.</option>
                                         <option value="Jefe de Sala">Jefe de Sala</option>
                                     </select>
-                                    <input type="text" id="nom7" list="staffList" placeholder="Apellido" oninput="updateReport()" onblur="rememberStaffName(this.value)" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
+                                    <input type="text" id="nom7" list="staffList" placeholder="Apellido"
+                                        oninput="updateReport()" onblur="rememberStaffName(this.value)"
+                                        class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-white">
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="adjustTime('hora7', -1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
-                                    <input type="time" id="hora7" oninput="updateReport()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
-                                    <button type="button" onclick="adjustTime('hora7', 1)" class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
-                                    <button type="button" onclick="setNow('hora7')" class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
+                                    <button type="button" onclick="adjustTime('hora7', -1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">-1m</button>
+                                    <input type="time" id="hora7" oninput="updateReport()"
+                                        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-white outline-none">
+                                    <button type="button" onclick="adjustTime('hora7', 1)"
+                                        class="px-2 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg text-[11px] font-mono cursor-pointer">+1m</button>
+                                    <button type="button" onclick="setNow('hora7')"
+                                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-sky-500/15 hover:bg-indigo-100 dark:hover:bg-sky-500/25 text-indigo-700 dark:text-sky-400 border border-indigo-200 dark:border-sky-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">Ahora</button>
                                 </div>
                             </div>
                         </div>
@@ -520,36 +689,50 @@
                 </section>
 
                 <!-- SECCIÓN 4: DESGLOSE DE BILLETES + VALIDACIÓN DE MONTO -->
-                <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <section
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">4</span>
-                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Arqueo de Billetes y Validación</h2>
+                            <span
+                                class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">4</span>
+                            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Arqueo
+                                de Billetes y Validación</h2>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="autoDistributeBills()" title="Calcular cantidad óptima de billetes a partir del Monto del Jackpot" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition flex items-center gap-1 cursor-pointer">
+                            <button type="button" onclick="autoDistributeBills()"
+                                title="Calcular cantidad óptima de billetes a partir del Monto del Jackpot"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
                                 Autodesglosar
                             </button>
-                            <button type="button" onclick="clearBillsOnly()" title="Poner todos los billetes en blanco" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                            <button type="button" onclick="clearBillsOnly()" title="Poner todos los billetes en blanco"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
                                 Vaciar billetes
                             </button>
                         </div>
                     </div>
 
                     <div class="mb-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label class="flex items-center justify-between bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer select-none">
-                            <span class="text-xs text-slate-700 dark:text-slate-300">Incluir billetes de $20.000 y $10.000</span>
-                            <input type="checkbox" id="includeHighDenom" onchange="toggleHighDenom()" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                        <label
+                            class="flex items-center justify-between bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer select-none">
+                            <span class="text-xs text-slate-700 dark:text-slate-300">Incluir billetes de $20.000 y
+                                $10.000</span>
+                            <input type="checkbox" id="includeHighDenom" onchange="toggleHighDenom()"
+                                class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500">
                         </label>
-                        <label class="flex items-center justify-between bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer select-none">
-                            <span class="text-xs text-slate-700 dark:text-slate-300">Omitir billetes en 0 del texto</span>
-                            <input type="checkbox" id="omitZeroBills" onchange="updateReport()" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                        <label
+                            class="flex items-center justify-between bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer select-none">
+                            <span class="text-xs text-slate-700 dark:text-slate-300">Omitir billetes en 0 del
+                                texto</span>
+                            <input type="checkbox" id="omitZeroBills" onchange="updateReport()"
+                                class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500">
                         </label>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                        <div id="box20000" class="hidden bg-amber-50/60 dark:bg-slate-950 p-2.5 rounded-xl border border-amber-200 dark:border-slate-800">
+                        <div id="box20000"
+                            class="hidden bg-amber-50/60 dark:bg-slate-950 p-2.5 rounded-xl border border-amber-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-bold text-amber-700 dark:text-amber-400">$ 20.000</span>
                                 <span id="sub20000" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -557,7 +740,8 @@
                             <input type="number" id="b20000" min="0" placeholder="000" oninput="calculateBills()"
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
-                        <div id="box10000" class="hidden bg-amber-50/60 dark:bg-slate-950 p-2.5 rounded-xl border border-amber-200 dark:border-slate-800">
+                        <div id="box10000"
+                            class="hidden bg-amber-50/60 dark:bg-slate-950 p-2.5 rounded-xl border border-amber-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-bold text-amber-700 dark:text-amber-400">$ 10.000</span>
                                 <span id="sub10000" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -566,7 +750,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 2.000</span>
                                 <span id="sub2000" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -575,7 +760,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 1.000</span>
                                 <span id="sub1000" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -584,7 +770,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 500</span>
                                 <span id="sub500" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -593,7 +780,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 200</span>
                                 <span id="sub200" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -602,7 +790,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 100</span>
                                 <span id="sub100" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -611,7 +800,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 50</span>
                                 <span id="sub50" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -620,7 +810,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 20</span>
                                 <span id="sub20" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -629,7 +820,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-sm font-mono text-slate-900 dark:text-white outline-none">
                         </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div
+                            class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="font-semibold text-emerald-700 dark:text-emerald-400">$ 10</span>
                                 <span id="sub10" class="text-slate-500 font-mono text-[11px]">$0</span>
@@ -639,23 +831,31 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+                    <div
+                        class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <span class="text-xs text-slate-500 dark:text-slate-400 block">Total arqueado en billetes:</span>
-                                <span id="totalBilletesTexto" class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">$ 0,00</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400 block">Total arqueado en
+                                    billetes:</span>
+                                <span id="totalBilletesTexto"
+                                    class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">$
+                                    0,00</span>
                             </div>
-                            <button type="button" onclick="useCalculatedAsJackpot()" class="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-xs font-semibold text-indigo-600 dark:text-sky-400 rounded-lg border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                            <button type="button" onclick="useCalculatedAsJackpot()"
+                                class="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-xs font-semibold text-indigo-600 dark:text-sky-400 rounded-lg border border-slate-300 dark:border-slate-700 transition cursor-pointer">
                                 Copiar al Monto del Premio
                             </button>
                         </div>
 
-                        <div id="validationBox" class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                        <div id="validationBox"
+                            class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
                             <div class="flex items-center gap-2">
                                 <span id="validationDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
-                                <span id="validationText" class="text-slate-600 dark:text-slate-400">Ingresa el Monto del Jackpot y los billetes para verificar coincidencia.</span>
+                                <span id="validationText" class="text-slate-600 dark:text-slate-400">Ingresa el Monto
+                                    del Jackpot y los billetes para verificar coincidencia.</span>
                             </div>
-                            <span id="validationDiffBadge" class="font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0"></span>
+                            <span id="validationDiffBadge"
+                                class="font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0"></span>
                         </div>
                     </div>
                 </section>
@@ -667,20 +867,29 @@
                 <div class="sticky top-6 space-y-5">
 
                     <!-- Panel Vista Previa Editable -->
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <div
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Acta en Vivo</h2>
-                                <span id="manualEditBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Editado manual</span>
+                                <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+                                    Acta en Vivo</h2>
+                                <span id="manualEditBadge"
+                                    class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Editado
+                                    manual</span>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <span id="lastSavedIndicator" class="text-[11px] font-mono text-slate-400 mr-1">Listo</span>
-                                <button type="button" onclick="restoreAutoReport()" title="Regenerar texto automático desde el formulario" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition flex items-center gap-1 cursor-pointer">
+                                <span id="lastSavedIndicator"
+                                    class="text-[11px] font-mono text-slate-400 mr-1">Listo</span>
+                                <button type="button" onclick="restoreAutoReport()"
+                                    title="Regenerar texto automático desde el formulario"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition flex items-center gap-1 cursor-pointer">
                                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                                     Restaurar
                                 </button>
-                                <button type="button" onclick="printReport()" title="Imprimir acta" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                                <button type="button" onclick="printReport()" title="Imprimir acta"
+                                    class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
                                     <i data-lucide="printer" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -690,23 +899,29 @@
                             class="w-full min-h-[340px] bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl p-4 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 font-mono outline-none resize-y transition"></textarea>
 
                         <div class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <button type="button" onclick="copyAndSaveReport()" class="sm:col-span-7 py-2.5 px-4 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <button type="button" onclick="copyAndSaveReport()"
+                                class="sm:col-span-7 py-2.5 px-4 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
                                 <i data-lucide="copy-check" class="w-4 h-4"></i>
                                 Copiar y Guardar
                             </button>
-                            <button type="button" onclick="shareWhatsApp()" class="sm:col-span-5 py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <button type="button" onclick="shareWhatsApp()"
+                                class="sm:col-span-5 py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i data-lucide="message-square" class="w-4 h-4"></i>
                                 WhatsApp
                             </button>
                         </div>
                         <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                            <span>Atajo rápido: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[10px]">Ctrl+Enter</kbd></span>
-                            <button type="button" onclick="copyReport()" class="text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer">Solo copiar al portapapeles</button>
+                            <span>Atajo rápido: <kbd
+                                    class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[10px]">Ctrl+Enter</kbd></span>
+                            <button type="button" onclick="copyReport()"
+                                class="text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer">Solo copiar al
+                                portapapeles</button>
                         </div>
                     </div>
 
                     <!-- Historial Sala Luxor -->
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="history" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
@@ -715,13 +930,16 @@
                                 </h3>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="exportHistoryCSV()" title="Exportar historial a CSV" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100 transition cursor-pointer">
+                                <button type="button" onclick="exportHistoryCSV()" title="Exportar historial a CSV"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100 transition cursor-pointer">
                                     CSV
                                 </button>
-                                <button type="button" onclick="exportHistoryTXT()" title="Descargar historial en TXT" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-100 transition cursor-pointer">
+                                <button type="button" onclick="exportHistoryTXT()" title="Descargar historial en TXT"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-100 transition cursor-pointer">
                                     TXT
                                 </button>
-                                <button type="button" onclick="clearLuxorHistory()" title="Vaciar historial guardado" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 transition cursor-pointer">
+                                <button type="button" onclick="clearLuxorHistory()" title="Vaciar historial guardado"
+                                    class="p-1 rounded-lg text-slate-400 hover:text-rose-500 transition cursor-pointer">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -729,7 +947,8 @@
 
                         <div class="relative">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-                            <input type="text" id="historySearch" oninput="renderLuxorHistory()" placeholder="Filtrar por máquina, cliente, juego u OP..."
+                            <input type="text" id="historySearch" oninput="renderLuxorHistory()"
+                                placeholder="Filtrar por máquina, cliente, juego u OP..."
                                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 outline-none focus:border-indigo-500">
                         </div>
 
@@ -743,19 +962,25 @@
     </div>
 
     <!-- MODAL DE CATÁLOGO DE MÁQUINAS Y PERSONAL -->
-    <div id="catalogModal" class="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+    <div id="catalogModal"
+        class="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Base de Datos de Máquinas y Personal</h3>
-                <button type="button" onclick="toggleCatalogModal()" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-semibold cursor-pointer">Cerrar ✕</button>
+                <button type="button" onclick="toggleCatalogModal()"
+                    class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-semibold cursor-pointer">Cerrar
+                    ✕</button>
             </div>
             <div class="flex-1 overflow-y-auto space-y-4 pr-1">
                 <div>
-                    <h4 class="text-xs font-semibold text-indigo-600 dark:text-sky-400 uppercase mb-2">Máquinas Asociadas a Juegos</h4>
+                    <h4 class="text-xs font-semibold text-indigo-600 dark:text-sky-400 uppercase mb-2">Máquinas
+                        Asociadas a Juegos</h4>
                     <div id="catalogMachinesList" class="space-y-1.5 text-xs"></div>
                 </div>
                 <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
-                    <h4 class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase mb-2">Personal Frecuente Guardado</h4>
+                    <h4 class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase mb-2">Personal
+                        Frecuente Guardado</h4>
                     <div id="catalogStaffList" class="flex flex-wrap gap-1.5 text-xs"></div>
                 </div>
             </div>
@@ -763,28 +988,36 @@
     </div>
 
     <!-- NOTIFICACIÓN TOAST -->
-    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 font-semibold text-xs">
+    <div id="toast"
+        class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div
+            class="bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 font-semibold text-xs">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             <span id="toastMsg">¡Reporte copiado al portapapeles!</span>
         </div>
     </div>
 
     <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR -->
-    <div id="resetModal" class="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+    <div id="resetModal"
+        class="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400">
                 <div class="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center shrink-0">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">¿Limpiar formulario actual?</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Se vaciarán los datos del acta en curso (el historial y el catálogo se conservan).</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Se vaciarán los datos del acta en curso (el
+                        historial y el catálogo se conservan).</p>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeResetModal()" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">Cancelar</button>
-                <button type="button" onclick="executeReset()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sí, limpiar</button>
+                <button type="button" onclick="closeResetModal()"
+                    class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer">Cancelar</button>
+                <button type="button" onclick="executeReset()"
+                    class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sí,
+                    limpiar</button>
             </div>
         </div>
     </div>
@@ -924,7 +1157,7 @@
                             });
                         }
                     }
-                } catch (e) {}
+                } catch (e) { }
 
                 // 2. Leer catálogo específico Luxor
                 try {
@@ -941,7 +1174,7 @@
                             frequentStaff = Array.from(new Set([...data.staffList, ...frequentStaff]));
                         }
                     }
-                } catch (e) {}
+                } catch (e) { }
 
                 renderDatalists();
             }
@@ -953,7 +1186,7 @@
                         machinesJson: JSON.stringify(machineGameMap),
                         staffList: frequentStaff
                     }));
-                } catch (e) {}
+                } catch (e) { }
 
                 // Sincronizar hacia el catálogo compartido de máquinas sin pisar marcas de Modelo 1/2
                 try {
@@ -968,7 +1201,7 @@
                         };
                     });
                     localStorage.setItem(SHARED_MACHINES_KEY, JSON.stringify(sharedObj));
-                } catch (e) {}
+                } catch (e) { }
             }
 
             function loadDraftAndHistory() {
@@ -978,7 +1211,7 @@
                         const parsed = JSON.parse(rawHist);
                         if (Array.isArray(parsed)) luxorHistory = parsed;
                     }
-                } catch (e) {}
+                } catch (e) { }
                 renderLuxorHistory();
 
                 try {
@@ -1089,7 +1322,7 @@
                             const el = document.getElementById(k);
                             if (el) el.value = bills[k];
                         });
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 if (state.hoursJson) {
@@ -1099,7 +1332,7 @@
                             const el = document.getElementById(k);
                             if (el) el.value = hours[k];
                         });
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 if (state.staffRolesJson) {
@@ -1109,7 +1342,7 @@
                             const el = document.getElementById(k);
                             if (el) el.value = roles[k];
                         });
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 if (state.staffNamesJson) {
@@ -1119,7 +1352,7 @@
                             const el = document.getElementById(k);
                             if (el) el.value = names[k];
                         });
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 isManualEdit = false;
@@ -1509,10 +1742,10 @@
                 const isDark = html.classList.contains('dark');
                 if (isDark) {
                     html.classList.remove('dark');
-                    try { localStorage.setItem('cctv_theme', 'light'); } catch (e) {}
+                    try { localStorage.setItem('cctv_theme', 'light'); } catch (e) { }
                 } else {
                     html.classList.add('dark');
-                    try { localStorage.setItem('cctv_theme', 'dark'); } catch (e) {}
+                    try { localStorage.setItem('cctv_theme', 'dark'); } catch (e) { }
                 }
                 updateThemeIcons();
             }
@@ -1840,7 +2073,7 @@
                     try {
                         await navigator.clipboard.writeText(text);
                         return true;
-                    } catch (e) {}
+                    } catch (e) { }
                 }
                 const area = document.getElementById('rawReportText');
                 area.focus();
@@ -1899,7 +2132,7 @@
                 }
                 try {
                     localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(luxorHistory));
-                } catch (e) {}
+                } catch (e) { }
                 renderLuxorHistory();
             }
 
@@ -1962,7 +2195,7 @@
             function deleteHistoryEntry(idx) {
                 if (idx < 0 || idx >= luxorHistory.length) return;
                 luxorHistory.splice(idx, 1);
-                try { localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(luxorHistory)); } catch (e) {}
+                try { localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(luxorHistory)); } catch (e) { }
                 renderLuxorHistory();
             }
 
@@ -1970,7 +2203,7 @@
                 if (luxorHistory.length === 0) return;
                 if (!window.confirm('¿Vaciar todo el historial guardado de Sala Luxor?')) return;
                 luxorHistory = [];
-                try { localStorage.removeItem(LOCAL_HISTORY_KEY); } catch (e) {}
+                try { localStorage.removeItem(LOCAL_HISTORY_KEY); } catch (e) { }
                 renderLuxorHistory();
                 showToast('Historial vaciado');
             }
@@ -2093,7 +2326,7 @@
                 document.getElementById('manualEditBadge').classList.add('hidden');
                 isManualEdit = false;
 
-                try { localStorage.removeItem(LOCAL_DRAFT_KEY); } catch (e) {}
+                try { localStorage.removeItem(LOCAL_DRAFT_KEY); } catch (e) { }
 
                 setGender('M');
                 handleVariantChange();
@@ -2173,4 +2406,5 @@
     </script>
     <script src="js/global.js"></script>
 </body>
+
 </html>
