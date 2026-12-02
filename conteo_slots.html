@@ -16,6 +16,7 @@
         }
     </script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/conteo_slots.css">
 </head>
@@ -42,8 +43,12 @@
                             class="text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-slate-800 text-slate-300 border-slate-700">
                             💾 Borrador Local
                         </span>
+                        <span id="actaSignedBadge"
+                            class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            🔐 Acta Firmada
+                        </span>
                     </div>
-                    <p class="text-slate-400 text-xs">Arqueo de billeteros por denominación, cruce contra Punta Preliminar y archivo en Supabase</p>
+                    <p class="text-slate-400 text-xs">Arqueo de billeteros, cierre ciego de Tesorería, detector de reincidencias y archivo firmado en Supabase</p>
                 </div>
             </div>
 
@@ -72,7 +77,7 @@
 
         <main class="p-4 sm:p-6 space-y-5 bg-slate-50/70 dark:bg-slate-900/60">
 
-            <!-- BARRA DE ACCIONES SUPERIOR (NUBE, HISTORIAL, ACTA, NUEVA) -->
+            <!-- BARRA DE ACCIONES SUPERIOR (MODO, CARGA PUNTA, NUBE, FIRMA, EXCEL, ACTA) -->
             <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm no-print">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btnToggleModoLectura"
@@ -95,27 +100,47 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btnGuardarNubeSlots"
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
-                        <span>☁️ Guardar en Supabase</span>
+                        <span>☁️ Guardar Nube</span>
+                    </button>
+
+                    <button type="button" id="btnCerrarFirmarActa"
+                        title="Cierra y sella la planilla en Supabase impidiendo ediciones sin motivo registrado"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>🔐 Cerrar Acta</span>
+                    </button>
+
+                    <button type="button" id="btnVerBitacoraCambios"
+                        title="Ver historial de cierres, reaperturas y modificaciones de celdas"
+                        class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>📜 Auditoría</span>
+                        <span id="auditLogCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono font-bold">0</span>
                     </button>
 
                     <button type="button" id="btnAbrirHistorialNube"
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
-                        <span>📂 Historial Diario (Nube)</span>
+                        <span>📂 Historial &amp; Estadísticas</span>
                     </button>
 
                     <button type="button" id="btnGenerarActaCCTV"
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
-                        <span>📋 Acta CCTV &amp; Bitácora</span>
+                        <span>📋 Acta CCTV</span>
+                    </button>
+
+                    <button type="button" id="btnExportarExcelSlots"
+                        title="Descargar libro Excel .xlsx oficial con fórmulas, colores y 2 hojas"
+                        class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition cursor-pointer">
+                        📊 Excel (.xlsx)
                     </button>
 
                     <button type="button" id="btnExportarCSVSlots"
-                        class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
-                        📥 CSV Excel
+                        title="Descargar CSV plano"
+                        class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                        CSV
                     </button>
 
                     <button type="button" id="btnImprimirSlots"
-                        class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
-                        🖨️ Imprimir
+                        class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                        🖨️
                     </button>
 
                     <button type="button" id="btnNuevaPlanillaSlots"
@@ -125,7 +150,16 @@
                 </div>
             </div>
 
-            <!-- TARJETAS KPI EN TIEMPO REAL -->
+            <!-- BANNER DE ACTA CERRADA Y FIRMADA (SI APLICA) -->
+            <div id="actaFirmadaBanner" class="hidden px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-semibold">
+                    <span>🔐</span>
+                    <span id="actaFirmadaBannerText">Esta planilla se encuentra cerrada y sellada en base de datos.</span>
+                </div>
+                <span class="text-[11px] text-amber-700 dark:text-amber-300">Para corregir un dato usa el botón "🔓 Reabrir Acta" dejando asentado el motivo.</span>
+            </div>
+
+            <!-- TARJETAS KPI EN TIEMPO REAL + CRONÓMETRO DE RITMO -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     <div class="flex items-center justify-between">
@@ -156,14 +190,30 @@
 
                 <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Máquinas Contadas</span>
-                        <span class="text-indigo-500 text-sm">🎰</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Avance Real &amp; Ritmo</span>
+                        <span id="paceRateBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">-- máq/min</span>
                     </div>
                     <p id="kpiProgresoContadas" class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white mt-1">0 / 175</p>
                     <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-2">
                         <div id="kpiProgresoBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
                     </div>
-                    <p id="kpiProgresoSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0% completado · 175 en $0</p>
+                    <p id="kpiProgresoSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0% relevado · 175 sin abrir</p>
+                </div>
+            </div>
+
+            <!-- BARRA DE CRONÓMETRO OPERATIVO Y REINCIDENCIAS -->
+            <div class="bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+                <div class="flex flex-wrap items-center gap-3 font-mono">
+                    <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-semibold">
+                        ⏱️ <span id="paceElapsedLabel">Duración: --</span>
+                    </span>
+                    <span class="text-slate-300 dark:text-slate-700">|</span>
+                    <span id="paceEtaLabel" class="text-indigo-600 dark:text-indigo-400 font-semibold">Fin estimado: --:-- Hs.</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="reincidenciasSummaryBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        🔁 Analizando historial de reincidencias...
+                    </span>
                 </div>
             </div>
 
@@ -253,7 +303,7 @@
                 </div>
             </div>
 
-            <!-- CONTROLES DE PLANILLA: MODO DE ENTRADA, FILTROS, BÚSQUEDA Y VISTA -->
+            <!-- CONTROLES DE PLANILLA: MODO DE ENTRADA, ESTADOS, FILTROS Y BÚSQUEDA -->
             <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 no-print">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <!-- Selector Billetes vs Pesos -->
@@ -267,12 +317,17 @@
                             </button>
                         </div>
                         <span id="modoEntradaSubhint" class="text-[11px] text-slate-500 dark:text-slate-400">
-                            Ingresando CANTIDAD de billetes (ej: 5 en $20.000 = $100.000)
+                            Ingresando CANTIDAD de billetes · Punta admite miles (20.000) y centavos (145,50)
                         </span>
                     </div>
 
-                    <!-- Controles de vista y padrón -->
+                    <!-- Controles de vista, cierre de $0 y padrón -->
                     <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnConfirmarCerosRestantes"
+                            title="Marca las máquinas pendientes en $0 como abiertas y confirmadas en $0 Real"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 transition cursor-pointer">
+                            🟢 Confirmar $0 Restantes
+                        </button>
                         <button type="button" id="btnAbrirPadronSlots"
                             class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
                             ⚙️ Padrón Slots (175)
@@ -293,7 +348,7 @@
                 </div>
 
                 <!-- Buscador + Píldoras de Filtro + Ordenamiento -->
-                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button type="button" data-slot-filter="all"
                             class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-indigo-600 bg-indigo-600 text-white transition cursor-pointer">
@@ -301,15 +356,28 @@
                         </button>
                         <button type="button" data-slot-filter="counted"
                             class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 transition cursor-pointer">
-                            Contadas (<span id="badgeFilterCounted">0</span>)
+                            Con Efectivo (<span id="badgeFilterCounted">0</span>)
+                        </button>
+                        <button type="button" data-slot-filter="zero_ok"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-900/60 bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 transition cursor-pointer">
+                            🟢 $0 Real (<span id="badgeFilterZeroOk">0</span>)
+                        </button>
+                        <button type="button" data-slot-filter="fserv"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 transition cursor-pointer">
+                            🔧 F/Serv (<span id="badgeFilterFserv">0</span>)
                         </button>
                         <button type="button" data-slot-filter="pending"
                             class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 transition cursor-pointer">
-                            En $0 (<span id="badgeFilterPending">175</span>)
+                            ⚪ Pendientes (<span id="badgeFilterPending">175</span>)
                         </button>
                         <button type="button" data-slot-filter="diff"
                             class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 transition cursor-pointer">
-                            ⚠️ Con Diferencia (<span id="badgeFilterDiff">0</span>)
+                            ⚠️ Con Dif. (<span id="badgeFilterDiff">0</span>)
+                        </button>
+                        <button type="button" data-slot-filter="repeat"
+                            title="Máquinas que repitieron diferencias en los últimos conteos de esta sala"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-purple-200 dark:border-purple-900/60 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-400 transition cursor-pointer">
+                            🔁 Reincidentes (<span id="badgeFilterRepeat">0</span>)
                         </button>
                         <button type="button" data-slot-filter="ok"
                             class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-emerald-200 dark:border-emerald-900/60 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 transition cursor-pointer">
@@ -317,7 +385,7 @@
                         </button>
                         <button type="button" data-slot-filter="obs"
                             class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 transition cursor-pointer">
-                            📝 Con Obs (<span id="badgeFilterObs">0</span>)
+                            📝 Obs (<span id="badgeFilterObs">0</span>)
                         </button>
                     </div>
 
@@ -331,9 +399,48 @@
                             <option value="slot">Orden: N° de Máquina</option>
                             <option value="diff_desc">Orden: Mayor Diferencia</option>
                             <option value="subtotal_desc">Orden: Mayor Recaudación</option>
+                            <option value="repeat_desc">Orden: Más Reincidentes</option>
                         </select>
                     </div>
                 </div>
+            </div>
+
+            <!-- BARRA CONTEXTUAL DE ETIQUETAS RÁPIDAS DE OBSERVACIÓN (1 CLIC) -->
+            <div id="quickObsChipsBar" class="hidden bg-indigo-50/90 dark:bg-indigo-950/40 px-3.5 py-2.5 rounded-2xl border border-indigo-200 dark:border-indigo-800/70 flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300 mr-1">
+                        🏷️ Obs rápida [<span id="quickObsTargetSlot">Slot</span>]:
+                    </span>
+                    <button type="button" data-quick-obs="Billete roto/deteriorado"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+                        + Billete roto
+                    </button>
+                    <button type="button" data-quick-obs="Billete trabado en boca"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+                        + Billete trabado
+                    </button>
+                    <button type="button" data-quick-obs="Stacker abierto / sin llave"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+                        + Stacker abierto
+                    </button>
+                    <button type="button" data-quick-obs="Diferencia por corte de luz"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+                        + Corte de luz
+                    </button>
+                    <button type="button" data-quick-obs="Falla de aceptador"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+                        + Falla aceptador
+                    </button>
+                    <button type="button" data-quick-obs="Billete falso retenido (Serie: )"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-200 dark:border-rose-800 transition cursor-pointer">
+                        + Billete falso
+                    </button>
+                    <button type="button" data-quick-obs="Sin stacker / Fuera de servicio" data-mark-fserv="1"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-300 dark:border-slate-700 transition cursor-pointer">
+                        🔧 Sin stacker (F/Serv)
+                    </button>
+                </div>
+                <button type="button" id="btnCloseQuickObsBar" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white px-1.5 cursor-pointer">✕</button>
             </div>
 
             <!-- GRILLA PRINCIPAL TIPO EXCEL CON CABECERA Y TOTALES STICKY -->
@@ -342,7 +449,9 @@
                     <table id="tablaConteoSlots" class="slots-table">
                         <thead>
                             <tr class="header-row-main">
-                                <th class="sticky-slot-col text-left min-w-[116px]">SLOT NO.</th>
+                                <th class="sticky-slot-col text-left min-w-[148px]" title="Haz clic en el estado de cada máquina para alternar: Pendiente -> $0 Real -> Fuera de Servicio">
+                                    SLOT NO. · ESTADO
+                                </th>
                                 <th class="text-right">$20.000</th>
                                 <th class="text-right">$10.000</th>
                                 <th class="text-right">$2.000</th>
@@ -357,14 +466,14 @@
                                     <div class="flex items-center justify-end gap-1">
                                         <span>Punta Prelim.</span>
                                         <button type="button" id="btnHeaderCargarPunta"
-                                            title="Pegar columna de Punta Preliminar desde Excel"
+                                            title="Subir Excel o pegar columna de Punta Preliminar"
                                             class="px-1.5 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-extrabold cursor-pointer no-print">
                                             ↓CARGAR↓
                                         </button>
                                     </div>
                                 </th>
                                 <th class="text-right min-w-[105px]">Dif. C/Punta</th>
-                                <th class="text-left min-w-[175px]">Observaciones</th>
+                                <th class="text-left min-w-[185px]">Observaciones</th>
                             </tr>
                             <tr class="header-row-totals">
                                 <th id="sumColCountLabel" class="sticky-slot-col text-left">TOTAL (0/175)</th>
@@ -380,7 +489,7 @@
                                 <th id="sumSubtotalCol" class="text-right">$0</th>
                                 <th id="sumPuntaCol" class="text-right">$0</th>
                                 <th id="sumDiffCol" class="text-right">$0</th>
-                                <th class="text-left text-[10px] font-normal opacity-80">Enter/↓ baja · Ctrl+V pega rango</th>
+                                <th class="text-left text-[10px] font-normal opacity-80">Clic en estado alterna $0 / F.Serv</th>
                             </tr>
                         </thead>
                         <tbody id="tbodyConteoSlots"></tbody>
@@ -388,26 +497,35 @@
                 </div>
             </div>
 
-            <!-- PANEL INFERIOR DOBLE: ARQUEO DE FAJOS TESORERÍA + DETALLES DE CONTEOS -->
+            <!-- PANEL INFERIOR DOBLE: ARQUEO DE FAJOS + CIERRE CIEGO TESORERÍA & DETALLES DE CONTEOS -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <!-- Arqueo por Denominación y Fajos de 100 -->
-                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+                <!-- Arqueo por Denominación + Validador de Cierre Ciego contra Contadora General -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50">
                         <div>
-                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">📦 Arqueo de Billetes y Fajos (Tesorería)</h2>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Cálculo automático de fajos de 100 unidades y picos sueltos</p>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">📦 Arqueo de Fajos y Cierre Ciego (Contadora Tesorería)</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Cruza la suma de las 175 filas contra el recuento general de billetes en mesa</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 no-print">
+                            <span id="ciegoStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                Sin carga ciega
+                            </span>
+                            <button type="button" id="btnLimpiarCiego" title="Limpiar columna de contadora ciega"
+                                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-rose-50 text-slate-600 dark:text-slate-300 cursor-pointer">
+                                Limpiar
+                            </button>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
                             <thead>
-                                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-900">
-                                    <th class="py-2 px-3">Denom.</th>
-                                    <th class="py-2 px-3 text-right">Billetes</th>
-                                    <th class="py-2 px-3 text-right">Fajos (×100)</th>
-                                    <th class="py-2 px-3 text-right">Pico</th>
-                                    <th class="py-2 px-3 text-right">Importe</th>
-                                    <th class="py-2 px-3 text-right">%</th>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-[10.5px] font-bold uppercase text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-900">
+                                    <th class="py-2 px-2.5">Denom.</th>
+                                    <th class="py-2 px-2 text-right">Slots (u.)</th>
+                                    <th class="py-2 px-2 text-right">Fajos + Pico</th>
+                                    <th class="py-2 px-2 text-right no-print">Mesa / Tesorería (u.)</th>
+                                    <th class="py-2 px-2 text-right no-print">Dif. Ciego</th>
+                                    <th class="py-2 px-2.5 text-right">Importe Slots</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyArqueoFajos"></tbody>
@@ -415,11 +533,11 @@
                     </div>
                 </div>
 
-                <!-- Bloque DETALLES DE CONTEOS (Réplica del resumen lateral/inferior del Excel) -->
-                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                <!-- Bloque DETALLES DE CONTEOS -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
                     <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50">
                         <div>
-                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">📋 Detalles de Conteos (Resumen Conciliado)</h2>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">📋 Detalles de Conteos (Resumen)</h2>
                             <p id="detallesHoraLabel" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">--</p>
                         </div>
                         <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer no-print">
@@ -427,14 +545,14 @@
                             <span>Solo diferencias / obs.</span>
                         </label>
                     </div>
-                    <div class="overflow-y-auto max-h-72">
+                    <div class="overflow-y-auto max-h-80">
                         <table class="w-full text-left">
                             <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300">
                                 <tr>
                                     <th class="py-2 px-2.5">SLOT NO.</th>
                                     <th class="py-2 px-2.5 text-right">Subtotal</th>
                                     <th class="py-2 px-2.5 text-right">Dif. C/Punta</th>
-                                    <th class="py-2 px-2.5">Observación</th>
+                                    <th class="py-2 px-2.5">Estado / Obs</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyDetallesCompacto"></tbody>
@@ -446,43 +564,59 @@
         </main>
     </div>
 
-    <!-- MODAL 1: ↓ CARGAR PUNTA PRELIMINAR / IMPORTADOR EXCEL ↓ -->
+    <!-- MODAL 1: ↓ CARGAR PUNTA PRELIMINAR / ARRASTRAR EXCEL (.XLS / .XLSX / .CSV) ↓ -->
     <div id="modalCargarPunta" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs no-print">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm font-bold">↓ Cargar Punta Preliminar desde Excel / Sistema Online</h3>
-                    <p class="text-[11px] text-slate-400">Cruza por N° de Slot automáticamente o pega la columna en orden de recorrido</p>
+                    <h3 class="text-sm font-bold">↓ Cargar Punta Preliminar (Archivo Excel Directo o Pegado)</h3>
+                    <p class="text-[11px] text-slate-400">Arrastra el reporte .xlsx / .xls / .csv del sistema online o pega las columnas</p>
                 </div>
                 <button type="button" id="btnCloseCargarPunta" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
 
             <div class="p-5 space-y-3.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Zona Drag & Drop para Excel nativo .xls / .xlsx / .csv -->
+                <div id="dropzoneArchivoPunta"
+                    class="border-2 border-dashed border-indigo-300 dark:border-indigo-800 rounded-2xl p-4 text-center bg-indigo-50/40 dark:bg-indigo-950/20 transition cursor-pointer">
+                    <p class="text-xs font-bold text-indigo-700 dark:text-indigo-300">📂 Arrastra aquí tu archivo .xlsx, .xls o .csv del sistema online</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Detecta automáticamente las columnas de N° de Máquina y Punta Preliminar</p>
+                    <div class="mt-2 flex items-center justify-center gap-2">
+                        <input type="file" id="inputFileImportPunta" accept=".xlsx,.xls,.csv,.txt,.tsv"
+                            class="text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white file:cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Selector de hoja cuando el archivo Excel tiene varias pestañas -->
+                <div id="boxSelectHojaExcel" class="hidden bg-slate-100 dark:bg-slate-800/70 p-2.5 rounded-xl flex items-center justify-between gap-2">
+                    <label for="selectHojaExcelImport" class="text-xs font-bold text-slate-700 dark:text-slate-200">Pestaña del Excel:</label>
+                    <select id="selectHojaExcelImport"
+                        class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono font-semibold"></select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                     <div>
-                        <label for="selectModoImportacion" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Formato de pegado</label>
+                        <label for="selectModoImportacion" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Modo de lectura</label>
                         <select id="selectModoImportacion"
                             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-semibold">
-                            <option value="auto">Automático (Detecta 1 o 2 columnas)</option>
+                            <option value="auto">Automático (Detecta SLOT + Punta o Columna)</option>
                             <option value="slot_punta">2 Columnas: SLOT NO. + Punta Preliminar</option>
                             <option value="columna_orden">1 Columna: Punta en orden de recorrido</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="inputFileImportPunta" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">O subir archivo CSV / TXT</label>
-                        <input type="file" id="inputFileImportPunta" accept=".csv,.txt,.tsv"
-                            class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950 dark:file:text-indigo-300">
+                    <div id="importPreviewSummary" class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold py-1.5">
+                        Esperando archivo o pegado...
                     </div>
                 </div>
 
                 <div>
-                    <label for="textareaImportPunta" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Pega aquí los datos copiados de Excel (Ctrl+V)</label>
-                    <textarea id="textareaImportPunta" rows="8"
-                        placeholder="Ejemplo opción A (2 columnas copiadas del sistema):&#10;120550&#9;145000&#10;120551&#9;82500&#10;&#10;Ejemplo opción B (1 sola columna en orden de sala):&#10;145000&#10;82500"
+                    <label for="textareaImportPunta" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Vista previa / Pegado manual (Ctrl+V)</label>
+                    <textarea id="textareaImportPunta" rows="6"
+                        placeholder="Pega aquí desde Excel (2 columnas: 120550  145.200,50) o sube el archivo arriba..."
                         class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex justify-end gap-2 pt-1">
                     <button type="button" id="btnApplyImportPunta"
                         class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
                         ✅ Aplicar Importación a la Planilla
@@ -492,19 +626,30 @@
         </div>
     </div>
 
-    <!-- MODAL 2: HISTORIAL DIARIO EN SUPABASE (REEMPLAZA PESTAÑAS DEL EXCEL) -->
+    <!-- MODAL 2: HISTORIAL DIARIO + PESTAÑA DE ESTADÍSTICAS MENSUALES EN SUPABASE -->
     <div id="modalHistorialNube" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs no-print">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm font-bold">📂 Historial Diario de Conteos de Slots (Supabase)</h3>
-                    <p id="histResumenPeriodo" class="text-[11px] text-slate-400">Archivo centralizado de jornadas anteriores</p>
+                    <h3 class="text-sm font-bold">📂 Archivo Diario y Estadísticas de Recaudación (Supabase)</h3>
+                    <p id="histResumenPeriodo" class="text-[11px] text-slate-400">Consulta jornadas anteriores, top recaudación y máquinas con desvíos</p>
                 </div>
                 <button type="button" id="btnCerrarHistorialNube" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
 
-            <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
+            <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
+                        <button type="button" id="btnTabHistLista"
+                            class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs cursor-pointer">
+                            📋 Jornadas Guardadas
+                        </button>
+                        <button type="button" id="btnTabHistStats"
+                            class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                            📊 Estadísticas del Período
+                        </button>
+                    </div>
+
                     <select id="histFiltroSala"
                         class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold">
                         <option value="TODAS">Todas las Salas</option>
@@ -521,11 +666,15 @@
                 </button>
             </div>
 
-            <div id="cloudHistoryListContainer" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+            <!-- Pestaña 1: Lista de Jornadas -->
+            <div id="histTabListaPane" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+
+            <!-- Pestaña 2: Estadísticas Mensuales (Top Drop, Top Diferencias, Mix Alta Denominación, Evolución) -->
+            <div id="histTabStatsPane" class="hidden p-4 overflow-y-auto space-y-4 flex-1"></div>
         </div>
     </div>
 
-    <!-- MODAL 3: ADMINISTRADOR DE PADRÓN DE MÁQUINAS (SUPABASE CATALOGOS_CCTV) -->
+    <!-- MODAL 3: ADMINISTRADOR DE PADRÓN DE MÁQUINAS -->
     <div id="modalPadronSlots" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs no-print">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -537,7 +686,6 @@
             </div>
 
             <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-3">
-                <!-- Alta rápida de una máquina -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                     <div class="sm:col-span-4">
                         <label for="inputNuevoSlotNumero" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nuevo N° de Slot</label>
@@ -559,7 +707,6 @@
                     </div>
                 </div>
 
-                <!-- Buscador interno + conmutador a modo texto masivo -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <input type="search" id="inputBuscarEnPadron" placeholder="🔎 Filtrar máquina para renombrar, mover o borrar..."
                         class="flex-1 min-w-[210px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -570,10 +717,8 @@
                 </div>
             </div>
 
-            <!-- Vista 1: Lista visual interactiva -->
             <div id="padronVisualContainer" class="p-4 overflow-y-auto space-y-1.5 flex-1"></div>
 
-            <!-- Vista 2: Edición masiva por texto -->
             <div id="padronTextoContainer" class="hidden p-4 space-y-2 flex-1 overflow-y-auto">
                 <p class="text-xs text-slate-500 dark:text-slate-400">Un número de máquina por línea en el orden físico en que se recorre la sala:</p>
                 <textarea id="textareaPadronSlots" rows="11"
@@ -607,7 +752,7 @@
                 <button type="button" id="btnCerrarActaPreview" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
             <div class="p-5 space-y-3">
-                <textarea id="textareaActaPreview" rows="13" readonly
+                <textarea id="textareaActaPreview" rows="14" readonly
                     class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3.5 text-xs font-mono focus:outline-none"></textarea>
                 <div class="flex justify-end gap-2">
                     <button type="button" id="btnCopiarActaModal"
@@ -616,6 +761,20 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: BITÁCORA DE AUDITORÍA Y FIRMA DEL ACTA (ANTES -> DESPUÉS) -->
+    <div id="modalBitacoraActa" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs no-print">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-bold">📜 Bitácora de Firma, Reaperturas y Modificaciones del Acta</h3>
+                    <p class="text-[11px] text-slate-400">Registro inalterable de cierres definitivos y cambios posteriores (antes → después)</p>
+                </div>
+                <button type="button" id="btnCerrarBitacoraActa" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+            </div>
+            <div id="bitacoraActaListContainer" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
         </div>
     </div>
 

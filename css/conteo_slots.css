@@ -2,8 +2,8 @@
    ESTILOS DE GRILLA PROFESIONAL — CONTEO DE SLOTS (css/conteo_slots.css)
    - Encabezados dobles fijos (sticky) + fila de totales fija
    - Columna SLOT NO. fija a la izquierda al desplazar horizontalmente
-   - Semáforo visual de diferencias contra Punta Preliminar
-   - Modo Lectura (bloqueado) vs Modo Carga de Datos
+   - Semáforo visual de diferencias, estados ($0 Real / F. Servicio) y reincidencias
+   - Modo Lectura / Acta Firmada vs Modo Carga de Datos
    ========================================================================== */
 
 .slots-sheet-wrapper {
@@ -21,7 +21,7 @@
     border-collapse: separate;
     border-spacing: 0;
     width: 100%;
-    min-width: 1180px;
+    min-width: 1230px;
 }
 
 .slots-table th,
@@ -121,8 +121,26 @@ html.dark .slots-table tbody tr.row-has-diff td {
     background-color: rgba(244, 63, 94, 0.09);
 }
 
+/* Filas fuera de servicio / sin stacker */
+.slots-table tbody tr.row-fserv td {
+    background-color: rgba(148, 163, 184, 0.12);
+    opacity: 0.78;
+}
+
+html.dark .slots-table tbody tr.row-fserv td {
+    background-color: rgba(30, 41, 59, 0.55);
+}
+
 .slots-table tbody tr.row-counted:not(.row-has-diff) td.sticky-slot-col {
     border-left: 3px solid #10b981;
+}
+
+.slots-table tbody tr.row-zero-ok:not(.row-has-diff) td.sticky-slot-col {
+    border-left: 3px solid #14b8a6;
+}
+
+.slots-table tbody tr.row-fserv td.sticky-slot-col {
+    border-left: 3px solid #64748b;
 }
 
 .slots-table tbody tr.row-has-diff td.sticky-slot-col {
@@ -185,7 +203,7 @@ html.dark .slot-cell-input.has-nonzero {
 
 .slot-obs-input {
     width: 100%;
-    min-width: 155px;
+    min-width: 165px;
     text-align: left;
     padding: 0.35rem 0.5rem;
     font-size: 11.5px;
@@ -206,9 +224,55 @@ html.dark .slot-obs-input:focus {
     border-color: #818cf8 !important;
 }
 
-/* Bloqueo visual en MODO LECTURA */
+/* Píldora interactiva de estado en cada fila */
+.slot-state-pill {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 9999px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.slot-state-pill:hover {
+    transform: scale(1.06);
+}
+
+/* Input compacto de Cierre Ciego Tesorería */
+.ciego-input {
+    width: 78px;
+    text-align: right;
+    padding: 0.22rem 0.4rem;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 11.5px;
+    border-radius: 0.45rem;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    outline: none;
+}
+
+html.dark .ciego-input {
+    border-color: #334155;
+    background-color: #020617;
+    color: #f8fafc;
+}
+
+.ciego-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+/* Zona Drag & Drop de archivo Excel/CSV */
+.dropzone-active {
+    border-color: #6366f1 !important;
+    background-color: rgba(99, 102, 241, 0.1) !important;
+}
+
+/* Bloqueo visual en MODO LECTURA o ACTA FIRMADA */
 .modo-lectura-activo .slot-cell-input,
-.modo-lectura-activo .slot-obs-input {
+.modo-lectura-activo .slot-obs-input,
+.modo-lectura-activo .slot-state-pill {
     pointer-events: none;
     opacity: 0.88;
 }
