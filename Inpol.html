@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" class="">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,12 +24,14 @@
                 if (localStorage.getItem('cctv_theme') === 'dark') {
                     document.documentElement.classList.add('dark');
                 }
-            } catch (e) {}
+            } catch (e) { }
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/global.css">
     <script src="js/supabase-config.js"></script>
     <script src="js/cloud-bitacora.js"></script>
@@ -37,34 +40,43 @@
         .report-font {
             font-family: 'JetBrains Mono', Consolas, monospace;
         }
+
         .history-item {
             transition: all 0.16s ease;
             border-left: 3px solid transparent;
         }
+
         .history-item:hover {
             border-left-color: #6366f1;
         }
+
         @media print {
             body {
                 background: #ffffff !important;
                 color: #0f172a !important;
                 padding: 0 !important;
             }
+
             .no-print {
                 display: none !important;
             }
+
             #printSheet {
                 display: block !important;
             }
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 md:p-8 text-slate-800 dark:text-slate-100 min-h-screen font-sans transition-colors duration-200">
 
-    <div class="max-w-6xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+<body
+    class="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 md:p-8 text-slate-800 dark:text-slate-100 min-h-screen font-sans transition-colors duration-200">
+
+    <div
+        class="max-w-6xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 transition-colors duration-200">
 
         <!-- Header Estándar -->
-        <header class="no-print bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-4 rounded-t-2xl text-white flex flex-wrap items-center justify-between gap-3">
+        <header
+            class="no-print bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-4 rounded-t-2xl text-white flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="bg-indigo-600 p-2.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center">
                     <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
@@ -72,35 +84,45 @@
                 <div>
                     <h1 class="text-lg sm:text-xl font-bold leading-tight text-white flex items-center gap-2 flex-wrap">
                         Ingresos Adicional Policial
-                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Autoguardado</span>
+                        <span
+                            class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Autoguardado</span>
                     </h1>
-                    <p class="text-slate-400 text-xs uppercase tracking-wider">CCTV · Control de Ingresos, Egresos y Relevos Policiales</p>
+                    <p class="text-slate-400 text-xs uppercase tracking-wider">CCTV · Control de Ingresos, Egresos y
+                        Relevos Policiales</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <a href="ingreso.html" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-semibold text-white transition inline-flex items-center gap-1.5 shadow-sm" title="Ir a Ingreso Personal Externo">
+                <a href="ingreso.html"
+                    class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-semibold text-white transition inline-flex items-center gap-1.5 shadow-sm"
+                    title="Ir a Ingreso Personal Externo">
                     <i data-lucide="user-plus" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Externos</span>
                 </a>
 
-                <button type="button" onclick="limpiarFormulario()" class="p-2 bg-slate-800 hover:bg-rose-600 border border-slate-700 rounded-xl transition text-slate-200 hover:text-white cursor-pointer" title="Restablecer formulario">
+                <button type="button" onclick="limpiarFormulario()"
+                    class="p-2 bg-slate-800 hover:bg-rose-600 border border-slate-700 rounded-xl transition text-slate-200 hover:text-white cursor-pointer"
+                    title="Restablecer formulario">
                     <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
                 </button>
 
-                <div class="hidden md:flex items-center gap-2 text-xs bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700 font-mono text-slate-200">
+                <div
+                    class="hidden md:flex items-center gap-2 text-xs bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700 font-mono text-slate-200">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
                     <span id="horaActual" data-cctv-clock class="tabular-nums">00:00:00 Hs.</span>
                 </div>
 
                 <div data-cctv-nav></div>
 
-                <button type="button" onclick="toggleTheme()" title="Cambiar modo claro / oscuro" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition inline-flex items-center justify-center text-slate-200 cursor-pointer">
+                <button type="button" onclick="toggleTheme()" title="Cambiar modo claro / oscuro"
+                    class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition inline-flex items-center justify-center text-slate-200 cursor-pointer">
                     <i data-lucide="sun" class="w-5 h-5 text-amber-400 hidden dark:block"></i>
                     <i data-lucide="moon" class="w-5 h-5 text-slate-200 block dark:hidden"></i>
                 </button>
 
-                <a href="index.html" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition inline-flex items-center justify-center text-slate-200 shrink-0" title="Volver al Menú Principal">
+                <a href="index.html"
+                    class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition inline-flex items-center justify-center text-slate-200 shrink-0"
+                    title="Volver al Menú Principal">
                     <i data-lucide="home" class="w-5 h-5"></i>
                 </a>
             </div>
@@ -115,7 +137,8 @@
                 </div>
                 <span id="printFechaHora" class="text-xs font-mono text-slate-600"></span>
             </div>
-            <pre id="printTexto" class="report-font whitespace-pre-wrap text-sm leading-relaxed p-4 border border-slate-300 rounded-lg bg-slate-50"></pre>
+            <pre id="printTexto"
+                class="report-font whitespace-pre-wrap text-sm leading-relaxed p-4 border border-slate-300 rounded-lg bg-slate-50"></pre>
         </div>
 
         <!-- Contenido Principal -->
@@ -125,29 +148,40 @@
             <div class="lg:col-span-7 p-4 sm:p-6 space-y-4 bg-slate-50 dark:bg-slate-900/60">
 
                 <!-- Banner de Efectivo Policial Activo en Sala -->
-                <div id="bannerGuardiaActiva" class="hidden bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 rounded-xl p-3.5 shadow-sm">
+                <div id="bannerGuardiaActiva"
+                    class="hidden bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 rounded-xl p-3.5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-start gap-2.5 min-w-0">
                             <span class="mt-1 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Efectivo en Servicio</span>
-                                    <span id="guardiaEstadoChip" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700"></span>
+                                    <span
+                                        class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Efectivo
+                                        en Servicio</span>
+                                    <span id="guardiaEstadoChip"
+                                        class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700"></span>
                                 </div>
-                                <p id="guardiaNombre" class="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5"></p>
+                                <p id="guardiaNombre"
+                                    class="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5"></p>
                                 <p id="guardiaDetalle" class="text-xs text-slate-600 dark:text-slate-300 font-mono"></p>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="prepararDesdeGuardia('retira')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer shadow-sm" title="Cargar datos para registrar su salida ahora">
+                            <button type="button" onclick="prepararDesdeGuardia('retira')"
+                                class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer shadow-sm"
+                                title="Cargar datos para registrar su salida ahora">
                                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                                 Egreso Ahora
                             </button>
-                            <button type="button" onclick="prepararDesdeGuardia('relevo')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer shadow-sm" title="Cargar como saliente y registrar su relevo">
+                            <button type="button" onclick="prepararDesdeGuardia('relevo')"
+                                class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer shadow-sm"
+                                title="Cargar como saliente y registrar su relevo">
                                 <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                                 Relevo
                             </button>
-                            <button type="button" onclick="descartarGuardiaActiva()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white/60 dark:hover:bg-slate-800 transition cursor-pointer" title="Quitar aviso de guardia activa">
+                            <button type="button" onclick="descartarGuardiaActiva()"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white/60 dark:hover:bg-slate-800 transition cursor-pointer"
+                                title="Quitar aviso de guardia activa">
                                 <i data-lucide="x" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -155,7 +189,8 @@
                 </div>
 
                 <!-- 1. Tipo de Movimiento + Llamada -->
-                <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div
+                    class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                             <i data-lucide="phone-incoming" class="w-4 h-4 text-indigo-500"></i>
@@ -166,11 +201,13 @@
 
                     <!-- Selector Ingreso / Egreso / Relevo -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Tipo de Movimiento Policial</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Tipo de
+                            Movimiento Policial</label>
                         <div class="grid grid-cols-3 gap-2.5">
                             <label class="cursor-pointer group">
                                 <input type="radio" name="tipo" value="ingresa" class="peer sr-only" checked>
-                                <div class="text-center p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 dark:peer-checked:bg-indigo-950/50 peer-checked:text-indigo-700 dark:peer-checked:text-indigo-300 text-slate-700 dark:text-slate-300 font-bold transition-all group-hover:border-indigo-300 flex flex-col items-center gap-1">
+                                <div
+                                    class="text-center p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 dark:peer-checked:bg-indigo-950/50 peer-checked:text-indigo-700 dark:peer-checked:text-indigo-300 text-slate-700 dark:text-slate-300 font-bold transition-all group-hover:border-indigo-300 flex flex-col items-center gap-1">
                                     <i data-lucide="log-in" class="w-5 h-5"></i>
                                     <span class="text-xs sm:text-sm">Ingreso</span>
                                 </div>
@@ -178,7 +215,8 @@
 
                             <label class="cursor-pointer group">
                                 <input type="radio" name="tipo" value="retira" class="peer sr-only">
-                                <div class="text-center p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-950/50 peer-checked:text-rose-700 dark:peer-checked:text-rose-300 text-slate-700 dark:text-slate-300 font-bold transition-all group-hover:border-rose-300 flex flex-col items-center gap-1">
+                                <div
+                                    class="text-center p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-950/50 peer-checked:text-rose-700 dark:peer-checked:text-rose-300 text-slate-700 dark:text-slate-300 font-bold transition-all group-hover:border-rose-300 flex flex-col items-center gap-1">
                                     <i data-lucide="log-out" class="w-5 h-5"></i>
                                     <span class="text-xs sm:text-sm">Egreso</span>
                                 </div>
@@ -186,7 +224,8 @@
 
                             <label class="cursor-pointer group">
                                 <input type="radio" name="tipo" value="relevo" class="peer sr-only">
-                                <div class="text-center p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-950/50 peer-checked:text-amber-700 dark:peer-checked:text-amber-300 text-slate-700 dark:text-slate-300 font-bold transition-all group-hover:border-amber-300 flex flex-col items-center gap-1">
+                                <div
+                                    class="text-center p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-950/50 peer-checked:text-amber-700 dark:peer-checked:text-amber-300 text-slate-700 dark:text-slate-300 font-bold transition-all group-hover:border-amber-300 flex flex-col items-center gap-1">
                                     <i data-lucide="repeat" class="w-5 h-5"></i>
                                     <span class="text-xs sm:text-sm">Relevo</span>
                                 </div>
@@ -197,79 +236,124 @@
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
                         <!-- Hora de la Llamada -->
                         <div class="sm:col-span-4">
-                            <label for="horaReg" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Hora de Llamada / Aviso</label>
+                            <label for="horaReg"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Hora de
+                                Llamada / Aviso</label>
                             <div class="flex items-stretch">
-                                <input type="time" id="horaReg" class="w-full min-w-0 px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-r-0 border-slate-300 dark:border-slate-700 rounded-l-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
-                                <button type="button" onclick="ponerHoraActual('horaReg')" class="px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-r-xl text-[11px] font-semibold transition cursor-pointer shrink-0" title="Poner hora actual">Ahora</button>
+                                <input type="time" id="horaReg"
+                                    class="w-full min-w-0 px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-r-0 border-slate-300 dark:border-slate-700 rounded-l-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
+                                <button type="button" onclick="ponerHoraActual('horaReg')"
+                                    class="px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-r-xl text-[11px] font-semibold transition cursor-pointer shrink-0"
+                                    title="Poner hora actual">Ahora</button>
                             </div>
                         </div>
 
                         <!-- Quién Informa -->
                         <div class="sm:col-span-8 relative">
                             <div class="flex items-center justify-between mb-1">
-                                <label for="controlInterno" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Quién Informa (Cargo y Nombre)</label>
-                                <button type="button" onclick="limpiarCampo('controlInterno')" class="text-[11px] text-slate-400 hover:text-rose-500 transition cursor-pointer">Borrar</button>
+                                <label for="controlInterno"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Quién Informa
+                                    (Cargo y Nombre)</label>
+                                <button type="button" onclick="limpiarCampo('controlInterno')"
+                                    class="text-[11px] text-slate-400 hover:text-rose-500 transition cursor-pointer">Borrar</button>
                             </div>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <i data-lucide="user-check" class="w-4 h-4 text-slate-400"></i>
                                 </div>
-                                <input type="text" id="controlInterno" autocomplete="off" placeholder="Escribe 1 letra (Control Interno / Supervisión)..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
-                                <div id="dropdownInformante" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
+                                <input type="text" id="controlInterno" autocomplete="off"
+                                    placeholder="Escribe 1 letra (Control Interno / Supervisión)..."
+                                    class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                                <div id="dropdownInformante"
+                                    class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                                </div>
                             </div>
                             <!-- Chips rápidos de cargo -->
                             <div class="flex flex-wrap gap-1 mt-1.5">
-                                <button type="button" onclick="aplicarCargoInformante('Control Interno')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Control Interno</button>
-                                <button type="button" onclick="aplicarCargoInformante('Supervisor de Control Interno')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Sup. Control Interno</button>
-                                <button type="button" onclick="aplicarCargoInformante('Supervisor de Seguridad')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Sup. Seguridad</button>
-                                <button type="button" onclick="aplicarCargoInformante('Enc. de Turno')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Enc. Turno</button>
-                                <button type="button" onclick="aplicarCargoInformante('Asist. de Sala')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Asist. Sala</button>
+                                <button type="button" onclick="aplicarCargoInformante('Control Interno')"
+                                    class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Control
+                                    Interno</button>
+                                <button type="button" onclick="aplicarCargoInformante('Supervisor de Control Interno')"
+                                    class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Sup.
+                                    Control Interno</button>
+                                <button type="button" onclick="aplicarCargoInformante('Supervisor de Seguridad')"
+                                    class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Sup.
+                                    Seguridad</button>
+                                <button type="button" onclick="aplicarCargoInformante('Enc. de Turno')"
+                                    class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Enc.
+                                    Turno</button>
+                                <button type="button" onclick="aplicarCargoInformante('Asist. de Sala')"
+                                    class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Asist.
+                                    Sala</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 2. Datos del Efectivo Policial y Horario -->
-                <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div
+                    class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                         <i data-lucide="shield" class="w-4 h-4 text-indigo-500"></i>
                         2. Datos del Efectivo Policial y Servicio
                     </h2>
 
                     <!-- Policía Saliente (solo visible en modo Relevo) -->
-                    <div id="bloquePoliciaSaliente" class="hidden p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-1.5 relative">
+                    <div id="bloquePoliciaSaliente"
+                        class="hidden p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-1.5 relative">
                         <div class="flex items-center justify-between">
-                            <label for="policiaSaliente" class="block text-xs font-bold text-amber-800 dark:text-amber-300">⬇ Efectivo Policial que se Retira (Saliente)</label>
-                            <button type="button" onclick="limpiarCampo('policiaSaliente')" class="text-[11px] text-amber-700/70 dark:text-amber-400/80 hover:text-rose-500 cursor-pointer">Borrar</button>
+                            <label for="policiaSaliente"
+                                class="block text-xs font-bold text-amber-800 dark:text-amber-300">⬇ Efectivo Policial
+                                que se Retira (Saliente)</label>
+                            <button type="button" onclick="limpiarCampo('policiaSaliente')"
+                                class="text-[11px] text-amber-700/70 dark:text-amber-400/80 hover:text-rose-500 cursor-pointer">Borrar</button>
                         </div>
-                        <input type="text" id="policiaSaliente" autocomplete="off" placeholder="Ej: Sgto. Gómez Juan / Cabo López..." class="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:border-amber-500 outline-none">
-                        <div id="dropdownPoliciaSaliente" class="hidden absolute left-3 right-3 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
+                        <input type="text" id="policiaSaliente" autocomplete="off"
+                            placeholder="Ej: Sgto. Gómez Juan / Cabo López..."
+                            class="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:border-amber-500 outline-none">
+                        <div id="dropdownPoliciaSaliente"
+                            class="hidden absolute left-3 right-3 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                        </div>
                     </div>
 
                     <!-- Policía Principal (Entrante o Único) -->
                     <div class="relative">
                         <div class="flex items-center justify-between mb-1">
-                            <label id="labelPoliciaPrincipal" for="policia" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Jerarquía / Trato y Nombre del Policía</label>
-                            <button type="button" onclick="limpiarCampo('policia')" class="text-[11px] text-slate-400 hover:text-rose-500 transition cursor-pointer">Borrar</button>
+                            <label id="labelPoliciaPrincipal" for="policia"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Jerarquía / Trato
+                                y Nombre del Policía</label>
+                            <button type="button" onclick="limpiarCampo('policia')"
+                                class="text-[11px] text-slate-400 hover:text-rose-500 transition cursor-pointer">Borrar</button>
                         </div>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i data-lucide="badge-check" class="w-4 h-4 text-slate-400"></i>
                             </div>
-                            <input type="text" id="policia" autocomplete="off" placeholder="Ej: Sgto. Pérez Juan, Cabo Ríos, Of. Sosa..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
-                            <div id="dropdownPolicia" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"></div>
+                            <input type="text" id="policia" autocomplete="off"
+                                placeholder="Ej: Sgto. Pérez Juan, Cabo Ríos, Of. Sosa..."
+                                class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                            <div id="dropdownPolicia"
+                                class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                            </div>
                         </div>
 
                         <!-- Botones rápidos de Jerarquía / Tratamiento -->
                         <div class="flex flex-wrap items-center gap-1 mt-1.5">
                             <span class="text-[10px] font-semibold text-slate-400 mr-0.5">Jerarquía:</span>
-                            <button type="button" onclick="aplicarJerarquia('Of.')" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Of.</button>
-                            <button type="button" onclick="aplicarJerarquia('Subof.')" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Subof.</button>
-                            <button type="button" onclick="aplicarJerarquia('Sgto.')" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Sgto.</button>
-                            <button type="button" onclick="aplicarJerarquia('Cabo')" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Cabo</button>
-                            <button type="button" onclick="aplicarJerarquia('Agte.')" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Agte.</button>
-                            <button type="button" onclick="aplicarJerarquia('Sr.')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer">Sr.</button>
-                            <button type="button" onclick="aplicarJerarquia('Sra.')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer">Sra.</button>
+                            <button type="button" onclick="aplicarJerarquia('Of.')"
+                                class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Of.</button>
+                            <button type="button" onclick="aplicarJerarquia('Subof.')"
+                                class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Subof.</button>
+                            <button type="button" onclick="aplicarJerarquia('Sgto.')"
+                                class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Sgto.</button>
+                            <button type="button" onclick="aplicarJerarquia('Cabo')"
+                                class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Cabo</button>
+                            <button type="button" onclick="aplicarJerarquia('Agte.')"
+                                class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">Agte.</button>
+                            <button type="button" onclick="aplicarJerarquia('Sr.')"
+                                class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer">Sr.</button>
+                            <button type="button" onclick="aplicarJerarquia('Sra.')"
+                                class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer">Sra.</button>
                         </div>
                     </div>
 
@@ -278,58 +362,87 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label for="horaInicio" class="text-xs font-semibold text-slate-600 dark:text-slate-300">🕐 Hora Inicio Servicio</label>
+                                    <label for="horaInicio"
+                                        class="text-xs font-semibold text-slate-600 dark:text-slate-300">🕐 Hora Inicio
+                                        Servicio</label>
                                     <div class="flex items-center gap-1">
-                                        <button type="button" onclick="igualarInicioALlamada()" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer" title="Copiar hora de llamada">= Llamada</button>
+                                        <button type="button" onclick="igualarInicioALlamada()"
+                                            class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                                            title="Copiar hora de llamada">= Llamada</button>
                                         <span class="text-slate-300 dark:text-slate-700">·</span>
-                                        <button type="button" onclick="redondearInicio()" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer" title="Redondear a :00 o :30 más cercano">:00/:30</button>
+                                        <button type="button" onclick="redondearInicio()"
+                                            class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                                            title="Redondear a :00 o :30 más cercano">:00/:30</button>
                                     </div>
                                 </div>
-                                <input type="time" id="horaInicio" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
+                                <input type="time" id="horaInicio"
+                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
                             </div>
 
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label for="horaFin" class="text-xs font-semibold text-slate-600 dark:text-slate-300">🕛 Hora Fin Servicio</label>
-                                    <span id="duracionTexto" class="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">8h 00m</span>
+                                    <label for="horaFin"
+                                        class="text-xs font-semibold text-slate-600 dark:text-slate-300">🕛 Hora Fin
+                                        Servicio</label>
+                                    <span id="duracionTexto"
+                                        class="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">8h
+                                        00m</span>
                                 </div>
-                                <input type="time" id="horaFin" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
+                                <input type="time" id="horaFin"
+                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
                             </div>
                         </div>
 
                         <!-- Atajos de Duración y Turnos Fijos -->
                         <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                             <span class="text-[10px] font-semibold text-slate-400">Duración:</span>
-                            <button type="button" onclick="sumarHorasServicio(4)" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+4h</button>
-                            <button type="button" onclick="sumarHorasServicio(6)" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+6h</button>
-                            <button type="button" onclick="sumarHorasServicio(8)" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+8h</button>
-                            <button type="button" onclick="sumarHorasServicio(12)" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+12h</button>
+                            <button type="button" onclick="sumarHorasServicio(4)"
+                                class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+4h</button>
+                            <button type="button" onclick="sumarHorasServicio(6)"
+                                class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+6h</button>
+                            <button type="button" onclick="sumarHorasServicio(8)"
+                                class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+8h</button>
+                            <button type="button" onclick="sumarHorasServicio(12)"
+                                class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-600 hover:text-white text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer">+12h</button>
 
                             <span class="text-[10px] font-semibold text-slate-400 ml-1">Turnos:</span>
-                            <button type="button" onclick="aplicarTurnoFijo('06:00','14:00')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">06–14</button>
-                            <button type="button" onclick="aplicarTurnoFijo('08:00','16:00')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">08–16</button>
-                            <button type="button" onclick="aplicarTurnoFijo('14:00','22:00')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">14–22</button>
-                            <button type="button" onclick="aplicarTurnoFijo('16:00','00:00')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">16–00</button>
-                            <button type="button" onclick="aplicarTurnoFijo('22:00','06:00')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">22–06</button>
-                            <button type="button" onclick="aplicarTurnoFijo('00:00','08:00')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">00–08</button>
+                            <button type="button" onclick="aplicarTurnoFijo('06:00','14:00')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">06–14</button>
+                            <button type="button" onclick="aplicarTurnoFijo('08:00','16:00')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">08–16</button>
+                            <button type="button" onclick="aplicarTurnoFijo('14:00','22:00')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">14–22</button>
+                            <button type="button" onclick="aplicarTurnoFijo('16:00','00:00')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">16–00</button>
+                            <button type="button" onclick="aplicarTurnoFijo('22:00','06:00')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">22–06</button>
+                            <button type="button" onclick="aplicarTurnoFijo('00:00','08:00')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300 transition cursor-pointer">00–08</button>
                         </div>
                     </div>
                 </div>
 
                 <!-- 3. Datos Complementarios Opcionales (Cámara, Función, Canal, Sala) -->
-                <details class="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <summary class="cursor-pointer list-none px-4 sm:px-5 py-3.5 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 select-none">
+                <details
+                    class="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <summary
+                        class="cursor-pointer list-none px-4 sm:px-5 py-3.5 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 select-none">
                         <span class="flex items-center gap-2">
                             <i data-lucide="sliders" class="w-4 h-4 text-indigo-500"></i>
                             3. Opciones Adicionales (Cámara CCTV, Función, Canal o Sala)
-                            <span id="badgeOpcionesActivas" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Activas</span>
+                            <span id="badgeOpcionesActivas"
+                                class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Activas</span>
                         </span>
                         <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
                     </summary>
-                    <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div
+                        class="px-4 sm:px-5 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label for="canalAviso" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Vía de Comunicación</label>
-                            <select id="canalAviso" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
+                            <label for="canalAviso"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Vía de
+                                Comunicación</label>
+                            <select id="canalAviso"
+                                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
                                 <option value="recibe llamada de">📞 Llamada telefónica (Clásico)</option>
                                 <option value="recibe modulación radial (HT) de">📻 Modulación radial / HT</option>
                                 <option value="recibe aviso de">💬 Aviso directo a monitoreo</option>
@@ -337,8 +450,11 @@
                         </div>
 
                         <div>
-                            <label for="funcionPolicial" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Función / Puesto Asignado</label>
-                            <select id="funcionPolicial" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
+                            <label for="funcionPolicial"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Función /
+                                Puesto Asignado</label>
+                            <select id="funcionPolicial"
+                                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
                                 <option value="Control Interno">Control Interno (Clásico)</option>
                                 <option value="Seguridad en Acceso Principal">Seguridad en Acceso Principal</option>
                                 <option value="Custodia y Prevención en Sala">Custodia y Prevención en Sala</option>
@@ -347,8 +463,11 @@
                         </div>
 
                         <div>
-                            <label for="salaObjetivo" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Sala / Objetivo (Opcional)</label>
-                            <select id="salaObjetivo" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
+                            <label for="salaObjetivo"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Sala /
+                                Objetivo (Opcional)</label>
+                            <select id="salaObjetivo"
+                                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
                                 <option value="">No especificar en el texto (Clásico)</option>
                                 <option value="Casino Boulevard">Casino Boulevard</option>
                                 <option value="Sala Luxor">Sala Luxor</option>
@@ -360,62 +479,86 @@
                         </div>
 
                         <div>
-                            <label for="camaraVerif" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Cámara de Verificación (Ej: 706, 715, 116)</label>
-                            <input type="text" id="camaraVerif" autocomplete="off" placeholder="Opcional: escribe N° cámara (ej. 706)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500">
+                            <label for="camaraVerif"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Cámara de
+                                Verificación (Ej: 706, 715, 116)</label>
+                            <input type="text" id="camaraVerif" autocomplete="off"
+                                placeholder="Opcional: escribe N° cámara (ej. 706)"
+                                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500">
                         </div>
 
                         <div class="sm:col-span-2">
-                            <label for="obsExtra" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Observación Adicional (Opcional)</label>
-                            <input type="text" id="obsExtra" autocomplete="off" placeholder="Ej: sin novedad / uniformado / móvil policial en exterior..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
+                            <label for="obsExtra"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Observación
+                                Adicional (Opcional)</label>
+                            <input type="text" id="obsExtra" autocomplete="off"
+                                placeholder="Ej: sin novedad / uniformado / móvil policial en exterior..."
+                                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">
                         </div>
                     </div>
                 </details>
 
                 <!-- Estadísticas Rápidas -->
                 <div class="grid grid-cols-3 gap-3">
-                    <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-sm">
-                        <div id="contadorHoy" class="text-lg font-bold font-mono text-indigo-600 dark:text-indigo-400">0</div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-sm">
+                        <div id="contadorHoy" class="text-lg font-bold font-mono text-indigo-600 dark:text-indigo-400">0
+                        </div>
                         <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Registros Hoy</div>
                     </div>
-                    <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-sm">
-                        <div id="contadorSemana" class="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">0</div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-sm">
+                        <div id="contadorSemana" class="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">0
+                        </div>
                         <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Esta Semana</div>
                     </div>
-                    <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-sm">
-                        <div id="contadorTotal" class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">0</div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-sm">
+                        <div id="contadorTotal"
+                            class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">0</div>
                         <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">En Historial</div>
                     </div>
                 </div>
             </div>
 
             <!-- COLUMNA DERECHA: RESULTADO E HISTORIAL (5/12) -->
-            <div class="lg:col-span-5 p-4 sm:p-6 bg-slate-100/80 dark:bg-slate-950/50 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
+            <div
+                class="lg:col-span-5 p-4 sm:p-6 bg-slate-100/80 dark:bg-slate-950/50 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
 
                 <div class="space-y-4">
                     <!-- Tarjeta Texto Generado -->
-                    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div
+                        class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label for="resultado" class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                            <label for="resultado"
+                                class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
                                 Novedad Generada
                             </label>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" id="btnRestaurar" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition inline-flex items-center gap-1 cursor-pointer" title="Restaurar al texto automático">
+                                <button type="button" id="btnRestaurar"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition inline-flex items-center gap-1 cursor-pointer"
+                                    title="Restaurar al texto automático">
                                     <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                                     Restaurar
                                 </button>
-                                <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition inline-flex items-center gap-1 cursor-pointer" title="Imprimir acta">
+                                <button type="button" onclick="window.print()"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition inline-flex items-center gap-1 cursor-pointer"
+                                    title="Imprimir acta">
                                     <i data-lucide="printer" class="w-3 h-3"></i>
                                     Imprimir
                                 </button>
                             </div>
                         </div>
 
-                        <textarea id="resultado" rows="7" spellcheck="false" class="report-font w-full p-3.5 bg-slate-50 dark:bg-slate-950 border-2 border-indigo-200 dark:border-indigo-900/80 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-100 outline-none resize-y focus:ring-2 focus:ring-indigo-500 leading-relaxed" placeholder="El texto se generará automáticamente..."></textarea>
+                        <textarea id="resultado" rows="7" spellcheck="false"
+                            class="report-font w-full p-3.5 bg-slate-50 dark:bg-slate-950 border-2 border-indigo-200 dark:border-indigo-900/80 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-100 outline-none resize-y focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                            placeholder="El texto se generará automáticamente..."></textarea>
 
                         <div class="flex items-center justify-between text-[11px]">
                             <span id="contadorCaracteres" class="text-slate-400 font-mono">0 caracteres</span>
-                            <span id="estadoTexto" class="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                            <span id="estadoTexto"
+                                class="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                                 <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
                                 Listo para copiar
                             </span>
@@ -423,11 +566,14 @@
 
                         <!-- Botones principales de copiado -->
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-                            <button type="button" id="btnCopiar" class="sm:col-span-8 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer">
+                            <button type="button" id="btnCopiar"
+                                class="sm:col-span-8 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer">
                                 <i data-lucide="copy" class="w-4 h-4"></i>
                                 <span>Copiar y Registrar</span>
                             </button>
-                            <button type="button" onclick="copiarWhatsApp()" class="sm:col-span-4 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 active:scale-[0.99] cursor-pointer" title="Copiar con formato destacado para WhatsApp">
+                            <button type="button" onclick="copiarWhatsApp()"
+                                class="sm:col-span-4 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 active:scale-[0.99] cursor-pointer"
+                                title="Copiar con formato destacado para WhatsApp">
                                 <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
                                 <span>WhatsApp</span>
                             </button>
@@ -435,29 +581,39 @@
                     </div>
 
                     <!-- Historial de Registros Policiales -->
-                    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div
+                        class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                            <h3
+                                class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                                 <i data-lucide="history" class="w-4 h-4 text-indigo-500"></i>
                                 Historial Reciente
                             </h3>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="exportarHistorialCSV()" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer" title="Exportar planilla CSV para Excel">
+                                <button type="button" onclick="exportarHistorialCSV()"
+                                    class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer"
+                                    title="Exportar planilla CSV para Excel">
                                     <i data-lucide="sheet" class="w-3 h-3"></i>
                                     CSV
                                 </button>
-                                <button type="button" onclick="exportarHistorial()" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer" title="Descargar historial en TXT">
+                                <button type="button" onclick="exportarHistorial()"
+                                    class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer"
+                                    title="Descargar historial en TXT">
                                     <i data-lucide="download" class="w-3 h-3"></i>
                                     TXT
                                 </button>
-                                <button type="button" onclick="borrarHistorialCompleto()" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 transition cursor-pointer" title="Vaciar historial">
+                                <button type="button" onclick="borrarHistorialCompleto()"
+                                    class="p-1 rounded-lg text-slate-400 hover:text-rose-500 transition cursor-pointer"
+                                    title="Vaciar historial">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </div>
 
                         <div class="relative">
-                            <input type="text" id="buscarHistorial" oninput="renderizarHistorial()" placeholder="Filtrar por policía, informante u hora..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 outline-none focus:border-indigo-500">
+                            <input type="text" id="buscarHistorial" oninput="renderizarHistorial()"
+                                placeholder="Filtrar por policía, informante u hora..."
+                                class="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 outline-none focus:border-indigo-500">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
                         </div>
 
@@ -474,134 +630,134 @@
     <div id="toastContainer" class="no-print fixed bottom-4 right-4 space-y-2 z-50"></div>
 
     <script>
-    (() => {
-        'use strict';
+        (() => {
+            'use strict';
 
-        const CONFIG = {
-            maxHistorialItems: 50,
-            autoSaveKey: 'cctv_policial_config_v2',
-            legacyAutoSaveKey: 'cctv_policial_config',
-            storagePrefix: 'cctv_policial_',
-            guardiaKey: 'cctv_policial_guardia_activa',
-            oficialesKey: 'cctv_policial_oficiales_frecuentes',
-            informantesKey: 'cctv_policial_informantes_frecuentes'
-        };
+            const CONFIG = {
+                maxHistorialItems: 50,
+                autoSaveKey: 'cctv_policial_config_v2',
+                legacyAutoSaveKey: 'cctv_policial_config',
+                storagePrefix: 'cctv_policial_',
+                guardiaKey: 'cctv_policial_guardia_activa',
+                oficialesKey: 'cctv_policial_oficiales_frecuentes',
+                informantesKey: 'cctv_policial_informantes_frecuentes'
+            };
 
-        let INFORMANTES_BASE = [];
-        let OFICIALES_BASE = [];
-        let CAMARAS_BOULEVARD = {};
+            let INFORMANTES_BASE = [];
+            let OFICIALES_BASE = [];
+            let CAMARAS_BOULEVARD = {};
 
-        function cargarCatalogosPrivadosInpol() {
-            if (!window.CCTVCatalogos) return;
-            const baseInf = window.CCTVCatalogos.getPersonal('inpol_informantes') || [];
-            const baseOfi = window.CCTVCatalogos.getPersonal('inpol_oficiales') || [];
-            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
-                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
-                : [];
-            const seenOfi = new Set(baseOfi.map(o => normStr(String(o).replace(JERARQUIAS_REGEX, ''))));
-            const extraOfi = dir
-                .filter(p => p.esPolicia && !seenOfi.has(p.normNombre))
-                .map(p => {
-                    const rank = /efectivo\s+policial|polic/i.test(p.cargo || '') ? 'Of.' : (p.cargo || 'Of.');
-                    return `${rank} ${p.nombre}`.replace(/\s+/g, ' ').trim();
+            function cargarCatalogosPrivadosInpol() {
+                if (!window.CCTVCatalogos) return;
+                const baseInf = window.CCTVCatalogos.getPersonal('inpol_informantes') || [];
+                const baseOfi = window.CCTVCatalogos.getPersonal('inpol_oficiales') || [];
+                const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                    ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                    : [];
+                const seenOfi = new Set(baseOfi.map(o => normStr(String(o).replace(JERARQUIAS_REGEX, ''))));
+                const extraOfi = dir
+                    .filter(p => p.esPolicia && !seenOfi.has(p.normNombre))
+                    .map(p => {
+                        const rank = /efectivo\s+policial|polic/i.test(p.cargo || '') ? 'Of.' : (p.cargo || 'Of.');
+                        return `${rank} ${p.nombre}`.replace(/\s+/g, ' ').trim();
+                    });
+                OFICIALES_BASE = [...baseOfi, ...extraOfi];
+
+                const seenInf = new Set(baseInf.map(s => normStr(String(s).replace(CARGOS_REGEX, ''))));
+                const extraInf = dir
+                    .filter(p => !p.esPolicia && !seenInf.has(p.normNombre))
+                    .map(p => p.rolAbrev === 'Sup.'
+                        ? `Supervisor de Control Interno ${p.nombre}`
+                        : (p.rolAbrev === 'Enc.' ? `Enc. de Turno ${p.nombre}` : `Asist. de Sala ${p.nombre}`));
+                INFORMANTES_BASE = [...baseInf, ...extraInf];
+                CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
+            }
+            if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosInpol);
+            window.addEventListener('cctv-catalogos-ready', cargarCatalogosPrivadosInpol);
+
+            const JERARQUIAS_REGEX = /^(Of\.?\s*Principal|Of\.?\s*Auxiliar|Of\.?\s*Subinspector|Of\.?|Subof\.?\s*Mayor|Subof\.?\s*Principal|Subof\.?|Sgto\.?\s*Ayte\.?|Sgto\.?\s*1ro\.?|Sgto\.?|Cabo\s*1ro\.?|Cabo|Agte\.?|Comisario|Subcomisario|Sr\.?|Sra\.?|Srta\.?)\s+/i;
+
+            const CARGOS_REGEX = /^(Supervisor(?:a)?\s+de\s+Control\s+Interno|Supervisor(?:a)?\s+de\s+Seguridad|Control\s+Interno|Enc\.?\s+de\s+Turno|Encargado(?:a)?\s+de\s+Turno|Asist\.?\s+de\s+Sala|Asistente\s+de\s+Sala)\s*/i;
+
+            const state = {
+                originalText: '',
+                historial: [],
+                oficialesExtra: [],
+                informantesExtra: [],
+                guardiaActiva: null
+            };
+
+            // Referencias DOM
+            const horaReg = document.getElementById('horaReg');
+            const controlInterno = document.getElementById('controlInterno');
+            const policia = document.getElementById('policia');
+            const policiaSaliente = document.getElementById('policiaSaliente');
+            const bloquePoliciaSaliente = document.getElementById('bloquePoliciaSaliente');
+            const labelPoliciaPrincipal = document.getElementById('labelPoliciaPrincipal');
+            const horaInicio = document.getElementById('horaInicio');
+            const horaFin = document.getElementById('horaFin');
+            const canalAviso = document.getElementById('canalAviso');
+            const funcionPolicial = document.getElementById('funcionPolicial');
+            const salaObjetivo = document.getElementById('salaObjetivo');
+            const camaraVerif = document.getElementById('camaraVerif');
+            const obsExtra = document.getElementById('obsExtra');
+            const badgeOpcionesActivas = document.getElementById('badgeOpcionesActivas');
+            const radiosTipo = document.querySelectorAll('input[name="tipo"]');
+            const btnCopiar = document.getElementById('btnCopiar');
+            const btnRestaurar = document.getElementById('btnRestaurar');
+            const resultado = document.getElementById('resultado');
+            const contenedorTiempos = document.getElementById('contenedorTiempos');
+            const duracionTexto = document.getElementById('duracionTexto');
+            const contadorCaracteres = document.getElementById('contadorCaracteres');
+            const estadoTexto = document.getElementById('estadoTexto');
+            const historialLista = document.getElementById('historialLista');
+            const buscarHistorial = document.getElementById('buscarHistorial');
+            const printTexto = document.getElementById('printTexto');
+            const printFechaHora = document.getElementById('printFechaHora');
+
+            function normStr(s) {
+                return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            }
+
+            function escHtml(s) {
+                return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function formatTime(date) {
+                return date.toLocaleTimeString('es-AR', {
+                    timeZone: 'America/Argentina/Buenos_Aires',
+                    hourCycle: 'h23',
+                    hour: '2-digit',
+                    minute: '2-digit'
                 });
-            OFICIALES_BASE = [...baseOfi, ...extraOfi];
+            }
 
-            const seenInf = new Set(baseInf.map(s => normStr(String(s).replace(CARGOS_REGEX, ''))));
-            const extraInf = dir
-                .filter(p => !p.esPolicia && !seenInf.has(p.normNombre))
-                .map(p => p.rolAbrev === 'Sup.'
-                    ? `Supervisor de Control Interno ${p.nombre}`
-                    : (p.rolAbrev === 'Enc.' ? `Enc. de Turno ${p.nombre}` : `Asist. de Sala ${p.nombre}`));
-            INFORMANTES_BASE = [...baseInf, ...extraInf];
-            CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
-        }
-        if (window.CCTVCatalogos) window.CCTVCatalogos.onReady(cargarCatalogosPrivadosInpol);
-        window.addEventListener('cctv-catalogos-ready', cargarCatalogosPrivadosInpol);
+            function getTipoActual() {
+                return document.querySelector('input[name="tipo"]:checked')?.value || 'ingresa';
+            }
 
-        const JERARQUIAS_REGEX = /^(Of\.?\s*Principal|Of\.?\s*Auxiliar|Of\.?\s*Subinspector|Of\.?|Subof\.?\s*Mayor|Subof\.?\s*Principal|Subof\.?|Sgto\.?\s*Ayte\.?|Sgto\.?\s*1ro\.?|Sgto\.?|Cabo\s*1ro\.?|Cabo|Agte\.?|Comisario|Subcomisario|Sr\.?|Sra\.?|Srta\.?)\s+/i;
+            function setTipoActual(valor) {
+                const r = document.querySelector(`input[name="tipo"][value="${valor}"]`);
+                if (r) r.checked = true;
+                toggleTiempos();
+            }
 
-        const CARGOS_REGEX = /^(Supervisor(?:a)?\s+de\s+Control\s+Interno|Supervisor(?:a)?\s+de\s+Seguridad|Control\s+Interno|Enc\.?\s+de\s+Turno|Encargado(?:a)?\s+de\s+Turno|Asist\.?\s+de\s+Sala|Asistente\s+de\s+Sala)\s*/i;
-
-        const state = {
-            originalText: '',
-            historial: [],
-            oficialesExtra: [],
-            informantesExtra: [],
-            guardiaActiva: null
-        };
-
-        // Referencias DOM
-        const horaReg = document.getElementById('horaReg');
-        const controlInterno = document.getElementById('controlInterno');
-        const policia = document.getElementById('policia');
-        const policiaSaliente = document.getElementById('policiaSaliente');
-        const bloquePoliciaSaliente = document.getElementById('bloquePoliciaSaliente');
-        const labelPoliciaPrincipal = document.getElementById('labelPoliciaPrincipal');
-        const horaInicio = document.getElementById('horaInicio');
-        const horaFin = document.getElementById('horaFin');
-        const canalAviso = document.getElementById('canalAviso');
-        const funcionPolicial = document.getElementById('funcionPolicial');
-        const salaObjetivo = document.getElementById('salaObjetivo');
-        const camaraVerif = document.getElementById('camaraVerif');
-        const obsExtra = document.getElementById('obsExtra');
-        const badgeOpcionesActivas = document.getElementById('badgeOpcionesActivas');
-        const radiosTipo = document.querySelectorAll('input[name="tipo"]');
-        const btnCopiar = document.getElementById('btnCopiar');
-        const btnRestaurar = document.getElementById('btnRestaurar');
-        const resultado = document.getElementById('resultado');
-        const contenedorTiempos = document.getElementById('contenedorTiempos');
-        const duracionTexto = document.getElementById('duracionTexto');
-        const contadorCaracteres = document.getElementById('contadorCaracteres');
-        const estadoTexto = document.getElementById('estadoTexto');
-        const historialLista = document.getElementById('historialLista');
-        const buscarHistorial = document.getElementById('buscarHistorial');
-        const printTexto = document.getElementById('printTexto');
-        const printFechaHora = document.getElementById('printFechaHora');
-
-        function normStr(s) {
-            return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-        }
-
-        function escHtml(s) {
-            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
-
-        function formatTime(date) {
-            return date.toLocaleTimeString('es-AR', {
-                timeZone: 'America/Argentina/Buenos_Aires',
-                hourCycle: 'h23',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        }
-
-        function getTipoActual() {
-            return document.querySelector('input[name="tipo"]:checked')?.value || 'ingresa';
-        }
-
-        function setTipoActual(valor) {
-            const r = document.querySelector(`input[name="tipo"][value="${valor}"]`);
-            if (r) r.checked = true;
-            toggleTiempos();
-        }
-
-        // Autocompletado rápido de 1 letra
-        function configurarDropdown(inputEl, dropdownEl, obtenerOpcionesFn, onRemoveCustomFn) {
-            const render = () => {
-                const q = normStr(inputEl.value);
-                if (!q) {
-                    dropdownEl.classList.add('hidden');
-                    return;
-                }
-                const todas = obtenerOpcionesFn();
-                const matches = todas.filter(item => normStr(item.valor).includes(q) && normStr(item.valor) !== q).slice(0, 12);
-                if (!matches.length) {
-                    dropdownEl.classList.add('hidden');
-                    return;
-                }
-                dropdownEl._matches = matches;
-                dropdownEl.innerHTML = matches.map((m, idx) => `
+            // Autocompletado rápido de 1 letra
+            function configurarDropdown(inputEl, dropdownEl, obtenerOpcionesFn, onRemoveCustomFn) {
+                const render = () => {
+                    const q = normStr(inputEl.value);
+                    if (!q) {
+                        dropdownEl.classList.add('hidden');
+                        return;
+                    }
+                    const todas = obtenerOpcionesFn();
+                    const matches = todas.filter(item => normStr(item.valor).includes(q) && normStr(item.valor) !== q).slice(0, 12);
+                    if (!matches.length) {
+                        dropdownEl.classList.add('hidden');
+                        return;
+                    }
+                    dropdownEl._matches = matches;
+                    dropdownEl.innerHTML = matches.map((m, idx) => `
                     <div class="flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition">
                         <button type="button" onmousedown="event.preventDefault(); window._pickAutocomplete('${dropdownEl.id}', '${inputEl.id}', ${idx})"
                             class="flex-1 text-left px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer truncate">
@@ -614,468 +770,468 @@
                         ` : ''}
                     </div>
                 `).join('');
-                dropdownEl.classList.remove('hidden');
+                    dropdownEl.classList.remove('hidden');
+                };
+
+                inputEl.addEventListener('input', render);
+                inputEl.addEventListener('focus', render);
+                inputEl.addEventListener('blur', () => {
+                    setTimeout(() => dropdownEl.classList.add('hidden'), 150);
+                });
+            }
+
+            window._pickAutocomplete = function (dropdownId, inputId, idx) {
+                const dd = document.getElementById(dropdownId);
+                const inp = document.getElementById(inputId);
+                const item = dd?._matches?.[idx];
+                if (!inp || !item) return;
+                inp.value = item.valor;
+                dd.classList.add('hidden');
+                guardarConfiguracion();
+                generarTexto();
             };
 
-            inputEl.addEventListener('input', render);
-            inputEl.addEventListener('focus', render);
-            inputEl.addEventListener('blur', () => {
-                setTimeout(() => dropdownEl.classList.add('hidden'), 150);
-            });
-        }
+            window._removeAutocomplete = function (inputId, valor) {
+                if (inputId === 'controlInterno') {
+                    state.informantesExtra = state.informantesExtra.filter(v => v !== valor);
+                    localStorage.setItem(CONFIG.informantesKey, JSON.stringify(state.informantesExtra));
+                } else {
+                    state.oficialesExtra = state.oficialesExtra.filter(v => v !== valor);
+                    localStorage.setItem(CONFIG.oficialesKey, JSON.stringify(state.oficialesExtra));
+                }
+                const inp = document.getElementById(inputId);
+                if (inp) inp.dispatchEvent(new Event('input'));
+            };
 
-        window._pickAutocomplete = function (dropdownId, inputId, idx) {
-            const dd = document.getElementById(dropdownId);
-            const inp = document.getElementById(inputId);
-            const item = dd?._matches?.[idx];
-            if (!inp || !item) return;
-            inp.value = item.valor;
-            dd.classList.add('hidden');
-            guardarConfiguracion();
-            generarTexto();
-        };
+            function obtenerListaInformantes() {
+                const vistos = new Set();
+                const res = [];
+                state.informantesExtra.forEach(v => {
+                    const k = normStr(v);
+                    if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: true }); }
+                });
+                INFORMANTES_BASE.forEach(v => {
+                    const k = normStr(v);
+                    if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: false }); }
+                });
+                return res;
+            }
 
-        window._removeAutocomplete = function (inputId, valor) {
-            if (inputId === 'controlInterno') {
-                state.informantesExtra = state.informantesExtra.filter(v => v !== valor);
-                localStorage.setItem(CONFIG.informantesKey, JSON.stringify(state.informantesExtra));
-            } else {
-                state.oficialesExtra = state.oficialesExtra.filter(v => v !== valor);
+            function obtenerListaOficiales() {
+                const vistos = new Set();
+                const res = [];
+                state.oficialesExtra.forEach(v => {
+                    const k = normStr(v);
+                    if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: true }); }
+                });
+                OFICIALES_BASE.forEach(v => {
+                    const k = normStr(v);
+                    if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: false }); }
+                });
+                return res;
+            }
+
+            function recordarPersonasFrecuentes() {
+                const inf = controlInterno.value.trim();
+                if (inf.length >= 5 && !INFORMANTES_BASE.some(b => normStr(b) === normStr(inf))) {
+                    state.informantesExtra = [inf, ...state.informantesExtra.filter(x => normStr(x) !== normStr(inf))].slice(0, 25);
+                    localStorage.setItem(CONFIG.informantesKey, JSON.stringify(state.informantesExtra));
+                }
+                [policia.value.trim(), policiaSaliente.value.trim()].forEach(of => {
+                    if (of.length >= 4 && !OFICIALES_BASE.some(b => normStr(b) === normStr(of))) {
+                        state.oficialesExtra = [of, ...state.oficialesExtra.filter(x => normStr(x) !== normStr(of))].slice(0, 30);
+                    }
+                });
                 localStorage.setItem(CONFIG.oficialesKey, JSON.stringify(state.oficialesExtra));
             }
-            const inp = document.getElementById(inputId);
-            if (inp) inp.dispatchEvent(new Event('input'));
-        };
 
-        function obtenerListaInformantes() {
-            const vistos = new Set();
-            const res = [];
-            state.informantesExtra.forEach(v => {
-                const k = normStr(v);
-                if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: true }); }
-            });
-            INFORMANTES_BASE.forEach(v => {
-                const k = normStr(v);
-                if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: false }); }
-            });
-            return res;
-        }
+            // Acciones rápidas de formulario
+            window.ponerHoraActual = function (id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.value = formatTime(new Date());
+                guardarConfiguracion();
+                calcularDuracion();
+                generarTexto();
+            };
 
-        function obtenerListaOficiales() {
-            const vistos = new Set();
-            const res = [];
-            state.oficialesExtra.forEach(v => {
-                const k = normStr(v);
-                if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: true }); }
-            });
-            OFICIALES_BASE.forEach(v => {
-                const k = normStr(v);
-                if (k && !vistos.has(k)) { vistos.add(k); res.push({ valor: v, custom: false }); }
-            });
-            return res;
-        }
+            window.limpiarCampo = function (id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.value = '';
+                el.focus();
+                guardarConfiguracion();
+                generarTexto();
+            };
 
-        function recordarPersonasFrecuentes() {
-            const inf = controlInterno.value.trim();
-            if (inf.length >= 5 && !INFORMANTES_BASE.some(b => normStr(b) === normStr(inf))) {
-                state.informantesExtra = [inf, ...state.informantesExtra.filter(x => normStr(x) !== normStr(inf))].slice(0, 25);
-                localStorage.setItem(CONFIG.informantesKey, JSON.stringify(state.informantesExtra));
-            }
-            [policia.value.trim(), policiaSaliente.value.trim()].forEach(of => {
-                if (of.length >= 4 && !OFICIALES_BASE.some(b => normStr(b) === normStr(of))) {
-                    state.oficialesExtra = [of, ...state.oficialesExtra.filter(x => normStr(x) !== normStr(of))].slice(0, 30);
-                }
-            });
-            localStorage.setItem(CONFIG.oficialesKey, JSON.stringify(state.oficialesExtra));
-        }
-
-        // Acciones rápidas de formulario
-        window.ponerHoraActual = function (id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.value = formatTime(new Date());
-            guardarConfiguracion();
-            calcularDuracion();
-            generarTexto();
-        };
-
-        window.limpiarCampo = function (id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.value = '';
-            el.focus();
-            guardarConfiguracion();
-            generarTexto();
-        };
-
-        window.aplicarJerarquia = function (jerarquia) {
-            const actual = policia.value.trim();
-            const sinJerarquia = actual.replace(JERARQUIAS_REGEX, '').trim();
-            policia.value = sinJerarquia ? `${jerarquia} ${sinJerarquia}` : `${jerarquia} `;
-            policia.focus();
-            const len = policia.value.length;
-            policia.setSelectionRange(len, len);
-            guardarConfiguracion();
-            generarTexto();
-        };
-
-        window.aplicarCargoInformante = function (cargo) {
-            const actual = controlInterno.value.trim();
-            const sinCargo = actual.replace(CARGOS_REGEX, '').trim();
-            controlInterno.value = sinCargo ? `${cargo} ${sinCargo}` : `${cargo} `;
-            controlInterno.focus();
-            const len = controlInterno.value.length;
-            controlInterno.setSelectionRange(len, len);
-            guardarConfiguracion();
-            generarTexto();
-        };
-
-        window.igualarInicioALlamada = function () {
-            if (horaReg.value) {
-                horaInicio.value = horaReg.value;
-                sumarHorasServicio(8);
-            }
-        };
-
-        window.redondearInicio = function () {
-            const base = horaInicio.value || horaReg.value || formatTime(new Date());
-            const [h, m] = base.split(':').map(Number);
-            let total = h * 60 + m;
-            total = Math.round(total / 30) * 30;
-            total = ((total % 1440) + 1440) % 1440;
-            const nh = String(Math.floor(total / 60)).padStart(2, '0');
-            const nm = String(total % 60).padStart(2, '0');
-            horaInicio.value = `${nh}:${nm}`;
-            sumarHorasServicio(8);
-        };
-
-        window.sumarHorasServicio = function (horas) {
-            if (!horaInicio.value) horaInicio.value = horaReg.value || formatTime(new Date());
-            const [h, m] = horaInicio.value.split(':').map(Number);
-            const finMin = (h * 60 + m + horas * 60) % 1440;
-            horaFin.value = `${String(Math.floor(finMin / 60)).padStart(2, '0')}:${String(finMin % 60).padStart(2, '0')}`;
-            calcularDuracion();
-            guardarConfiguracion();
-            generarTexto();
-        };
-
-        window.aplicarTurnoFijo = function (inicio, fin) {
-            horaInicio.value = inicio;
-            horaFin.value = fin;
-            calcularDuracion();
-            guardarConfiguracion();
-            generarTexto();
-        };
-
-        // Guardia Policial Activa
-        function cargarGuardiaActiva() {
-            try {
-                state.guardiaActiva = JSON.parse(localStorage.getItem(CONFIG.guardiaKey) || 'null');
-            } catch (e) {
-                state.guardiaActiva = null;
-            }
-            renderizarGuardiaActiva();
-        }
-
-        function actualizarGuardiaAlRegistrar() {
-            const tipo = getTipoActual();
-            const nombrePol = policia.value.trim();
-            if ((tipo === 'ingresa' || tipo === 'relevo') && nombrePol) {
-                state.guardiaActiva = {
-                    policia: nombrePol,
-                    horaInicio: horaInicio.value || horaReg.value || '00:00',
-                    horaFin: horaFin.value || '00:00',
-                    controlInterno: controlInterno.value.trim(),
-                    funcion: funcionPolicial.value,
-                    sala: salaObjetivo.value,
-                    fechaISO: new Date().toISOString()
-                };
-                localStorage.setItem(CONFIG.guardiaKey, JSON.stringify(state.guardiaActiva));
-            } else if (tipo === 'retira' && state.guardiaActiva) {
-                if (!nombrePol || normStr(nombrePol) === normStr(state.guardiaActiva.policia)) {
-                    state.guardiaActiva = null;
-                    localStorage.removeItem(CONFIG.guardiaKey);
-                }
-            }
-            renderizarGuardiaActiva();
-        }
-
-        function renderizarGuardiaActiva() {
-            const banner = document.getElementById('bannerGuardiaActiva');
-            if (!state.guardiaActiva || !state.guardiaActiva.policia) {
-                banner.classList.add('hidden');
-                return;
-            }
-            const g = state.guardiaActiva;
-            document.getElementById('guardiaNombre').textContent = g.policia;
-            const extraSala = g.sala ? ` · ${g.sala}` : '';
-            document.getElementById('guardiaDetalle').textContent = `Servicio ${g.horaInicio} a ${g.horaFin} Hs. (${g.funcion || 'Control Interno'}${extraSala})`;
-
-            // Calcular estado horario respecto a hora actual
-            const chip = document.getElementById('guardiaEstadoChip');
-            const ahora = formatTime(new Date());
-            const [ah, am] = ahora.split(':').map(Number);
-            const [ih, im] = (g.horaInicio || '00:00').split(':').map(Number);
-            const [fh, fm] = (g.horaFin || '00:00').split(':').map(Number);
-            let minAhora = ah * 60 + am;
-            let minIni = ih * 60 + im;
-            let minFin = fh * 60 + fm;
-            if (minFin <= minIni) {
-                minFin += 1440;
-                if (minAhora < minIni) minAhora += 1440;
-            }
-            const rest = minFin - minAhora;
-            if (rest > 0 && rest <= 960) {
-                const rh = Math.floor(rest / 60);
-                const rm = rest % 60;
-                chip.textContent = rh > 0 ? `Restan ${rh}h ${String(rm).padStart(2, '0')}m` : `Finaliza en ${rm}m`;
-            } else {
-                chip.textContent = `Turno ${g.horaInicio}–${g.horaFin}`;
-            }
-
-            banner.classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons({ nodes: [banner] });
-        }
-
-        window.prepararDesdeGuardia = function (modo) {
-            if (!state.guardiaActiva) return;
-            const g = state.guardiaActiva;
-            horaReg.value = formatTime(new Date());
-            if (g.controlInterno && !controlInterno.value.trim()) {
-                controlInterno.value = g.controlInterno;
-            }
-            if (modo === 'retira') {
-                setTipoActual('retira');
-                policia.value = g.policia;
-                showToast('Egreso cargado desde efectivo en servicio', 'info');
-            } else if (modo === 'relevo') {
-                setTipoActual('relevo');
-                policiaSaliente.value = g.policia;
-                policia.value = '';
-                horaInicio.value = g.horaFin || horaReg.value;
-                sumarHorasServicio(8);
+            window.aplicarJerarquia = function (jerarquia) {
+                const actual = policia.value.trim();
+                const sinJerarquia = actual.replace(JERARQUIAS_REGEX, '').trim();
+                policia.value = sinJerarquia ? `${jerarquia} ${sinJerarquia}` : `${jerarquia} `;
                 policia.focus();
-                showToast('Saliente cargado. Ingrese el policía entrante', 'info');
-            }
-            guardarConfiguracion();
-            generarTexto();
-        };
-
-        window.descartarGuardiaActiva = function () {
-            state.guardiaActiva = null;
-            localStorage.removeItem(CONFIG.guardiaKey);
-            renderizarGuardiaActiva();
-        };
-
-        // Autoselección de cámara Casino Boulevard al escribir 3 dígitos
-        function procesarInputCamara() {
-            const val = camaraVerif.value.trim();
-            if (/^\d{3}$/.test(val) && CAMARAS_BOULEVARD[val]) {
-                camaraVerif.value = `${val} - ${CAMARAS_BOULEVARD[val]}`;
-            }
-            guardarConfiguracion();
-            generarTexto();
-        }
-
-        // Configuración y Autoguardado
-        function cargarConfiguracion() {
-            try {
-                state.oficialesExtra = JSON.parse(localStorage.getItem(CONFIG.oficialesKey) || '[]');
-                state.informantesExtra = JSON.parse(localStorage.getItem(CONFIG.informantesKey) || '[]');
-            } catch (e) {
-                state.oficialesExtra = [];
-                state.informantesExtra = [];
-            }
-
-            let config = {};
-            try {
-                config = JSON.parse(localStorage.getItem(CONFIG.autoSaveKey) || localStorage.getItem(CONFIG.legacyAutoSaveKey) || '{}');
-            } catch (e) {}
-
-            if (config.controlInterno) controlInterno.value = config.controlInterno;
-            if (config.policia) policia.value = config.policia;
-            if (config.policiaSaliente) policiaSaliente.value = config.policiaSaliente;
-            if (config.horaReg) horaReg.value = config.horaReg;
-            if (config.horaInicio) horaInicio.value = config.horaInicio;
-            if (config.horaFin) horaFin.value = config.horaFin;
-            if (config.canalAviso) canalAviso.value = config.canalAviso;
-            if (config.funcionPolicial) funcionPolicial.value = config.funcionPolicial;
-            if (config.salaObjetivo !== undefined) salaObjetivo.value = config.salaObjetivo;
-            if (config.camaraVerif) camaraVerif.value = config.camaraVerif;
-            if (config.obsExtra) obsExtra.value = config.obsExtra;
-            if (config.tipo) setTipoActual(config.tipo);
-        }
-
-        function guardarConfiguracion() {
-            const config = {
-                tipo: getTipoActual(),
-                horaReg: horaReg.value,
-                controlInterno: controlInterno.value,
-                policia: policia.value,
-                policiaSaliente: policiaSaliente.value,
-                horaInicio: horaInicio.value,
-                horaFin: horaFin.value,
-                canalAviso: canalAviso.value,
-                funcionPolicial: funcionPolicial.value,
-                salaObjetivo: salaObjetivo.value,
-                camaraVerif: camaraVerif.value,
-                obsExtra: obsExtra.value
-            };
-            localStorage.setItem(CONFIG.autoSaveKey, JSON.stringify(config));
-            actualizarIndicadorOpciones();
-        }
-
-        function actualizarIndicadorOpciones() {
-            const activas = canalAviso.value !== 'recibe llamada de' ||
-                funcionPolicial.value !== 'Control Interno' ||
-                Boolean(salaObjetivo.value) ||
-                Boolean(camaraVerif.value.trim()) ||
-                Boolean(obsExtra.value.trim());
-            badgeOpcionesActivas.classList.toggle('hidden', !activas);
-        }
-
-        // Mostrar / ocultar bloques según Ingreso, Egreso o Relevo
-        function toggleTiempos() {
-            const tipo = getTipoActual();
-            if (tipo === 'ingresa') {
-                contenedorTiempos.classList.remove('hidden');
-                bloquePoliciaSaliente.classList.add('hidden');
-                labelPoliciaPrincipal.textContent = '👮 Jerarquía / Trato y Nombre del Policía';
-            } else if (tipo === 'retira') {
-                contenedorTiempos.classList.add('hidden');
-                bloquePoliciaSaliente.classList.add('hidden');
-                labelPoliciaPrincipal.textContent = '👮 Efectivo Policial que se Retira';
-            } else {
-                contenedorTiempos.classList.remove('hidden');
-                bloquePoliciaSaliente.classList.remove('hidden');
-                labelPoliciaPrincipal.textContent = '⬆ Efectivo Policial que Ingresa (Relevo Entrante)';
-            }
-            calcularDuracion();
-        }
-
-        function calcularDuracion() {
-            if (!horaInicio.value || !horaFin.value) {
-                duracionTexto.textContent = '';
-                return;
-            }
-            const [h1, m1] = horaInicio.value.split(':').map(Number);
-            const [h2, m2] = horaFin.value.split(':').map(Number);
-            let t1 = h1 * 60 + m1;
-            let t2 = h2 * 60 + m2;
-            const cruzaDia = t2 <= t1;
-            if (cruzaDia) t2 += 1440;
-            const diff = t2 - t1;
-            const horas = Math.floor(diff / 60);
-            const mins = diff % 60;
-            duracionTexto.textContent = `${horas}h ${String(mins).padStart(2, '0')}m${cruzaDia && diff < 1440 ? ' · día sig.' : ''}`;
-        }
-
-        // Generador principal de texto CCTV
-        function generarTexto() {
-            const valHoraReg = horaReg.value || '00:00';
-            const valControlInterno = controlInterno.value.trim() || '__________';
-            const valPolicia = policia.value.trim() || '__________';
-            const valSaliente = policiaSaliente.value.trim() || '__________';
-            const tipo = getTipoActual();
-
-            const via = canalAviso.value || 'recibe llamada de';
-            const funcion = funcionPolicial.value || 'Control Interno';
-            const sala = salaObjetivo.value ? ` (${salaObjetivo.value})` : '';
-            const cam = camaraVerif.value.trim() ? `, verificado por cámara ${camaraVerif.value.trim()}` : '';
-            const obsRaw = obsExtra.value.trim().replace(/\.+-?$/, '');
-            const obs = obsRaw ? ` (${obsRaw})` : '';
-
-            let texto = `A las ${valHoraReg} Hs. CCTV ${via} ${valControlInterno}${sala}, informando que `;
-
-            if (tipo === 'ingresa') {
-                const valHoraInicio = horaInicio.value || '00:00';
-                const valHoraFin = horaFin.value || '00:00';
-                texto += `ingresa Adicional de la Policía ${valPolicia}, el cual prestará servicio como ${funcion} desde las horas ${valHoraInicio} hasta las horas ${valHoraFin}${cam}${obs}.-`;
-            } else if (tipo === 'retira') {
-                texto += `se retira Adicional de la Policía ${valPolicia}${cam}${obs}.-`;
-            } else {
-                const valHoraInicio = horaInicio.value || '00:00';
-                const valHoraFin = horaFin.value || '00:00';
-                texto += `se retira Adicional de la Policía ${valSaliente} e ingresa en su relevo Adicional de la Policía ${valPolicia}, el cual prestará servicio como ${funcion} desde las horas ${valHoraInicio} hasta las horas ${valHoraFin}${cam}${obs}.-`;
-            }
-
-            resultado.value = texto;
-            state.originalText = texto;
-            sincronizarImpresion();
-            actualizarEstadoTexto();
-        }
-
-        function sincronizarImpresion() {
-            printTexto.textContent = resultado.value;
-            printFechaHora.textContent = new Date().toLocaleString('es-AR');
-        }
-
-        function actualizarEstadoTexto() {
-            const length = resultado.value.length;
-            contadorCaracteres.textContent = `${length} caracteres`;
-            estadoTexto.classList.toggle('hidden', length === 0);
-            sincronizarImpresion();
-        }
-
-        // Historial
-        function cargarHistorial() {
-            try {
-                state.historial = JSON.parse(localStorage.getItem(CONFIG.storagePrefix + 'historial') || '[]');
-            } catch (e) {
-                state.historial = [];
-            }
-            renderizarHistorial();
-            actualizarContadores();
-        }
-
-        function guardarEnHistorial(texto) {
-            if (state.historial.length > 0 && state.historial[0].texto === texto) {
-                return;
-            }
-            const tipo = getTipoActual();
-            const registro = {
-                texto,
-                fecha: new Date().toISOString(),
-                tipo,
-                horaReg: horaReg.value || formatTime(new Date()),
-                policia: tipo === 'relevo'
-                    ? `${policiaSaliente.value.trim() || '?'} ➔ ${policia.value.trim() || '?'}`
-                    : (policia.value.trim() || 'Sin especificar'),
-                controlInterno: controlInterno.value.trim() || '',
-                horarioServicio: (tipo === 'ingresa' || tipo === 'relevo') ? `${horaInicio.value || ''}-${horaFin.value || ''}` : ''
+                const len = policia.value.length;
+                policia.setSelectionRange(len, len);
+                guardarConfiguracion();
+                generarTexto();
             };
 
-            state.historial.unshift(registro);
-            state.historial = state.historial.slice(0, CONFIG.maxHistorialItems);
-            localStorage.setItem(CONFIG.storagePrefix + 'historial', JSON.stringify(state.historial));
-            renderizarHistorial();
-            actualizarContadores();
-        }
-
-        window.renderizarHistorial = function () {
-            const filtro = normStr(buscarHistorial?.value || '');
-            const items = state.historial
-                .map((item, index) => ({ item, index }))
-                .filter(({ item }) => {
-                    if (!filtro) return true;
-                    return normStr(`${item.policia || ''} ${item.controlInterno || ''} ${item.horaReg || ''} ${item.texto || ''}`).includes(filtro);
-                });
-
-            if (items.length === 0) {
-                historialLista.innerHTML = `<p class="text-slate-400 text-center py-4">${state.historial.length ? 'Sin coincidencias para el filtro' : 'Sin registros anteriores'}</p>`;
-                return;
-            }
-
-            const badgePorTipo = {
-                ingresa: '<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-[10px]">⬆ INGRESO</span>',
-                retira: '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold text-[10px]">⬇ EGRESO</span>',
-                relevo: '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold text-[10px]">🔄 RELEVO</span>'
+            window.aplicarCargoInformante = function (cargo) {
+                const actual = controlInterno.value.trim();
+                const sinCargo = actual.replace(CARGOS_REGEX, '').trim();
+                controlInterno.value = sinCargo ? `${cargo} ${sinCargo}` : `${cargo} `;
+                controlInterno.focus();
+                const len = controlInterno.value.length;
+                controlInterno.setSelectionRange(len, len);
+                guardarConfiguracion();
+                generarTexto();
             };
 
-            historialLista.innerHTML = items.map(({ item, index }) => {
-                const resumenPol = item.policia || extraerPoliciaDeTexto(item.texto);
-                const fechaCorta = new Date(item.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
-                return `
+            window.igualarInicioALlamada = function () {
+                if (horaReg.value) {
+                    horaInicio.value = horaReg.value;
+                    sumarHorasServicio(8);
+                }
+            };
+
+            window.redondearInicio = function () {
+                const base = horaInicio.value || horaReg.value || formatTime(new Date());
+                const [h, m] = base.split(':').map(Number);
+                let total = h * 60 + m;
+                total = Math.round(total / 30) * 30;
+                total = ((total % 1440) + 1440) % 1440;
+                const nh = String(Math.floor(total / 60)).padStart(2, '0');
+                const nm = String(total % 60).padStart(2, '0');
+                horaInicio.value = `${nh}:${nm}`;
+                sumarHorasServicio(8);
+            };
+
+            window.sumarHorasServicio = function (horas) {
+                if (!horaInicio.value) horaInicio.value = horaReg.value || formatTime(new Date());
+                const [h, m] = horaInicio.value.split(':').map(Number);
+                const finMin = (h * 60 + m + horas * 60) % 1440;
+                horaFin.value = `${String(Math.floor(finMin / 60)).padStart(2, '0')}:${String(finMin % 60).padStart(2, '0')}`;
+                calcularDuracion();
+                guardarConfiguracion();
+                generarTexto();
+            };
+
+            window.aplicarTurnoFijo = function (inicio, fin) {
+                horaInicio.value = inicio;
+                horaFin.value = fin;
+                calcularDuracion();
+                guardarConfiguracion();
+                generarTexto();
+            };
+
+            // Guardia Policial Activa
+            function cargarGuardiaActiva() {
+                try {
+                    state.guardiaActiva = JSON.parse(localStorage.getItem(CONFIG.guardiaKey) || 'null');
+                } catch (e) {
+                    state.guardiaActiva = null;
+                }
+                renderizarGuardiaActiva();
+            }
+
+            function actualizarGuardiaAlRegistrar() {
+                const tipo = getTipoActual();
+                const nombrePol = policia.value.trim();
+                if ((tipo === 'ingresa' || tipo === 'relevo') && nombrePol) {
+                    state.guardiaActiva = {
+                        policia: nombrePol,
+                        horaInicio: horaInicio.value || horaReg.value || '00:00',
+                        horaFin: horaFin.value || '00:00',
+                        controlInterno: controlInterno.value.trim(),
+                        funcion: funcionPolicial.value,
+                        sala: salaObjetivo.value,
+                        fechaISO: new Date().toISOString()
+                    };
+                    localStorage.setItem(CONFIG.guardiaKey, JSON.stringify(state.guardiaActiva));
+                } else if (tipo === 'retira' && state.guardiaActiva) {
+                    if (!nombrePol || normStr(nombrePol) === normStr(state.guardiaActiva.policia)) {
+                        state.guardiaActiva = null;
+                        localStorage.removeItem(CONFIG.guardiaKey);
+                    }
+                }
+                renderizarGuardiaActiva();
+            }
+
+            function renderizarGuardiaActiva() {
+                const banner = document.getElementById('bannerGuardiaActiva');
+                if (!state.guardiaActiva || !state.guardiaActiva.policia) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                const g = state.guardiaActiva;
+                document.getElementById('guardiaNombre').textContent = g.policia;
+                const extraSala = g.sala ? ` · ${g.sala}` : '';
+                document.getElementById('guardiaDetalle').textContent = `Servicio ${g.horaInicio} a ${g.horaFin} Hs. (${g.funcion || 'Control Interno'}${extraSala})`;
+
+                // Calcular estado horario respecto a hora actual
+                const chip = document.getElementById('guardiaEstadoChip');
+                const ahora = formatTime(new Date());
+                const [ah, am] = ahora.split(':').map(Number);
+                const [ih, im] = (g.horaInicio || '00:00').split(':').map(Number);
+                const [fh, fm] = (g.horaFin || '00:00').split(':').map(Number);
+                let minAhora = ah * 60 + am;
+                let minIni = ih * 60 + im;
+                let minFin = fh * 60 + fm;
+                if (minFin <= minIni) {
+                    minFin += 1440;
+                    if (minAhora < minIni) minAhora += 1440;
+                }
+                const rest = minFin - minAhora;
+                if (rest > 0 && rest <= 960) {
+                    const rh = Math.floor(rest / 60);
+                    const rm = rest % 60;
+                    chip.textContent = rh > 0 ? `Restan ${rh}h ${String(rm).padStart(2, '0')}m` : `Finaliza en ${rm}m`;
+                } else {
+                    chip.textContent = `Turno ${g.horaInicio}–${g.horaFin}`;
+                }
+
+                banner.classList.remove('hidden');
+                if (window.lucide) window.lucide.createIcons({ nodes: [banner] });
+            }
+
+            window.prepararDesdeGuardia = function (modo) {
+                if (!state.guardiaActiva) return;
+                const g = state.guardiaActiva;
+                horaReg.value = formatTime(new Date());
+                if (g.controlInterno && !controlInterno.value.trim()) {
+                    controlInterno.value = g.controlInterno;
+                }
+                if (modo === 'retira') {
+                    setTipoActual('retira');
+                    policia.value = g.policia;
+                    showToast('Egreso cargado desde efectivo en servicio', 'info');
+                } else if (modo === 'relevo') {
+                    setTipoActual('relevo');
+                    policiaSaliente.value = g.policia;
+                    policia.value = '';
+                    horaInicio.value = g.horaFin || horaReg.value;
+                    sumarHorasServicio(8);
+                    policia.focus();
+                    showToast('Saliente cargado. Ingrese el policía entrante', 'info');
+                }
+                guardarConfiguracion();
+                generarTexto();
+            };
+
+            window.descartarGuardiaActiva = function () {
+                state.guardiaActiva = null;
+                localStorage.removeItem(CONFIG.guardiaKey);
+                renderizarGuardiaActiva();
+            };
+
+            // Autoselección de cámara Casino Boulevard al escribir 3 dígitos
+            function procesarInputCamara() {
+                const val = camaraVerif.value.trim();
+                if (/^\d{3}$/.test(val) && CAMARAS_BOULEVARD[val]) {
+                    camaraVerif.value = `${val} - ${CAMARAS_BOULEVARD[val]}`;
+                }
+                guardarConfiguracion();
+                generarTexto();
+            }
+
+            // Configuración y Autoguardado
+            function cargarConfiguracion() {
+                try {
+                    state.oficialesExtra = JSON.parse(localStorage.getItem(CONFIG.oficialesKey) || '[]');
+                    state.informantesExtra = JSON.parse(localStorage.getItem(CONFIG.informantesKey) || '[]');
+                } catch (e) {
+                    state.oficialesExtra = [];
+                    state.informantesExtra = [];
+                }
+
+                let config = {};
+                try {
+                    config = JSON.parse(localStorage.getItem(CONFIG.autoSaveKey) || localStorage.getItem(CONFIG.legacyAutoSaveKey) || '{}');
+                } catch (e) { }
+
+                if (config.controlInterno) controlInterno.value = config.controlInterno;
+                if (config.policia) policia.value = config.policia;
+                if (config.policiaSaliente) policiaSaliente.value = config.policiaSaliente;
+                if (config.horaReg) horaReg.value = config.horaReg;
+                if (config.horaInicio) horaInicio.value = config.horaInicio;
+                if (config.horaFin) horaFin.value = config.horaFin;
+                if (config.canalAviso) canalAviso.value = config.canalAviso;
+                if (config.funcionPolicial) funcionPolicial.value = config.funcionPolicial;
+                if (config.salaObjetivo !== undefined) salaObjetivo.value = config.salaObjetivo;
+                if (config.camaraVerif) camaraVerif.value = config.camaraVerif;
+                if (config.obsExtra) obsExtra.value = config.obsExtra;
+                if (config.tipo) setTipoActual(config.tipo);
+            }
+
+            function guardarConfiguracion() {
+                const config = {
+                    tipo: getTipoActual(),
+                    horaReg: horaReg.value,
+                    controlInterno: controlInterno.value,
+                    policia: policia.value,
+                    policiaSaliente: policiaSaliente.value,
+                    horaInicio: horaInicio.value,
+                    horaFin: horaFin.value,
+                    canalAviso: canalAviso.value,
+                    funcionPolicial: funcionPolicial.value,
+                    salaObjetivo: salaObjetivo.value,
+                    camaraVerif: camaraVerif.value,
+                    obsExtra: obsExtra.value
+                };
+                localStorage.setItem(CONFIG.autoSaveKey, JSON.stringify(config));
+                actualizarIndicadorOpciones();
+            }
+
+            function actualizarIndicadorOpciones() {
+                const activas = canalAviso.value !== 'recibe llamada de' ||
+                    funcionPolicial.value !== 'Control Interno' ||
+                    Boolean(salaObjetivo.value) ||
+                    Boolean(camaraVerif.value.trim()) ||
+                    Boolean(obsExtra.value.trim());
+                badgeOpcionesActivas.classList.toggle('hidden', !activas);
+            }
+
+            // Mostrar / ocultar bloques según Ingreso, Egreso o Relevo
+            function toggleTiempos() {
+                const tipo = getTipoActual();
+                if (tipo === 'ingresa') {
+                    contenedorTiempos.classList.remove('hidden');
+                    bloquePoliciaSaliente.classList.add('hidden');
+                    labelPoliciaPrincipal.textContent = '👮 Jerarquía / Trato y Nombre del Policía';
+                } else if (tipo === 'retira') {
+                    contenedorTiempos.classList.add('hidden');
+                    bloquePoliciaSaliente.classList.add('hidden');
+                    labelPoliciaPrincipal.textContent = '👮 Efectivo Policial que se Retira';
+                } else {
+                    contenedorTiempos.classList.remove('hidden');
+                    bloquePoliciaSaliente.classList.remove('hidden');
+                    labelPoliciaPrincipal.textContent = '⬆ Efectivo Policial que Ingresa (Relevo Entrante)';
+                }
+                calcularDuracion();
+            }
+
+            function calcularDuracion() {
+                if (!horaInicio.value || !horaFin.value) {
+                    duracionTexto.textContent = '';
+                    return;
+                }
+                const [h1, m1] = horaInicio.value.split(':').map(Number);
+                const [h2, m2] = horaFin.value.split(':').map(Number);
+                let t1 = h1 * 60 + m1;
+                let t2 = h2 * 60 + m2;
+                const cruzaDia = t2 <= t1;
+                if (cruzaDia) t2 += 1440;
+                const diff = t2 - t1;
+                const horas = Math.floor(diff / 60);
+                const mins = diff % 60;
+                duracionTexto.textContent = `${horas}h ${String(mins).padStart(2, '0')}m${cruzaDia && diff < 1440 ? ' · día sig.' : ''}`;
+            }
+
+            // Generador principal de texto CCTV
+            function generarTexto() {
+                const valHoraReg = horaReg.value || '00:00';
+                const valControlInterno = controlInterno.value.trim() || '__________';
+                const valPolicia = policia.value.trim() || '__________';
+                const valSaliente = policiaSaliente.value.trim() || '__________';
+                const tipo = getTipoActual();
+
+                const via = canalAviso.value || 'recibe llamada de';
+                const funcion = funcionPolicial.value || 'Control Interno';
+                const sala = salaObjetivo.value ? ` (${salaObjetivo.value})` : '';
+                const cam = camaraVerif.value.trim() ? `, verificado por cámara ${camaraVerif.value.trim()}` : '';
+                const obsRaw = obsExtra.value.trim().replace(/\.+-?$/, '');
+                const obs = obsRaw ? ` (${obsRaw})` : '';
+
+                let texto = `A las ${valHoraReg} Hs. CCTV ${via} ${valControlInterno}${sala}, informando que `;
+
+                if (tipo === 'ingresa') {
+                    const valHoraInicio = horaInicio.value || '00:00';
+                    const valHoraFin = horaFin.value || '00:00';
+                    texto += `ingresa Adicional de la Policía ${valPolicia}, el cual prestará servicio como ${funcion} desde las horas ${valHoraInicio} hasta las horas ${valHoraFin}${cam}${obs}.-`;
+                } else if (tipo === 'retira') {
+                    texto += `se retira Adicional de la Policía ${valPolicia}${cam}${obs}.-`;
+                } else {
+                    const valHoraInicio = horaInicio.value || '00:00';
+                    const valHoraFin = horaFin.value || '00:00';
+                    texto += `se retira Adicional de la Policía ${valSaliente} e ingresa en su relevo Adicional de la Policía ${valPolicia}, el cual prestará servicio como ${funcion} desde las horas ${valHoraInicio} hasta las horas ${valHoraFin}${cam}${obs}.-`;
+                }
+
+                resultado.value = texto;
+                state.originalText = texto;
+                sincronizarImpresion();
+                actualizarEstadoTexto();
+            }
+
+            function sincronizarImpresion() {
+                printTexto.textContent = resultado.value;
+                printFechaHora.textContent = new Date().toLocaleString('es-AR');
+            }
+
+            function actualizarEstadoTexto() {
+                const length = resultado.value.length;
+                contadorCaracteres.textContent = `${length} caracteres`;
+                estadoTexto.classList.toggle('hidden', length === 0);
+                sincronizarImpresion();
+            }
+
+            // Historial
+            function cargarHistorial() {
+                try {
+                    state.historial = JSON.parse(localStorage.getItem(CONFIG.storagePrefix + 'historial') || '[]');
+                } catch (e) {
+                    state.historial = [];
+                }
+                renderizarHistorial();
+                actualizarContadores();
+            }
+
+            function guardarEnHistorial(texto) {
+                if (state.historial.length > 0 && state.historial[0].texto === texto) {
+                    return;
+                }
+                const tipo = getTipoActual();
+                const registro = {
+                    texto,
+                    fecha: new Date().toISOString(),
+                    tipo,
+                    horaReg: horaReg.value || formatTime(new Date()),
+                    policia: tipo === 'relevo'
+                        ? `${policiaSaliente.value.trim() || '?'} ➔ ${policia.value.trim() || '?'}`
+                        : (policia.value.trim() || 'Sin especificar'),
+                    controlInterno: controlInterno.value.trim() || '',
+                    horarioServicio: (tipo === 'ingresa' || tipo === 'relevo') ? `${horaInicio.value || ''}-${horaFin.value || ''}` : ''
+                };
+
+                state.historial.unshift(registro);
+                state.historial = state.historial.slice(0, CONFIG.maxHistorialItems);
+                localStorage.setItem(CONFIG.storagePrefix + 'historial', JSON.stringify(state.historial));
+                renderizarHistorial();
+                actualizarContadores();
+            }
+
+            window.renderizarHistorial = function () {
+                const filtro = normStr(buscarHistorial?.value || '');
+                const items = state.historial
+                    .map((item, index) => ({ item, index }))
+                    .filter(({ item }) => {
+                        if (!filtro) return true;
+                        return normStr(`${item.policia || ''} ${item.controlInterno || ''} ${item.horaReg || ''} ${item.texto || ''}`).includes(filtro);
+                    });
+
+                if (items.length === 0) {
+                    historialLista.innerHTML = `<p class="text-slate-400 text-center py-4">${state.historial.length ? 'Sin coincidencias para el filtro' : 'Sin registros anteriores'}</p>`;
+                    return;
+                }
+
+                const badgePorTipo = {
+                    ingresa: '<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-[10px]">⬆ INGRESO</span>',
+                    retira: '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold text-[10px]">⬇ EGRESO</span>',
+                    relevo: '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold text-[10px]">🔄 RELEVO</span>'
+                };
+
+                historialLista.innerHTML = items.map(({ item, index }) => {
+                    const resumenPol = item.policia || extraerPoliciaDeTexto(item.texto);
+                    const fechaCorta = new Date(item.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+                    return `
                     <div class="history-item p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 hover:bg-indigo-50/70 dark:hover:bg-slate-800/80 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
                         <button type="button" onclick="cargarRegistro(${index})" class="flex-1 min-w-0 text-left cursor-pointer">
                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -1095,323 +1251,324 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+                }).join('');
 
-            if (window.lucide) window.lucide.createIcons({ nodes: [historialLista] });
-        };
+                if (window.lucide) window.lucide.createIcons({ nodes: [historialLista] });
+            };
 
-        function extraerPoliciaDeTexto(txt) {
-            const m = String(txt || '').match(/Policía\s+([^,.]+)/i);
-            return m ? m[1].trim() : 'Registro policial';
-        }
-
-        window.cargarRegistro = function (index) {
-            const item = state.historial[index];
-            if (!item) return;
-            resultado.value = item.texto;
-            state.originalText = item.texto;
-            actualizarEstadoTexto();
-            showToast('Registro cargado en vista previa', 'info');
-        };
-
-        window.recopiarRegistro = async function (index) {
-            const item = state.historial[index];
-            if (!item) return;
-            await escribirPortapapeles(item.texto);
-            showToast('Registro del historial copiado', 'success');
-        };
-
-        window.eliminarRegistro = function (index) {
-            state.historial.splice(index, 1);
-            localStorage.setItem(CONFIG.storagePrefix + 'historial', JSON.stringify(state.historial));
-            renderizarHistorial();
-            actualizarContadores();
-        };
-
-        window.borrarHistorialCompleto = function () {
-            if (!state.historial.length) return;
-            if (!confirm('¿Vaciar todo el historial de registros policiales?')) return;
-            state.historial = [];
-            localStorage.removeItem(CONFIG.storagePrefix + 'historial');
-            renderizarHistorial();
-            actualizarContadores();
-            showToast('Historial vaciado', 'info');
-        };
-
-        window.exportarHistorial = function () {
-            if (state.historial.length === 0) {
-                showToast('No hay registros para exportar', 'warning');
-                return;
+            function extraerPoliciaDeTexto(txt) {
+                const m = String(txt || '').match(/Policía\s+([^,.]+)/i);
+                return m ? m[1].trim() : 'Registro policial';
             }
-            let contenido = '=== HISTORIAL DE REGISTROS POLICIALES CCTV ===\n\n';
-            state.historial.forEach((item, idx) => {
-                contenido += `${idx + 1}. [${(item.tipo || 'registro').toUpperCase()}] ${new Date(item.fecha).toLocaleString('es-AR')}\n`;
-                contenido += `${item.texto}\n\n---\n\n`;
-            });
-            descargarArchivo(contenido, `historial-policial-${new Date().toISOString().split('T')[0]}.txt`, 'text/plain;charset=utf-8');
-            showToast('Historial TXT descargado', 'success');
-        };
 
-        window.exportarHistorialCSV = function () {
-            if (state.historial.length === 0) {
-                showToast('No hay registros para exportar', 'warning');
-                return;
-            }
-            const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const filas = [['Fecha', 'Hora Aviso', 'Movimiento', 'Policía', 'Informante', 'Horario Servicio', 'Texto Completo']];
-            state.historial.forEach(item => {
-                filas.push([
-                    new Date(item.fecha).toLocaleDateString('es-AR'),
-                    item.horaReg || '',
-                    (item.tipo || '').toUpperCase(),
-                    item.policia || extraerPoliciaDeTexto(item.texto),
-                    item.controlInterno || '',
-                    item.horarioServicio || '',
-                    item.texto || ''
-                ]);
-            });
-            const csv = '\uFEFF' + filas.map(f => f.map(escCsv).join(';')).join('\r\n');
-            descargarArchivo(csv, `registros-policiales-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8');
-            showToast('Planilla CSV descargada', 'success');
-        };
+            window.cargarRegistro = function (index) {
+                const item = state.historial[index];
+                if (!item) return;
+                resultado.value = item.texto;
+                state.originalText = item.texto;
+                actualizarEstadoTexto();
+                showToast('Registro cargado en vista previa', 'info');
+            };
 
-        function descargarArchivo(contenido, nombre, mime) {
-            const blob = new Blob([contenido], { type: mime });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = nombre;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
+            window.recopiarRegistro = async function (index) {
+                const item = state.historial[index];
+                if (!item) return;
+                await escribirPortapapeles(item.texto);
+                showToast('Registro del historial copiado', 'success');
+            };
 
-        function actualizarContadores() {
-            const ahora = new Date();
-            const hoy = state.historial.filter(item => new Date(item.fecha).toDateString() === ahora.toDateString()).length;
-            const inicioSemana = new Date(ahora);
-            inicioSemana.setHours(0, 0, 0, 0);
-            inicioSemana.setDate(ahora.getDate() - ahora.getDay());
-            const semana = state.historial.filter(item => new Date(item.fecha) >= inicioSemana).length;
+            window.eliminarRegistro = function (index) {
+                state.historial.splice(index, 1);
+                localStorage.setItem(CONFIG.storagePrefix + 'historial', JSON.stringify(state.historial));
+                renderizarHistorial();
+                actualizarContadores();
+            };
 
-            document.getElementById('contadorHoy').textContent = hoy;
-            document.getElementById('contadorSemana').textContent = semana;
-            document.getElementById('contadorTotal').textContent = state.historial.length;
-        }
+            window.borrarHistorialCompleto = function () {
+                if (!state.historial.length) return;
+                if (!confirm('¿Vaciar todo el historial de registros policiales?')) return;
+                state.historial = [];
+                localStorage.removeItem(CONFIG.storagePrefix + 'historial');
+                renderizarHistorial();
+                actualizarContadores();
+                showToast('Historial vaciado', 'info');
+            };
 
-        // Copiado al portapapeles
-        async function escribirPortapapeles(texto) {
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(texto);
-                    return true;
+            window.exportarHistorial = function () {
+                if (state.historial.length === 0) {
+                    showToast('No hay registros para exportar', 'warning');
+                    return;
                 }
-            } catch (e) {}
+                let contenido = '=== HISTORIAL DE REGISTROS POLICIALES CCTV ===\n\n';
+                state.historial.forEach((item, idx) => {
+                    contenido += `${idx + 1}. [${(item.tipo || 'registro').toUpperCase()}] ${new Date(item.fecha).toLocaleString('es-AR')}\n`;
+                    contenido += `${item.texto}\n\n---\n\n`;
+                });
+                descargarArchivo(contenido, `historial-policial-${new Date().toISOString().split('T')[0]}.txt`, 'text/plain;charset=utf-8');
+                showToast('Historial TXT descargado', 'success');
+            };
 
-            try {
-                const temp = document.createElement('textarea');
-                temp.value = texto;
-                temp.style.position = 'fixed';
-                temp.style.opacity = '0';
-                document.body.appendChild(temp);
-                temp.select();
-                const ok = document.execCommand('copy');
-                temp.remove();
-                return ok;
-            } catch (e) {
-                return false;
+            window.exportarHistorialCSV = function () {
+                if (state.historial.length === 0) {
+                    showToast('No hay registros para exportar', 'warning');
+                    return;
+                }
+                const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                const filas = [['Fecha', 'Hora Aviso', 'Movimiento', 'Policía', 'Informante', 'Horario Servicio', 'Texto Completo']];
+                state.historial.forEach(item => {
+                    filas.push([
+                        new Date(item.fecha).toLocaleDateString('es-AR'),
+                        item.horaReg || '',
+                        (item.tipo || '').toUpperCase(),
+                        item.policia || extraerPoliciaDeTexto(item.texto),
+                        item.controlInterno || '',
+                        item.horarioServicio || '',
+                        item.texto || ''
+                    ]);
+                });
+                const csv = '\uFEFF' + filas.map(f => f.map(escCsv).join(';')).join('\r\n');
+                descargarArchivo(csv, `registros-policiales-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8');
+                showToast('Planilla CSV descargada', 'success');
+            };
+
+            function descargarArchivo(contenido, nombre, mime) {
+                const blob = new Blob([contenido], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = nombre;
+                a.click();
+                URL.revokeObjectURL(url);
             }
-        }
 
-        async function copiarTexto() {
-            const texto = resultado.value.trim();
-            if (!texto) {
-                showToast('No hay texto para copiar', 'warning');
-                return;
+            function actualizarContadores() {
+                const ahora = new Date();
+                const hoy = state.historial.filter(item => new Date(item.fecha).toDateString() === ahora.toDateString()).length;
+                const inicioSemana = new Date(ahora);
+                inicioSemana.setHours(0, 0, 0, 0);
+                inicioSemana.setDate(ahora.getDate() - ahora.getDay());
+                const semana = state.historial.filter(item => new Date(item.fecha) >= inicioSemana).length;
+
+                document.getElementById('contadorHoy').textContent = hoy;
+                document.getElementById('contadorSemana').textContent = semana;
+                document.getElementById('contadorTotal').textContent = state.historial.length;
             }
-            const ok = await escribirPortapapeles(texto);
-            if (!ok) {
-                showToast('Error al copiar. Use Ctrl+C manualmente', 'error');
-                return;
+
+            // Copiado al portapapeles
+            async function escribirPortapapeles(texto) {
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(texto);
+                        return true;
+                    }
+                } catch (e) { }
+
+                try {
+                    const temp = document.createElement('textarea');
+                    temp.value = texto;
+                    temp.style.position = 'fixed';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    const ok = document.execCommand('copy');
+                    temp.remove();
+                    return ok;
+                } catch (e) {
+                    return false;
+                }
             }
 
-            recordarPersonasFrecuentes();
-            guardarEnHistorial(texto);
-            actualizarGuardiaAlRegistrar();
+            async function copiarTexto() {
+                const texto = resultado.value.trim();
+                if (!texto) {
+                    showToast('No hay texto para copiar', 'warning');
+                    return;
+                }
+                const ok = await escribirPortapapeles(texto);
+                if (!ok) {
+                    showToast('Error al copiar. Use Ctrl+C manualmente', 'error');
+                    return;
+                }
 
-            const originalHTML = btnCopiar.innerHTML;
-            btnCopiar.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>¡Copiado y Registrado!</span>';
-            btnCopiar.classList.replace('bg-indigo-600', 'bg-emerald-600');
-            if (window.lucide) window.lucide.createIcons({ nodes: [btnCopiar] });
-
-            setTimeout(() => {
-                btnCopiar.innerHTML = originalHTML;
-                btnCopiar.classList.replace('bg-emerald-600', 'bg-indigo-600');
-                if (window.lucide) window.lucide.createIcons({ nodes: [btnCopiar] });
-            }, 1800);
-
-            showToast('Novedad copiada al portapapeles', 'success');
-        }
-
-        window.copiarWhatsApp = async function () {
-            const texto = resultado.value.trim();
-            if (!texto) {
-                showToast('No hay texto para copiar', 'warning');
-                return;
-            }
-            const tipo = getTipoActual();
-            const titulo = tipo === 'ingresa'
-                ? '🛡️ *NOVEDAD ADICIONAL POLICIAL - INGRESO*'
-                : tipo === 'retira'
-                    ? '🛡️ *NOVEDAD ADICIONAL POLICIAL - EGRESO*'
-                    : '🛡️ *NOVEDAD ADICIONAL POLICIAL - RELEVO*';
-            const msg = `${titulo}\n${texto}`;
-            const ok = await escribirPortapapeles(msg);
-            if (ok) {
                 recordarPersonasFrecuentes();
                 guardarEnHistorial(texto);
                 actualizarGuardiaAlRegistrar();
-                showToast('Copiado con formato WhatsApp', 'success');
+
+                const originalHTML = btnCopiar.innerHTML;
+                btnCopiar.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>¡Copiado y Registrado!</span>';
+                btnCopiar.classList.replace('bg-indigo-600', 'bg-emerald-600');
+                if (window.lucide) window.lucide.createIcons({ nodes: [btnCopiar] });
+
+                setTimeout(() => {
+                    btnCopiar.innerHTML = originalHTML;
+                    btnCopiar.classList.replace('bg-emerald-600', 'bg-indigo-600');
+                    if (window.lucide) window.lucide.createIcons({ nodes: [btnCopiar] });
+                }, 1800);
+
+                showToast('Novedad copiada al portapapeles', 'success');
             }
-        };
 
-        window.limpiarFormulario = function () {
-            if ((controlInterno.value.trim() || policia.value.trim() || policiaSaliente.value.trim()) &&
-                !confirm('¿Restablecer los campos del formulario actual?')) {
-                return;
-            }
-            controlInterno.value = '';
-            policia.value = '';
-            policiaSaliente.value = '';
-            canalAviso.value = 'recibe llamada de';
-            funcionPolicial.value = 'Control Interno';
-            salaObjetivo.value = '';
-            camaraVerif.value = '';
-            obsExtra.value = '';
-            localStorage.removeItem(CONFIG.autoSaveKey);
-            localStorage.removeItem(CONFIG.legacyAutoSaveKey);
-
-            const now = new Date();
-            horaReg.value = formatTime(now);
-            horaInicio.value = formatTime(now);
-            horaFin.value = formatTime(new Date(now.getTime() + 8 * 60 * 60 * 1000));
-            setTipoActual('ingresa');
-            actualizarIndicadorOpciones();
-            generarTexto();
-            showToast('Formulario restablecido', 'info');
-        };
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const styles = {
-                success: 'bg-slate-900 dark:bg-slate-800 text-white border-emerald-500/50',
-                error: 'bg-rose-950 text-rose-100 border-rose-500/60',
-                warning: 'bg-amber-950 text-amber-100 border-amber-500/60',
-                info: 'bg-slate-900 dark:bg-slate-800 text-slate-100 border-indigo-500/50'
-            };
-            const icons = {
-                success: 'check-circle',
-                error: 'x-circle',
-                warning: 'alert-triangle',
-                info: 'info'
-            };
-            const toast = document.createElement('div');
-            toast.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border text-xs font-semibold transition-opacity duration-300`;
-            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>${escHtml(message)}</span>`;
-            container.appendChild(toast);
-            if (window.lucide) window.lucide.createIcons({ nodes: [toast] });
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
-        }
-
-        function setupEventListeners() {
-            radiosTipo.forEach(radio => radio.addEventListener('change', () => {
-                toggleTiempos();
-                guardarConfiguracion();
-                generarTexto();
-            }));
-
-            [controlInterno, policia, policiaSaliente, obsExtra].forEach(inp => {
-                inp.addEventListener('input', () => {
-                    guardarConfiguracion();
-                    generarTexto();
-                });
-            });
-
-            camaraVerif.addEventListener('input', procesarInputCamara);
-
-            [canalAviso, funcionPolicial, salaObjetivo].forEach(sel => {
-                sel.addEventListener('change', () => {
-                    guardarConfiguracion();
-                    generarTexto();
-                });
-            });
-
-            [horaReg, horaInicio, horaFin].forEach(inp => {
-                inp.addEventListener('input', () => {
-                    calcularDuracion();
-                    guardarConfiguracion();
-                    generarTexto();
-                });
-                inp.addEventListener('change', () => {
-                    calcularDuracion();
-                    guardarConfiguracion();
-                    generarTexto();
-                });
-            });
-
-            resultado.addEventListener('input', actualizarEstadoTexto);
-
-            btnCopiar.addEventListener('click', copiarTexto);
-            btnRestaurar.addEventListener('click', () => {
-                resultado.value = state.originalText;
-                actualizarEstadoTexto();
-                showToast('Texto automático restaurado', 'info');
-            });
-
-            // Configurar autocompletado de 1 letra
-            configurarDropdown(controlInterno, document.getElementById('dropdownInformante'), obtenerListaInformantes, true);
-            configurarDropdown(policia, document.getElementById('dropdownPolicia'), obtenerListaOficiales, true);
-            configurarDropdown(policiaSaliente, document.getElementById('dropdownPoliciaSaliente'), obtenerListaOficiales, true);
-
-            // Atajos de teclado: Ctrl+Enter copia y registra; Ctrl+C sin selección copia
-            document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                    e.preventDefault();
-                    copiarTexto();
+            window.copiarWhatsApp = async function () {
+                const texto = resultado.value.trim();
+                if (!texto) {
+                    showToast('No hay texto para copiar', 'warning');
                     return;
                 }
-                const hasSelection = Boolean(window.getSelection()?.toString()) ||
-                    (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.selectionStart !== document.activeElement.selectionEnd);
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !hasSelection && document.activeElement !== resultado) {
-                    e.preventDefault();
-                    copiarTexto();
+                const tipo = getTipoActual();
+                const titulo = tipo === 'ingresa'
+                    ? '🛡️ *NOVEDAD ADICIONAL POLICIAL - INGRESO*'
+                    : tipo === 'retira'
+                        ? '🛡️ *NOVEDAD ADICIONAL POLICIAL - EGRESO*'
+                        : '🛡️ *NOVEDAD ADICIONAL POLICIAL - RELEVO*';
+                const msg = `${titulo}\n${texto}`;
+                const ok = await escribirPortapapeles(msg);
+                if (ok) {
+                    recordarPersonasFrecuentes();
+                    guardarEnHistorial(texto);
+                    actualizarGuardiaAlRegistrar();
+                    showToast('Copiado con formato WhatsApp', 'success');
                 }
-            });
+            };
 
-            setInterval(renderizarGuardiaActiva, 60000);
-        }
+            window.limpiarFormulario = function () {
+                if ((controlInterno.value.trim() || policia.value.trim() || policiaSaliente.value.trim()) &&
+                    !confirm('¿Restablecer los campos del formulario actual?')) {
+                    return;
+                }
+                controlInterno.value = '';
+                policia.value = '';
+                policiaSaliente.value = '';
+                canalAviso.value = 'recibe llamada de';
+                funcionPolicial.value = 'Control Interno';
+                salaObjetivo.value = '';
+                camaraVerif.value = '';
+                obsExtra.value = '';
+                localStorage.removeItem(CONFIG.autoSaveKey);
+                localStorage.removeItem(CONFIG.legacyAutoSaveKey);
 
-        function init() {
-            const now = new Date();
-            horaReg.value = formatTime(now);
-            horaInicio.value = formatTime(now);
-            horaFin.value = formatTime(new Date(now.getTime() + 8 * 60 * 60 * 1000));
+                const now = new Date();
+                horaReg.value = formatTime(now);
+                horaInicio.value = formatTime(now);
+                horaFin.value = formatTime(new Date(now.getTime() + 8 * 60 * 60 * 1000));
+                setTipoActual('ingresa');
+                actualizarIndicadorOpciones();
+                generarTexto();
+                showToast('Formulario restablecido', 'info');
+            };
 
-            cargarConfiguracion();
-            cargarHistorial();
-            cargarGuardiaActiva();
-            toggleTiempos();
-            actualizarIndicadorOpciones();
-            generarTexto();
-            if (window.lucide) window.lucide.createIcons();
-        }
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const styles = {
+                    success: 'bg-slate-900 dark:bg-slate-800 text-white border-emerald-500/50',
+                    error: 'bg-rose-950 text-rose-100 border-rose-500/60',
+                    warning: 'bg-amber-950 text-amber-100 border-amber-500/60',
+                    info: 'bg-slate-900 dark:bg-slate-800 text-slate-100 border-indigo-500/50'
+                };
+                const icons = {
+                    success: 'check-circle',
+                    error: 'x-circle',
+                    warning: 'alert-triangle',
+                    info: 'info'
+                };
+                const toast = document.createElement('div');
+                toast.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border text-xs font-semibold transition-opacity duration-300`;
+                toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>${escHtml(message)}</span>`;
+                container.appendChild(toast);
+                if (window.lucide) window.lucide.createIcons({ nodes: [toast] });
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
 
-        setupEventListeners();
-        init();
-    })();
+            function setupEventListeners() {
+                radiosTipo.forEach(radio => radio.addEventListener('change', () => {
+                    toggleTiempos();
+                    guardarConfiguracion();
+                    generarTexto();
+                }));
+
+                [controlInterno, policia, policiaSaliente, obsExtra].forEach(inp => {
+                    inp.addEventListener('input', () => {
+                        guardarConfiguracion();
+                        generarTexto();
+                    });
+                });
+
+                camaraVerif.addEventListener('input', procesarInputCamara);
+
+                [canalAviso, funcionPolicial, salaObjetivo].forEach(sel => {
+                    sel.addEventListener('change', () => {
+                        guardarConfiguracion();
+                        generarTexto();
+                    });
+                });
+
+                [horaReg, horaInicio, horaFin].forEach(inp => {
+                    inp.addEventListener('input', () => {
+                        calcularDuracion();
+                        guardarConfiguracion();
+                        generarTexto();
+                    });
+                    inp.addEventListener('change', () => {
+                        calcularDuracion();
+                        guardarConfiguracion();
+                        generarTexto();
+                    });
+                });
+
+                resultado.addEventListener('input', actualizarEstadoTexto);
+
+                btnCopiar.addEventListener('click', copiarTexto);
+                btnRestaurar.addEventListener('click', () => {
+                    resultado.value = state.originalText;
+                    actualizarEstadoTexto();
+                    showToast('Texto automático restaurado', 'info');
+                });
+
+                // Configurar autocompletado de 1 letra
+                configurarDropdown(controlInterno, document.getElementById('dropdownInformante'), obtenerListaInformantes, true);
+                configurarDropdown(policia, document.getElementById('dropdownPolicia'), obtenerListaOficiales, true);
+                configurarDropdown(policiaSaliente, document.getElementById('dropdownPoliciaSaliente'), obtenerListaOficiales, true);
+
+                // Atajos de teclado: Ctrl+Enter copia y registra; Ctrl+C sin selección copia
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        copiarTexto();
+                        return;
+                    }
+                    const hasSelection = Boolean(window.getSelection()?.toString()) ||
+                        (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.selectionStart !== document.activeElement.selectionEnd);
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !hasSelection && document.activeElement !== resultado) {
+                        e.preventDefault();
+                        copiarTexto();
+                    }
+                });
+
+                setInterval(renderizarGuardiaActiva, 60000);
+            }
+
+            function init() {
+                const now = new Date();
+                horaReg.value = formatTime(now);
+                horaInicio.value = formatTime(now);
+                horaFin.value = formatTime(new Date(now.getTime() + 8 * 60 * 60 * 1000));
+
+                cargarConfiguracion();
+                cargarHistorial();
+                cargarGuardiaActiva();
+                toggleTiempos();
+                actualizarIndicadorOpciones();
+                generarTexto();
+                if (window.lucide) window.lucide.createIcons();
+            }
+
+            setupEventListeners();
+            init();
+        })();
     </script>
     <script src="js/global.js"></script>
 </body>
+
 </html>

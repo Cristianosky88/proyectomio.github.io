@@ -114,7 +114,7 @@
                     privateCatalogsMemory = parsed;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
         try {
             const customRaw = localStorage.getItem(CUSTOM_PADRON_LOCAL_KEY);
             if (customRaw) {
@@ -124,7 +124,7 @@
                     privateCatalogsMemory.padron_personal = mergeCustomOverlayIntoPadron(privateCatalogsMemory.padron_personal || {}, customObj);
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     })();
 
     function buildFlatBoulevardCameraMap(porDvr) {
@@ -157,11 +157,11 @@
     function notifyCatalogListeners() {
         if (!privateCatalogsMemory) return;
         catalogListeners.forEach(fn => {
-            try { fn(privateCatalogsMemory); } catch (e) {}
+            try { fn(privateCatalogsMemory); } catch (e) { }
         });
         try {
             window.dispatchEvent(new CustomEvent('cctv-catalogos-ready', { detail: privateCatalogsMemory }));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     async function fetchPrivateCatalogsFromCloud(clientParam) {
@@ -187,7 +187,7 @@
                 privateCatalogsMemory = map;
                 try {
                     sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(map));
-                } catch (e) {}
+                } catch (e) { }
                 notifyCatalogListeners();
                 if (localOverlay.pendingSync && map.padron_personal) {
                     pushPadronPersonalToCloud(map.padron_personal, client);
@@ -206,7 +206,7 @@
         try {
             sessionStorage.removeItem(SESSION_CATALOGS_KEY);
             localStorage.removeItem('auditoria_cctv_catalogo_camaras_v2');
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function escapeHtml(str) {
@@ -226,7 +226,7 @@
             if ((hasSensitiveHash || hasSensitiveQuery) && window.history && typeof window.history.replaceState === 'function') {
                 window.history.replaceState(null, document.title, window.location.pathname);
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function getSafeRedirectUrl() {
@@ -235,7 +235,7 @@
                 const basePath = window.location.pathname.replace(/[^/]*$/, '');
                 return window.location.origin + basePath + 'index.html';
             }
-        } catch (e) {}
+        } catch (e) { }
         return 'https://cristianosky88.github.io/index.html';
     }
 
@@ -283,7 +283,7 @@
                     lockUntil: Number(parsed.lockUntil || 0)
                 };
             }
-        } catch (e) {}
+        } catch (e) { }
         return { fails: 0, lockUntil: 0 };
     }
 
@@ -297,14 +297,14 @@
         }
         try {
             rawSetItem.call(localStorage, LOGIN_THROTTLE_KEY, JSON.stringify({ fails, lockUntil }));
-        } catch (e) {}
+        } catch (e) { }
         return { fails, lockUntil };
     }
 
     function clearFailedLoginAttempts() {
         try {
             localStorage.removeItem(LOGIN_THROTTLE_KEY);
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function touchOperatorActivity(force) {
@@ -313,7 +313,7 @@
         lastActivityWriteMs = now;
         try {
             rawSetItem.call(localStorage, LAST_ACTIVITY_KEY, String(now));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function isGateTrustedInBrowser() {
@@ -359,7 +359,7 @@
                     }
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
         return null;
     }
 
@@ -472,96 +472,96 @@
         overlay.className = 'no-print fixed inset-0 z-[9999] bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4 transition-colors duration-200';
         overlay.innerHTML =
             '<div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">' +
-                '<div class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-6 py-5 flex items-center justify-between gap-3 text-white">' +
-                    '<div class="flex items-center gap-3">' +
-                        '<div class="bg-indigo-600 p-2.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center">' +
-                            '<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>' +
-                        '</div>' +
-                        '<div>' +
-                            '<h2 class="text-base sm:text-lg font-bold leading-tight text-white">Centro de Reportes CCTV</h2>' +
-                            '<p id="cctvGateSubtitle" class="text-[11px] text-slate-400 uppercase tracking-wider">Acceso exclusivo para operadores</p>' +
-                        '</div>' +
-                    '</div>' +
-                    '<button type="button" id="cctvGateThemeBtn" title="Cambiar modo claro / oscuro" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">' +
-                        '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' +
-                    '</button>' +
-                '</div>' +
+            '<div class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-6 py-5 flex items-center justify-between gap-3 text-white">' +
+            '<div class="flex items-center gap-3">' +
+            '<div class="bg-indigo-600 p-2.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>' +
+            '</div>' +
+            '<div>' +
+            '<h2 class="text-base sm:text-lg font-bold leading-tight text-white">Centro de Reportes CCTV</h2>' +
+            '<p id="cctvGateSubtitle" class="text-[11px] text-slate-400 uppercase tracking-wider">Acceso exclusivo para operadores</p>' +
+            '</div>' +
+            '</div>' +
+            '<button type="button" id="cctvGateThemeBtn" title="Cambiar modo claro / oscuro" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' +
+            '</button>' +
+            '</div>' +
 
-                '<div class="px-6 pt-5">' +
-                    '<div id="cctvGateBanner" class="hidden"></div>' +
-                '</div>' +
+            '<div class="px-6 pt-5">' +
+            '<div id="cctvGateBanner" class="hidden"></div>' +
+            '</div>' +
 
-                // VISTA 1: LOGIN
-                '<form id="cctvGateForm" class="p-6 pt-4 space-y-4">' +
-                    '<div>' +
-                        '<label for="cctvGateEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Usuario (Correo registrado)</label>' +
-                        '<input type="email" id="cctvGateEmail" autocomplete="username" required maxlength="160" placeholder="operador@correo.com" ' +
-                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
-                    '</div>' +
-                    '<div>' +
-                        '<div class="flex items-center justify-between mb-1.5">' +
-                            '<label for="cctvGatePass" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Contraseña</label>' +
-                            '<div class="flex items-center gap-3">' +
-                                '<button type="button" id="cctvGateTogglePass" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Mostrar</button>' +
-                            '</div>' +
-                        '</div>' +
-                        '<input type="password" id="cctvGatePass" autocomplete="current-password" required maxlength="72" placeholder="••••••••" ' +
-                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
-                    '</div>' +
-                    '<div class="flex items-center justify-between gap-2 flex-wrap">' +
-                        '<label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">' +
-                            '<input type="checkbox" id="cctvGateRemember" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />' +
-                            '<span>Mantener sesión en este equipo</span>' +
-                        '</label>' +
-                        '<button type="button" id="cctvGateOpenForgotBtn" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">¿Olvidaste tu clave?</button>' +
-                    '</div>' +
-                    '<button type="submit" id="cctvGateSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">' +
-                        '<span>Ingresar al Sistema</span>' +
-                    '</button>' +
-                    '<p class="text-[11px] text-center text-slate-400 dark:text-slate-500 pt-1">Autenticación cifrada mediante Supabase Auth · Bloqueo automático por inactividad</p>' +
-                '</form>' +
+            // VISTA 1: LOGIN
+            '<form id="cctvGateForm" class="p-6 pt-4 space-y-4">' +
+            '<div>' +
+            '<label for="cctvGateEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Usuario (Correo registrado)</label>' +
+            '<input type="email" id="cctvGateEmail" autocomplete="username" required maxlength="160" placeholder="operador@correo.com" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+            '</div>' +
+            '<div>' +
+            '<div class="flex items-center justify-between mb-1.5">' +
+            '<label for="cctvGatePass" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Contraseña</label>' +
+            '<div class="flex items-center gap-3">' +
+            '<button type="button" id="cctvGateTogglePass" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Mostrar</button>' +
+            '</div>' +
+            '</div>' +
+            '<input type="password" id="cctvGatePass" autocomplete="current-password" required maxlength="72" placeholder="••••••••" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+            '<label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">' +
+            '<input type="checkbox" id="cctvGateRemember" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />' +
+            '<span>Mantener sesión en este equipo</span>' +
+            '</label>' +
+            '<button type="button" id="cctvGateOpenForgotBtn" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">¿Olvidaste tu clave?</button>' +
+            '</div>' +
+            '<button type="submit" id="cctvGateSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">' +
+            '<span>Ingresar al Sistema</span>' +
+            '</button>' +
+            '<p class="text-[11px] text-center text-slate-400 dark:text-slate-500 pt-1">Autenticación cifrada mediante Supabase Auth · Bloqueo automático por inactividad</p>' +
+            '</form>' +
 
-                // VISTA 2: SOLICITAR RECUPERACIÓN POR EMAIL
-                '<form id="cctvGateForgotForm" class="hidden p-6 pt-4 space-y-4">' +
-                    '<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">' +
-                        'Ingresa tu correo registrado. Te enviaremos un enlace seguro de un solo uso para restablecer tu contraseña.' +
-                    '</p>' +
-                    '<div>' +
-                        '<label for="cctvForgotEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Correo del operador</label>' +
-                        '<input type="email" id="cctvForgotEmail" autocomplete="email" required maxlength="160" placeholder="operador@correo.com" ' +
-                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
-                    '</div>' +
-                    '<button type="submit" id="cctvForgotSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-md transition cursor-pointer">' +
-                        'Enviar enlace de recuperación' +
-                    '</button>' +
-                    '<button type="button" id="cctvForgotBackBtn" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">' +
-                        '← Volver al inicio de sesión' +
-                    '</button>' +
-                '</form>' +
+            // VISTA 2: SOLICITAR RECUPERACIÓN POR EMAIL
+            '<form id="cctvGateForgotForm" class="hidden p-6 pt-4 space-y-4">' +
+            '<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">' +
+            'Ingresa tu correo registrado. Te enviaremos un enlace seguro de un solo uso para restablecer tu contraseña.' +
+            '</p>' +
+            '<div>' +
+            '<label for="cctvForgotEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Correo del operador</label>' +
+            '<input type="email" id="cctvForgotEmail" autocomplete="email" required maxlength="160" placeholder="operador@correo.com" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+            '</div>' +
+            '<button type="submit" id="cctvForgotSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-md transition cursor-pointer">' +
+            'Enviar enlace de recuperación' +
+            '</button>' +
+            '<button type="button" id="cctvForgotBackBtn" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">' +
+            '← Volver al inicio de sesión' +
+            '</button>' +
+            '</form>' +
 
-                // VISTA 3: CREAR NUEVA CONTRASEÑA (PASSWORD_RECOVERY)
-                '<form id="cctvGateResetForm" class="hidden p-6 pt-4 space-y-4">' +
-                    '<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-800 dark:text-indigo-200">' +
-                        'Enlace de recuperación verificado. Define una nueva contraseña segura para tu cuenta.' +
-                    '</div>' +
-                    '<div>' +
-                        '<label for="cctvResetNewPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nueva contraseña</label>' +
-                        '<input type="password" id="cctvResetNewPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Mínimo 8 caracteres (letras y números)" ' +
-                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
-                        '<p id="cctvResetStrengthHint" class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres, letras y números</p>' +
-                    '</div>' +
-                    '<div>' +
-                        '<label for="cctvResetConfirmPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Confirmar nueva contraseña</label>' +
-                        '<input type="password" id="cctvResetConfirmPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Repite la nueva contraseña" ' +
-                        'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
-                    '</div>' +
-                    '<button type="submit" id="cctvResetSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md transition cursor-pointer">' +
-                        'Guardar Nueva Contraseña e Ingresar' +
-                    '</button>' +
-                    '<button type="button" id="cctvResetCancelBtn" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">' +
-                        'Cancelar recuperación' +
-                    '</button>' +
-                '</form>' +
+            // VISTA 3: CREAR NUEVA CONTRASEÑA (PASSWORD_RECOVERY)
+            '<form id="cctvGateResetForm" class="hidden p-6 pt-4 space-y-4">' +
+            '<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-800 dark:text-indigo-200">' +
+            'Enlace de recuperación verificado. Define una nueva contraseña segura para tu cuenta.' +
+            '</div>' +
+            '<div>' +
+            '<label for="cctvResetNewPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nueva contraseña</label>' +
+            '<input type="password" id="cctvResetNewPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Mínimo 8 caracteres (letras y números)" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+            '<p id="cctvResetStrengthHint" class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres, letras y números</p>' +
+            '</div>' +
+            '<div>' +
+            '<label for="cctvResetConfirmPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Confirmar nueva contraseña</label>' +
+            '<input type="password" id="cctvResetConfirmPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Repite la nueva contraseña" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 outline-none transition" />' +
+            '</div>' +
+            '<button type="submit" id="cctvResetSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md transition cursor-pointer">' +
+            'Guardar Nueva Contraseña e Ingresar' +
+            '</button>' +
+            '<button type="button" id="cctvResetCancelBtn" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">' +
+            'Cancelar recuperación' +
+            '</button>' +
+            '</form>' +
             '</div>';
 
         document.body.appendChild(overlay);
@@ -679,7 +679,7 @@
                     touchOperatorActivity(true);
                     const remember = Boolean(document.getElementById('cctvGateRemember')?.checked);
                     rawSetItem.call(localStorage, REMEMBER_PC_KEY, remember ? '1' : '0');
-                } catch (errStorage) {}
+                } catch (errStorage) { }
                 document.getElementById('cctvGatePass').value = '';
                 applyGateState(true, data.session.user?.email || email);
                 syncPendingToCloud();
@@ -789,7 +789,7 @@
                     sessionStorage.setItem(TAB_VERIFIED_KEY, '1');
                     rawSetItem.call(localStorage, SHIFT_UNTIL_KEY, String(Date.now() + SHIFT_DURATION_MS));
                     touchOperatorActivity(true);
-                } catch (errS) {}
+                } catch (errS) { }
 
                 switchGateView('login');
                 applyGateState(true, userEmail);
@@ -818,28 +818,28 @@
             modal.className = 'no-print fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4';
             modal.innerHTML =
                 '<div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">' +
-                    '<div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">' +
-                        '<h3 class="text-sm font-bold text-slate-900 dark:text-white">🔐 Cambiar Contraseña de Operador</h3>' +
-                        '<button type="button" id="cctvCloseChangePassBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs font-bold cursor-pointer">✕</button>' +
-                    '</div>' +
-                    '<div id="cctvChangePassAlert" class="hidden"></div>' +
-                    '<form id="cctvChangePassForm" class="space-y-3">' +
-                        '<div>' +
-                            '<label for="cctvChgNewPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nueva contraseña</label>' +
-                            '<input type="password" id="cctvChgNewPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Mín. 8 caracteres, letras y números" ' +
-                            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                            '<p id="cctvChgPassHint" class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres, letras y números</p>' +
-                        '</div>' +
-                        '<div>' +
-                            '<label for="cctvChgConfirmPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Confirmar nueva contraseña</label>' +
-                            '<input type="password" id="cctvChgConfirmPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Repite la nueva contraseña" ' +
-                            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                        '</div>' +
-                        '<div class="flex justify-end gap-2 pt-2">' +
-                            '<button type="button" id="cctvCancelChangePassBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">Cancelar</button>' +
-                            '<button type="submit" id="cctvSubmitChangePassBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">Actualizar Contraseña</button>' +
-                        '</div>' +
-                    '</form>' +
+                '<div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">' +
+                '<h3 class="text-sm font-bold text-slate-900 dark:text-white">🔐 Cambiar Contraseña de Operador</h3>' +
+                '<button type="button" id="cctvCloseChangePassBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs font-bold cursor-pointer">✕</button>' +
+                '</div>' +
+                '<div id="cctvChangePassAlert" class="hidden"></div>' +
+                '<form id="cctvChangePassForm" class="space-y-3">' +
+                '<div>' +
+                '<label for="cctvChgNewPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nueva contraseña</label>' +
+                '<input type="password" id="cctvChgNewPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Mín. 8 caracteres, letras y números" ' +
+                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+                '<p id="cctvChgPassHint" class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres, letras y números</p>' +
+                '</div>' +
+                '<div>' +
+                '<label for="cctvChgConfirmPass" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Confirmar nueva contraseña</label>' +
+                '<input type="password" id="cctvChgConfirmPass" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Repite la nueva contraseña" ' +
+                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+                '</div>' +
+                '<div class="flex justify-end gap-2 pt-2">' +
+                '<button type="button" id="cctvCancelChangePassBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">Cancelar</button>' +
+                '<button type="submit" id="cctvSubmitChangePassBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">Actualizar Contraseña</button>' +
+                '</div>' +
+                '</form>' +
                 '</div>';
             document.body.appendChild(modal);
 
@@ -951,13 +951,13 @@
             localStorage.removeItem(REMEMBER_PC_KEY);
             localStorage.removeItem(SHIFT_UNTIL_KEY);
             localStorage.removeItem(LAST_ACTIVITY_KEY);
-        } catch (e) {}
+        } catch (e) { }
         try {
             const client = await ensureSupabaseReady();
             if (client) {
                 await client.auth.signOut();
             }
-        } catch (e) {}
+        } catch (e) { }
         currentSession = null;
         applyGateState(false, '');
         if (reasonMsg) {
@@ -1023,7 +1023,7 @@
     function setSharePreference(shared) {
         try {
             rawSetItem.call(localStorage, SHARE_PREF_KEY, shared ? '1' : '0');
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function getLocalEntries() {
@@ -1040,7 +1040,7 @@
         const trimmed = list.slice(0, MAX_LOCAL_ITEMS);
         try {
             rawSetItem.call(localStorage, LOCAL_BITACORA_KEY, JSON.stringify(trimmed));
-        } catch (e) {}
+        } catch (e) { }
         updateHeaderBadges();
         notifyListeners();
     }
@@ -1066,7 +1066,7 @@
             ready: Boolean(supabaseClient)
         };
         listeners.forEach(fn => {
-            try { fn(state); } catch (e) {}
+            try { fn(state); } catch (e) { }
         });
     }
 
@@ -1146,8 +1146,8 @@
 
         pill.innerHTML =
             '<div class="bg-slate-900 text-white border border-slate-700 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs">' +
-                '<span class="font-semibold text-emerald-400">' + escapeHtml(messageText) + '</span>' +
-                linkHtml +
+            '<span class="font-semibold text-emerald-400">' + escapeHtml(messageText) + '</span>' +
+            linkHtml +
             '</div>';
 
         requestAnimationFrame(() => {
@@ -1207,7 +1207,7 @@
                         localStorage.removeItem(STORAGE_SUPA_CREDS_KEY);
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
             return { url: officialUrl, anonKey: officialKey };
         }
         try {
@@ -1218,7 +1218,7 @@
                     return { url: p.url.trim().replace(/\/+$/, ''), anonKey: String(p.anonKey).trim() };
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
         return { url: '', anonKey: '' };
     }
 
@@ -1248,7 +1248,7 @@
         initPromise = (async function () {
             try {
                 if (!window.SUPABASE_CONFIG) {
-                    await loadScriptOnce('js/supabase-config.js').catch(() => {});
+                    await loadScriptOnce('js/supabase-config.js').catch(() => { });
                 }
                 const creds = getSupabaseCreds();
                 if (!creds.url || !creds.anonKey) {
@@ -1549,7 +1549,7 @@
                         });
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
     };
 
@@ -1575,9 +1575,9 @@
                 const overlay = getCustomPadronOverlay();
                 if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
                 privateCatalogsMemory.padron_personal = mergeCustomOverlayIntoPadron(privateCatalogsMemory.padron_personal || {}, overlay);
-                try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (errS) {}
+                try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (errS) { }
                 notifyCatalogListeners();
-            } catch (err) {}
+            } catch (err) { }
         }
     });
 
@@ -1772,7 +1772,7 @@
                 removedNorms: Array.isArray(overlayObj?.removedNorms) ? overlayObj.removedNorms : [],
                 pendingSync: Boolean(overlayObj?.pendingSync)
             }));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function removePersonFromPadronObj(padron, normTarget, esEmpresa) {
@@ -1988,7 +1988,7 @@
                 }
                 return true;
             }
-        } catch (e) {}
+        } catch (e) { }
         return false;
     }
 
@@ -2097,7 +2097,7 @@
                     else sala = parts[2];
                 } else {
                     nombre = `${parts[0]} ${parts[1]}`;
-                    if ( /^\d{2,8}$/.test(parts[2])) legajo = parts[2];
+                    if (/^\d{2,8}$/.test(parts[2])) legajo = parts[2];
                     else cargo = parts[2];
                 }
             } else {
@@ -2217,7 +2217,7 @@
         saveCustomPadronOverlay(overlay);
 
         privateCatalogsMemory = Object.assign({}, privateCatalogsMemory, { padron_personal: currentPadron });
-        try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+        try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) { }
         notifyCatalogListeners();
 
         const cloudSaved = await pushPadronPersonalToCloud(currentPadron);
@@ -2248,7 +2248,7 @@
         saveCustomPadronOverlay(overlay);
 
         privateCatalogsMemory = Object.assign({}, privateCatalogsMemory, { padron_personal: currentPadron });
-        try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+        try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) { }
         notifyCatalogListeners();
 
         const cloudSaved = await pushPadronPersonalToCloud(currentPadron);
@@ -2282,7 +2282,7 @@
         savePadronPersonal: async (nuevoPadron) => {
             if (!nuevoPadron || typeof nuevoPadron !== 'object') return false;
             privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { padron_personal: nuevoPadron });
-            try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+            try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) { }
             notifyCatalogListeners();
             return pushPadronPersonalToCloud(nuevoPadron);
         },
@@ -2327,11 +2327,11 @@
                     }, { onConflict: 'clave' });
                 if (!error) {
                     privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { padron_slots: datos });
-                    try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+                    try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) { }
                     notifyCatalogListeners();
                     return true;
                 }
-            } catch (e) {}
+            } catch (e) { }
             return false;
         },
         saveCamarasBoulevardPorDvr: async (nuevoPorDvr) => {
@@ -2350,11 +2350,11 @@
                     }, { onConflict: 'clave' });
                 if (!error) {
                     privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { camaras_cctv: datos });
-                    try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+                    try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) { }
                     notifyCatalogListeners();
                     return true;
                 }
-            } catch (e) {}
+            } catch (e) { }
             return false;
         },
         refresh: () => fetchPrivateCatalogsFromCloud(supabaseClient),
@@ -2362,7 +2362,7 @@
             if (typeof fn !== 'function') return;
             catalogListeners.push(fn);
             if (privateCatalogsMemory) {
-                try { fn(privateCatalogsMemory); } catch (e) {}
+                try { fn(privateCatalogsMemory); } catch (e) { }
             }
         }
     };

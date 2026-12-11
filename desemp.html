@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Control de Asistencia y Auditoría CCTV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -537,7 +537,8 @@
             </div>
 
             <div>
-              <label for="inputTipo" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Estado
+              <label for="inputTipo"
+                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Estado
                 Cómputo</label>
               <select id="inputTipo"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-2.5 py-2.5 text-xs font-semibold bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-indigo-500 outline-none">
@@ -568,7 +569,8 @@
                   class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Cámara(s) CCTV</label>
                 <div class="flex items-center gap-1.5">
                   <span id="badgeCantCamarasForm"
-                    class="hidden px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-bold">2 cám.</span>
+                    class="hidden px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-bold">2
+                    cám.</span>
                   <button type="button" onclick="fijarCamaraActualYSumarOtra()"
                     class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                     title="Fijar esta cámara y escribir otra que enfoque el mismo suceso">
@@ -577,12 +579,9 @@
                 </div>
               </div>
               <div class="flex items-stretch">
-                <input type="text" id="inputCamara" autocomplete="off"
-                  onfocus="alEnfocarInputCamara(this)"
-                  oninput="alEscribirInputCamara(false, event)"
-                  onchange="alEscribirInputCamara(true, event)"
-                  onblur="alSalirInputCamara()"
-                  onkeydown="teclaInputCamara(event)"
+                <input type="text" id="inputCamara" autocomplete="off" onfocus="alEnfocarInputCamara(this)"
+                  oninput="alEscribirInputCamara(false, event)" onchange="alEscribirInputCamara(true, event)"
+                  onblur="alSalirInputCamara()" onkeydown="teclaInputCamara(event)"
                   placeholder="N° (ej: 205, 15) · usa , o + para varias"
                   class="w-full min-w-0 rounded-l-xl border border-r-0 border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-indigo-500 outline-none" />
                 <button type="button" onclick="fijarCamaraActualYSumarOtra()"
@@ -609,8 +608,8 @@
             </div>
 
             <div>
-              <label for="inputFin"
-                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Hora Fin</label>
+              <label for="inputFin" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Hora
+                Fin</label>
               <input type="time" id="inputFin" required
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2.5 text-xs font-mono-nums text-slate-900 dark:text-white focus:border-indigo-500 outline-none" />
             </div>
@@ -721,7 +720,8 @@
 
           <div class="pt-2 border-t border-indigo-200/70 dark:border-indigo-800/60 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">📹 Cámaras que enfocan este suceso (puedes sumar varias):</span>
+              <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">📹 Cámaras que enfocan este
+                suceso (puedes sumar varias):</span>
               <button type="button" onclick="abrirSelectorCamaras()"
                 class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                 Abrir catálogo CCTV
@@ -731,8 +731,7 @@
               <div id="chipsCamarasEnArmador" class="flex flex-wrap items-center gap-1.5"></div>
               <div class="flex items-stretch flex-1 min-w-[210px] max-w-xs">
                 <input type="text" id="inputSumarCamaraArmador" autocomplete="off"
-                  onkeydown="teclaSumarCamaraArmador(event)"
-                  placeholder="Sumar N° cám. (ej: 102, 205, 15) + Enter"
+                  onkeydown="teclaSumarCamaraArmador(event)" placeholder="Sumar N° cám. (ej: 102, 205, 15) + Enter"
                   class="w-full rounded-l-lg border border-r-0 border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:border-indigo-500 outline-none" />
                 <button type="button" onclick="sumarCamaraDesdeInputArmador()"
                   class="px-2.5 py-1.5 rounded-r-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
@@ -1275,7 +1274,8 @@
                 auditorías desde cualquier PC.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" onclick="cerrarModalSupabase(); window.CCTVAuthGate && window.CCTVAuthGate.openChangePasswordModal()"
+              <button type="button"
+                onclick="cerrarModalSupabase(); window.CCTVAuthGate && window.CCTVAuthGate.openChangePasswordModal()"
                 class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
                 🔐 Cambiar Contraseña
               </button>
@@ -1298,14 +1298,16 @@
             <div>
               <label for="supaEmail" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Correo
                 del Operador</label>
-              <input type="email" id="supaEmail" required maxlength="160" autocomplete="username" placeholder="operador@casino.com"
+              <input type="email" id="supaEmail" required maxlength="160" autocomplete="username"
+                placeholder="operador@casino.com"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500" />
             </div>
 
             <div>
               <label for="supaPassword"
                 class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Contraseña</label>
-              <input type="password" id="supaPassword" required maxlength="72" autocomplete="current-password" placeholder="••••••••"
+              <input type="password" id="supaPassword" required maxlength="72" autocomplete="current-password"
+                placeholder="••••••••"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500" />
             </div>
 
@@ -1314,12 +1316,14 @@
                 class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                 Iniciar Sesión
               </button>
-              <button type="button" id="btnRegisterSupa" onclick="cerrarModalSupabase(); window.CCTVAuthGate && window.CCTVAuthGate.openRecoveryPrompt(document.getElementById('supaEmail').value)"
+              <button type="button" id="btnRegisterSupa"
+                onclick="cerrarModalSupabase(); window.CCTVAuthGate && window.CCTVAuthGate.openRecoveryPrompt(document.getElementById('supaEmail').value)"
                 class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition cursor-pointer">
                 ¿Olvidaste tu clave?
               </button>
             </div>
-            <p class="text-[11px] text-slate-400 text-center">El alta de operadores se gestiona desde el panel de Supabase.</p>
+            <p class="text-[11px] text-slate-400 text-center">El alta de operadores se gestiona desde el panel de
+              Supabase.</p>
           </form>
         </div>
 
@@ -1332,7 +1336,8 @@
                 <h4 class="text-sm font-bold text-slate-800 dark:text-white">Credenciales del Proyecto Supabase</h4>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Encuéntralas en tu panel de Supabase →
                   <strong>Project Settings → API</strong>. También puedes fijarlas en <code
-                    class="font-mono">js/supabase-config.js</code>.</p>
+                    class="font-mono">js/supabase-config.js</code>.
+                </p>
               </div>
               <span id="supaConfigSourceBadge"
                 class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Sin
@@ -3468,9 +3473,9 @@
           <div id="resultadosBusquedaGlobalSala" class="hidden mb-3 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           <div id="gridDvrsSalaCctv" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             ${selectorCctv.listaDvrs.map((d, i) => {
-              const listaD = cat[selectorCctv.sala][d] || [];
-              const resumenSec = resumirSectoresDeDvr(listaD);
-              return `
+          const listaD = cat[selectorCctv.sala][d] || [];
+          const resumenSec = resumirSectoresDeDvr(listaD);
+          return `
               <button type="button" onclick="elegirDvrCctv(${i})" class="${btnCardBase} ${d === selectorCctv.dvr ? btnCardOn : btnCardOff}">
                 <span class="flex items-center justify-between gap-1">
                   <span class="text-sm font-bold text-indigo-700 dark:text-indigo-300">${escapeHTML(d)}</span>
@@ -3478,7 +3483,7 @@
                 </span>
                 <span class="block text-[10px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-snug" title="${escapeHTML(resumenSec)}">${escapeHTML(resumenSec || 'Sin cámaras')}</span>
               </button>`;
-            }).join('')}
+        }).join('')}
             <button type="button" onclick="agregarDvrCctv()" class="${btnAgregar}">➕ Agregar DVR</button>
           </div>`;
         setTimeout(() => document.getElementById('buscadorGlobalSalaCctv')?.focus(), 30);

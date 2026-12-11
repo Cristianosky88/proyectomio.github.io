@@ -646,7 +646,7 @@
                         if (v) extras.push({ nombre: formatearNombrePropioUniversal(v), cargoLimpio: 'Frecuente', legajo: '', rolAbrev: 'Op.', normNombre: normalizarTextoUniversal(v), palabras: normalizarTextoUniversal(v).split(/\s+/), normLegajo: '' });
                     });
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
 
         const pool = extras.concat(dir);
@@ -803,9 +803,9 @@
         const formattedPreview = formatearNombrePropioUniversal(cleanTerm);
         const quickAddHtml = canOfferQuickAdd
             ? '<button type="button" data-gstaff-quick-add="' + escPopHtml(formattedPreview) + '" class="cctv-staff-opt bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold">' +
-                '<span class="truncate">➕ Guardar «' + escPopHtml(formattedPreview) + '» en Padrón...</span>' +
-                '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 shrink-0">Supabase / Masivo</span>' +
-              '</button>'
+            '<span class="truncate">➕ Guardar «' + escPopHtml(formattedPreview) + '» en Padrón...</span>' +
+            '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 shrink-0">Supabase / Masivo</span>' +
+            '</button>'
             : '';
 
         pop.innerHTML = itemsHtml + quickAddHtml;
@@ -1075,7 +1075,7 @@
 
         inp.dispatchEvent(new Event('input', { bubbles: true }));
         inp.dispatchEvent(new Event('change', { bubbles: true }));
-        try { inp.focus(); } catch (e) {}
+        try { inp.focus(); } catch (e) { }
     }
 
     function updateStaffCountBadges() {
@@ -1179,160 +1179,160 @@
         modal.className = 'no-print fixed inset-0 z-[9995] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5';
         modal.innerHTML =
             '<div class="w-full max-w-3xl max-h-[92vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">' +
-                // Header
-                '<div class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-5 py-4 flex items-center justify-between gap-3 text-white shrink-0">' +
-                    '<div class="flex items-center gap-3 min-w-0">' +
-                        '<div class="bg-emerald-600 p-2 rounded-xl shadow-sm shrink-0 flex items-center justify-center">' +
-                            '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>' +
-                        '</div>' +
-                        '<div class="min-w-0">' +
-                            '<h3 class="text-sm sm:text-base font-bold leading-tight text-white truncate">Padrón Unificado de Personal · Supabase</h3>' +
-                            '<p id="cctvStaffModalSubtitle" class="text-[11px] text-slate-400 truncate">Disponible al instante en todos los módulos y archivos del sistema</p>' +
-                        '</div>' +
-                    '</div>' +
-                    '<button type="button" id="cctvCloseStaffModalBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">✕</button>' +
-                '</div>' +
+            // Header
+            '<div class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-5 py-4 flex items-center justify-between gap-3 text-white shrink-0">' +
+            '<div class="flex items-center gap-3 min-w-0">' +
+            '<div class="bg-emerald-600 p-2 rounded-xl shadow-sm shrink-0 flex items-center justify-center">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>' +
+            '</div>' +
+            '<div class="min-w-0">' +
+            '<h3 class="text-sm sm:text-base font-bold leading-tight text-white truncate">Padrón Unificado de Personal · Supabase</h3>' +
+            '<p id="cctvStaffModalSubtitle" class="text-[11px] text-slate-400 truncate">Disponible al instante en todos los módulos y archivos del sistema</p>' +
+            '</div>' +
+            '</div>' +
+            '<button type="button" id="cctvCloseStaffModalBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">✕</button>' +
+            '</div>' +
 
-                // Tabs
-                '<div class="px-5 pt-3 pb-2 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 shrink-0">' +
-                    '<button type="button" data-staff-tab="bulk" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">⚡ Carga Masiva (Pegar Lista)</button>' +
-                    '<button type="button" data-staff-tab="single" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">👤 Alta Rápida (1 a 1)</button>' +
-                    '<button type="button" data-staff-tab="directory" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">📋 Listado del Padrón <span id="cctvStaffDirTabCount" class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-mono">0</span></button>' +
-                '</div>' +
+            // Tabs
+            '<div class="px-5 pt-3 pb-2 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 shrink-0">' +
+            '<button type="button" data-staff-tab="bulk" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">⚡ Carga Masiva (Pegar Lista)</button>' +
+            '<button type="button" data-staff-tab="single" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">👤 Alta Rápida (1 a 1)</button>' +
+            '<button type="button" data-staff-tab="directory" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">📋 Listado del Padrón <span id="cctvStaffDirTabCount" class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-mono">0</span></button>' +
+            '</div>' +
 
-                // Banner de estado
-                '<div id="cctvStaffModalAlertWrapper" class="px-5 pt-3 hidden shrink-0">' +
-                    '<div id="cctvStaffModalAlert" class="p-3 rounded-xl text-xs font-semibold"></div>' +
-                '</div>' +
+            // Banner de estado
+            '<div id="cctvStaffModalAlertWrapper" class="px-5 pt-3 hidden shrink-0">' +
+            '<div id="cctvStaffModalAlert" class="p-3 rounded-xl text-xs font-semibold"></div>' +
+            '</div>' +
 
-                // Body scrollable
-                '<div class="p-5 overflow-y-auto flex-1 space-y-4">' +
+            // Body scrollable
+            '<div class="p-5 overflow-y-auto flex-1 space-y-4">' +
 
-                    // TAB 1: CARGA MASIVA
-                    '<div id="cctvStaffViewBulk" class="space-y-4">' +
-                        '<div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">' +
-                            '<p class="font-bold text-indigo-800 dark:text-indigo-300 mb-1">💡 Pegá todo el listado de una sola vez (sin cargar uno por uno):</p>' +
-                            '<p>Acepta <b>solo nombres</b> (1 por renglón aplicando el cargo elegido abajo), columnas copiadas directo de <b>Excel / Planilla</b>, o combinaciones como <code class="font-mono bg-white/80 dark:bg-slate-900 px-1.5 py-0.5 rounded">Castaño Pablo - Control Interno</code>, <code class="font-mono bg-white/80 dark:bg-slate-900 px-1.5 py-0.5 rounded">Moisés Ariel / Encargado</code> o <code class="font-mono bg-white/80 dark:bg-slate-900 px-1.5 py-0.5 rounded">1045 ; Gómez Juan ; Cajero</code>.</p>' +
-                        '</div>' +
+            // TAB 1: CARGA MASIVA
+            '<div id="cctvStaffViewBulk" class="space-y-4">' +
+            '<div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">' +
+            '<p class="font-bold text-indigo-800 dark:text-indigo-300 mb-1">💡 Pegá todo el listado de una sola vez (sin cargar uno por uno):</p>' +
+            '<p>Acepta <b>solo nombres</b> (1 por renglón aplicando el cargo elegido abajo), columnas copiadas directo de <b>Excel / Planilla</b>, o combinaciones como <code class="font-mono bg-white/80 dark:bg-slate-900 px-1.5 py-0.5 rounded">Castaño Pablo - Control Interno</code>, <code class="font-mono bg-white/80 dark:bg-slate-900 px-1.5 py-0.5 rounded">Moisés Ariel / Encargado</code> o <code class="font-mono bg-white/80 dark:bg-slate-900 px-1.5 py-0.5 rounded">1045 ; Gómez Juan ; Cajero</code>.</p>' +
+            '</div>' +
 
-                        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-                            '<div>' +
-                                '<label for="cctvBulkDefaultCargo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo por defecto (si la línea trae solo el nombre)</label>' +
-                                '<input type="text" id="cctvBulkDefaultCargo" list="cctvModalCargosList" value="Asistente de Sala" placeholder="Ej: Control Interno, Cajera, Encargado..." ' +
-                                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                            '</div>' +
-                            '<div>' +
-                                '<label for="cctvBulkDefaultSala" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sala / Objetivo por defecto (opcional)</label>' +
-                                '<select id="cctvBulkDefaultSala" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">' +
-                                    salaOptionsHtml +
-                                '</select>' +
-                            '</div>' +
-                        '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            '<div>' +
+            '<label for="cctvBulkDefaultCargo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo por defecto (si la línea trae solo el nombre)</label>' +
+            '<input type="text" id="cctvBulkDefaultCargo" list="cctvModalCargosList" value="Asistente de Sala" placeholder="Ej: Control Interno, Cajera, Encargado..." ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+            '</div>' +
+            '<div>' +
+            '<label for="cctvBulkDefaultSala" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sala / Objetivo por defecto (opcional)</label>' +
+            '<select id="cctvBulkDefaultSala" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">' +
+            salaOptionsHtml +
+            '</select>' +
+            '</div>' +
+            '</div>' +
 
-                        '<div>' +
-                            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-                                '<label for="cctvBulkTextarea" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Listado de personal a incorporar</label>' +
-                                '<div class="flex items-center gap-2">' +
-                                    '<button type="button" id="cctvBulkPasteBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition cursor-pointer">📋 Pegar portapapeles</button>' +
-                                    '<button type="button" id="cctvBulkClearBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">Limpiar</button>' +
-                                '</div>' +
-                            '</div>' +
-                            '<textarea id="cctvBulkTextarea" rows="6" placeholder="Ejemplo:&#10;Castaño Pablo - Control Interno&#10;Moisés Ariel - Encargado&#10;López María - Cajera&#10;Villalba Rodrigo - 1420 / Asistente de Sala (Casino Boulevard)" ' +
-                            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500 resize-y"></textarea>' +
-                        '</div>' +
+            '<div>' +
+            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+            '<label for="cctvBulkTextarea" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Listado de personal a incorporar</label>' +
+            '<div class="flex items-center gap-2">' +
+            '<button type="button" id="cctvBulkPasteBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition cursor-pointer">📋 Pegar portapapeles</button>' +
+            '<button type="button" id="cctvBulkClearBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">Limpiar</button>' +
+            '</div>' +
+            '</div>' +
+            '<textarea id="cctvBulkTextarea" rows="6" placeholder="Ejemplo:&#10;Castaño Pablo - Control Interno&#10;Moisés Ariel - Encargado&#10;López María - Cajera&#10;Villalba Rodrigo - 1420 / Asistente de Sala (Casino Boulevard)" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500 resize-y"></textarea>' +
+            '</div>' +
 
-                        '<div id="cctvBulkPreviewBox" class="hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 overflow-hidden">' +
-                            '<div class="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">' +
-                                '<span id="cctvBulkPreviewSummary" class="font-bold text-slate-700 dark:text-slate-200">Vista previa</span>' +
-                                '<label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">' +
-                                    '<input type="checkbox" id="cctvBulkOverwriteChk" checked class="rounded text-indigo-600" />' +
-                                    '<span>Actualizar cargo/legajo si ya existe</span>' +
-                                '</label>' +
-                            '</div>' +
-                            '<div id="cctvBulkPreviewList" class="max-h-40 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800 text-xs"></div>' +
-                        '</div>' +
+            '<div id="cctvBulkPreviewBox" class="hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 overflow-hidden">' +
+            '<div class="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<span id="cctvBulkPreviewSummary" class="font-bold text-slate-700 dark:text-slate-200">Vista previa</span>' +
+            '<label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">' +
+            '<input type="checkbox" id="cctvBulkOverwriteChk" checked class="rounded text-indigo-600" />' +
+            '<span>Actualizar cargo/legajo si ya existe</span>' +
+            '</label>' +
+            '</div>' +
+            '<div id="cctvBulkPreviewList" class="max-h-40 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800 text-xs"></div>' +
+            '</div>' +
 
-                        '<div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">' +
-                            '<button type="button" id="cctvBulkSubmitBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">' +
-                                '☁️ Guardar Lote en Padrón (Supabase)' +
-                            '</button>' +
-                        '</div>' +
-                    '</div>' +
+            '<div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">' +
+            '<button type="button" id="cctvBulkSubmitBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">' +
+            '☁️ Guardar Lote en Padrón (Supabase)' +
+            '</button>' +
+            '</div>' +
+            '</div>' +
 
-                    // TAB 2: ALTA INDIVIDUAL RÁPIDA
-                    '<form id="cctvStaffViewSingle" class="hidden space-y-4">' +
-                        '<div>' +
-                            '<span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">1 clic para elegir cargo rápido:</span>' +
-                            '<div class="flex flex-wrap gap-1.5">' + quickChipsHtml + '</div>' +
-                        '</div>' +
+            // TAB 2: ALTA INDIVIDUAL RÁPIDA
+            '<form id="cctvStaffViewSingle" class="hidden space-y-4">' +
+            '<div>' +
+            '<span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">1 clic para elegir cargo rápido:</span>' +
+            '<div class="flex flex-wrap gap-1.5">' + quickChipsHtml + '</div>' +
+            '</div>' +
 
-                        '<div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">' +
-                            '<div class="sm:col-span-7">' +
-                                '<label for="cctvSingleNombre" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Apellido y Nombre (o Razón Social) *</label>' +
-                                '<input type="text" id="cctvSingleNombre" required data-proper-name placeholder="Ej: Castaño Pablo" ' +
-                                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                            '</div>' +
-                            '<div class="sm:col-span-5">' +
-                                '<label for="cctvSingleCargo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo / Sector / Jerarquía *</label>' +
-                                '<input type="text" id="cctvSingleCargo" required list="cctvModalCargosList" value="Asistente de Sala" placeholder="Ej: Control Interno" ' +
-                                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                            '</div>' +
-                            '<div class="sm:col-span-5">' +
-                                '<label for="cctvSingleLegajo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Legajo <span class="font-normal text-slate-400">(opcional)</span></label>' +
-                                '<input type="text" id="cctvSingleLegajo" placeholder="Ej: 1420" ' +
-                                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                            '</div>' +
-                            '<div class="sm:col-span-7">' +
-                                '<label for="cctvSingleSala" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sala habitual <span class="font-normal text-slate-400">(opcional)</span></label>' +
-                                '<select id="cctvSingleSala" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">' +
-                                    salaOptionsHtml +
-                                '</select>' +
-                            '</div>' +
-                        '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">' +
+            '<div class="sm:col-span-7">' +
+            '<label for="cctvSingleNombre" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Apellido y Nombre (o Razón Social) *</label>' +
+            '<input type="text" id="cctvSingleNombre" required data-proper-name placeholder="Ej: Castaño Pablo" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+            '</div>' +
+            '<div class="sm:col-span-5">' +
+            '<label for="cctvSingleCargo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo / Sector / Jerarquía *</label>' +
+            '<input type="text" id="cctvSingleCargo" required list="cctvModalCargosList" value="Asistente de Sala" placeholder="Ej: Control Interno" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+            '</div>' +
+            '<div class="sm:col-span-5">' +
+            '<label for="cctvSingleLegajo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Legajo <span class="font-normal text-slate-400">(opcional)</span></label>' +
+            '<input type="text" id="cctvSingleLegajo" placeholder="Ej: 1420" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+            '</div>' +
+            '<div class="sm:col-span-7">' +
+            '<label for="cctvSingleSala" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sala habitual <span class="font-normal text-slate-400">(opcional)</span></label>' +
+            '<select id="cctvSingleSala" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">' +
+            salaOptionsHtml +
+            '</select>' +
+            '</div>' +
+            '</div>' +
 
-                        '<div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">' +
-                            '<button type="button" id="cctvSingleSaveAndNextBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition cursor-pointer">' +
-                                '+ Guardar y Cargar Otro' +
-                            '</button>' +
-                            '<button type="submit" id="cctvSingleSubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">' +
-                                '☁️ Guardar en Padrón' +
-                            '</button>' +
-                        '</div>' +
-                    '</form>' +
+            '<div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">' +
+            '<button type="button" id="cctvSingleSaveAndNextBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition cursor-pointer">' +
+            '+ Guardar y Cargar Otro' +
+            '</button>' +
+            '<button type="submit" id="cctvSingleSubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">' +
+            '☁️ Guardar en Padrón' +
+            '</button>' +
+            '</div>' +
+            '</form>' +
 
-                    // TAB 3: LISTADO / DIRECTORIO ACTUAL
-                    '<div id="cctvStaffViewDirectory" class="hidden space-y-3">' +
-                        '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">' +
-                            '<div class="sm:col-span-7">' +
-                                '<input type="search" id="cctvDirSearchInput" placeholder="Buscar por apellido, nombre, legajo o cargo..." autocomplete="off" ' +
-                                'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
-                            '</div>' +
-                            '<div class="sm:col-span-5">' +
-                                '<select id="cctvDirCatSelect" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">' +
-                                    '<option value="ALL">Todos los sectores</option>' +
-                                    '<option value="SALA">Sala / Encargados / Asistentes</option>' +
-                                    '<option value="SEGURIDAD">Control Interno / Supervisores</option>' +
-                                    '<option value="CAJA">Caja / Tesorería</option>' +
-                                    '<option value="TECNICA">Técnicos / Slots</option>' +
-                                    '<option value="POLICIA">Adicional Policial</option>' +
-                                    '<option value="EMPRESAS">Empresas / Proveedores</option>' +
-                                '</select>' +
-                            '</div>' +
-                        '</div>' +
+            // TAB 3: LISTADO / DIRECTORIO ACTUAL
+            '<div id="cctvStaffViewDirectory" class="hidden space-y-3">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">' +
+            '<div class="sm:col-span-7">' +
+            '<input type="search" id="cctvDirSearchInput" placeholder="Buscar por apellido, nombre, legajo o cargo..." autocomplete="off" ' +
+            'class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500" />' +
+            '</div>' +
+            '<div class="sm:col-span-5">' +
+            '<select id="cctvDirCatSelect" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500">' +
+            '<option value="ALL">Todos los sectores</option>' +
+            '<option value="SALA">Sala / Encargados / Asistentes</option>' +
+            '<option value="SEGURIDAD">Control Interno / Supervisores</option>' +
+            '<option value="CAJA">Caja / Tesorería</option>' +
+            '<option value="TECNICA">Técnicos / Slots</option>' +
+            '<option value="POLICIA">Adicional Policial</option>' +
+            '<option value="EMPRESAS">Empresas / Proveedores</option>' +
+            '</select>' +
+            '</div>' +
+            '</div>' +
 
-                        '<div id="cctvDirListContainer" class="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 bg-slate-50/50 dark:bg-slate-950/50"></div>' +
+            '<div id="cctvDirListContainer" class="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 bg-slate-50/50 dark:bg-slate-950/50"></div>' +
 
-                        '<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">' +
-                            '<span id="cctvDirFooterCount" class="text-slate-500 dark:text-slate-400">0 registros</span>' +
-                            '<div class="flex items-center gap-2">' +
-                                '<button type="button" id="cctvDirCopyBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Copiar listado</button>' +
-                                '<button type="button" id="cctvDirExportCsvBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Exportar CSV</button>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">' +
+            '<span id="cctvDirFooterCount" class="text-slate-500 dark:text-slate-400">0 registros</span>' +
+            '<div class="flex items-center gap-2">' +
+            '<button type="button" id="cctvDirCopyBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Copiar listado</button>' +
+            '<button type="button" id="cctvDirExportCsvBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Exportar CSV</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
 
-                '</div>' +
-                '<datalist id="cctvModalCargosList">' + cargoOptionsHtml + '</datalist>' +
+            '</div>' +
+            '<datalist id="cctvModalCargosList">' + cargoOptionsHtml + '</datalist>' +
             '</div>';
 
         document.body.appendChild(modal);
@@ -1424,9 +1424,9 @@
                 const extraMeta = [it.legajo ? 'Leg. ' + it.legajo : '', it.cargo, it.sala ? '(' + it.sala + ')' : ''].filter(Boolean).join(' · ');
                 return (
                     '<div class="px-3.5 py-1.5 flex items-center justify-between gap-2">' +
-                        '<div class="min-w-0 truncate"><span class="font-semibold text-slate-800 dark:text-slate-100">' + escPopHtml(it.nombre) + '</span>' +
-                        '<span class="text-slate-500 dark:text-slate-400 ml-2">' + escPopHtml(extraMeta) + '</span></div>' +
-                        badge +
+                    '<div class="min-w-0 truncate"><span class="font-semibold text-slate-800 dark:text-slate-100">' + escPopHtml(it.nombre) + '</span>' +
+                    '<span class="text-slate-500 dark:text-slate-400 ml-2">' + escPopHtml(extraMeta) + '</span></div>' +
+                    badge +
                     '</div>'
                 );
             }).join('');
@@ -1643,7 +1643,7 @@
             try {
                 await navigator.clipboard.writeText(txt);
                 showStaffAlert('📋 Listado de ' + rows.length + ' registros copiado al portapapeles.', 'success');
-            } catch (e) {}
+            } catch (e) { }
         });
 
         document.getElementById('cctvDirExportCsvBtn').addEventListener('click', function () {
@@ -1741,21 +1741,21 @@
 
             return (
                 '<div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-white dark:hover:bg-slate-900 transition">' +
-                    '<div class="min-w-0">' +
-                        '<div class="flex items-center gap-2 flex-wrap">' +
-                            '<span class="text-xs font-bold text-slate-800 dark:text-slate-100">' + (p.esEmpresa ? '🏢 ' : '👤 ') + escPopHtml(p.nombre) + '</span>' +
-                            (p.legajo ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Leg. ' + escPopHtml(p.legajo) + '</span>' : '') +
-                        '</div>' +
-                        '<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' +
-                            escPopHtml(p.cargoLimpio || p.cargo || '') +
-                            (p.sala ? ' · ' + escPopHtml(p.sala) : '') +
-                        '</p>' +
-                    '</div>' +
-                    '<div class="flex items-center gap-1.5 shrink-0">' +
-                        useBtnHtml +
-                        '<button type="button" data-dir-edit="' + serialized + '" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer" title="Editar cargo o legajo">Editar</button>' +
-                        '<button type="button" data-dir-del="' + serialized + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-[11px] font-semibold transition cursor-pointer" title="Quitar del padrón">Quitar</button>' +
-                    '</div>' +
+                '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="text-xs font-bold text-slate-800 dark:text-slate-100">' + (p.esEmpresa ? '🏢 ' : '👤 ') + escPopHtml(p.nombre) + '</span>' +
+                (p.legajo ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Leg. ' + escPopHtml(p.legajo) + '</span>' : '') +
+                '</div>' +
+                '<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' +
+                escPopHtml(p.cargoLimpio || p.cargo || '') +
+                (p.sala ? ' · ' + escPopHtml(p.sala) : '') +
+                '</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                useBtnHtml +
+                '<button type="button" data-dir-edit="' + serialized + '" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer" title="Editar cargo o legajo">Editar</button>' +
+                '<button type="button" data-dir-del="' + serialized + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-[11px] font-semibold transition cursor-pointer" title="Quitar del padrón">Quitar</button>' +
+                '</div>' +
                 '</div>'
             );
         }).join('') + (rows.length > 120
@@ -1926,7 +1926,7 @@
                     }
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Aplicar tema y pre-validación de sesión inmediatamente
