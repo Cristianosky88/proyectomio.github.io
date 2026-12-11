@@ -20,6 +20,7 @@
     const LAST_ACTIVITY_KEY = 'cctv_auth_last_activity_v1';
     const LOGIN_THROTTLE_KEY = 'cctv_auth_throttle_v1';
     const SESSION_CATALOGS_KEY = 'cctv_private_catalogs_session_v1';
+    const CUSTOM_PADRON_LOCAL_KEY = 'cctv_padron_personal_custom_v1';
     const SUPABASE_TABLE = 'reportes_cctv';
     const SUPABASE_CATALOGS_TABLE = 'catalogos_cctv';
     const MAX_LOCAL_ITEMS = 250;
@@ -88,7 +89,8 @@
         chkBuleHistorial: { modulo: 'Botones Bulevard', categoria: 'Seguridad y Accesos', archivo: 'chk_bule.html', salaDefault: 'Casino Boulevard' },
         chkLuxorHistorial: { modulo: 'Botones Sala Luxor', categoria: 'Seguridad y Accesos', archivo: 'chk_luxor.html', salaDefault: 'Sala Luxor' },
         auditArchivedSessions_v1: { modulo: 'Auditoría de Máquinas', categoria: 'Técnica y Sala', archivo: 'audit_maq.html' },
-        cctv_conteo_slots_historial_v1: { modulo: 'Conteo de Slots · Recaudación', categoria: 'Pagos y Valores', archivo: 'conteo_slots.html', salaDefault: 'Casino Boulevard' }
+        cctv_conteo_slots_historial_v1: { modulo: 'Conteo de Slots · Recaudación', categoria: 'Pagos y Valores', archivo: 'conteo_slots.html', salaDefault: 'Casino Boulevard' },
+        cctv_autoexcluidos_historial_v1: { modulo: 'Autoexcluidos (ENREJA)', categoria: 'Seguridad y Accesos', archivo: 'auto.html', salaDefault: 'Casino Boulevard' }
     };
 
     const rawSetItem = Storage.prototype.setItem;
@@ -102,7 +104,7 @@
     let privateCatalogsMemory = null;
     let isFetchingCatalogs = false;
 
-    // Intentar restaurar catálogos privados en memoria solo desde sessionStorage de la pestaña autenticada
+    // Intentar restaurar catálogos privados en memoria desde sessionStorage o respaldo local de padrón
     (function restoreSessionCatalogsIfTrusted() {
         try {
             const raw = sessionStorage.getItem(SESSION_CATALOGS_KEY);
@@ -110,6 +112,16 @@
                 const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === 'object' && (parsed.padron_personal || parsed.camaras_cctv || parsed.padron_slots)) {
                     privateCatalogsMemory = parsed;
+                }
+            }
+        } catch (e) {}
+        try {
+            const customRaw = localStorage.getItem(CUSTOM_PADRON_LOCAL_KEY);
+            if (customRaw) {
+                const customObj = JSON.parse(customRaw);
+                if (customObj && Array.isArray(customObj.added) && customObj.added.length > 0) {
+                    if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
+                    privateCatalogsMemory.padron_personal = mergeCustomOverlayIntoPadron(privateCatalogsMemory.padron_personal || {}, customObj);
                 }
             }
         } catch (e) {}
@@ -168,11 +180,18 @@
                 data.forEach(row => {
                     if (row && row.clave) map[row.clave] = row.datos || {};
                 });
+                const localOverlay = getCustomPadronOverlay();
+                if ((localOverlay.added && localOverlay.added.length > 0) || (localOverlay.removedNorms && localOverlay.removedNorms.length > 0)) {
+                    map.padron_personal = mergeCustomOverlayIntoPadron(map.padron_personal || {}, localOverlay);
+                }
                 privateCatalogsMemory = map;
                 try {
                     sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(map));
                 } catch (e) {}
                 notifyCatalogListeners();
+                if (localOverlay.pendingSync && map.padron_personal) {
+                    pushPadronPersonalToCloud(map.padron_personal, client);
+                }
             }
         } catch (e) {
             // Si está sin red temporalmente, conserva la copia de sesión activa
@@ -1095,6 +1114,7 @@
         }
         if (entry.cliente && entry.cliente !== 'Sin especificar' && entry.cliente !== 'Sin nombre') {
             parts.push(String(entry.cliente));
+            if (entry.acceso) parts.push(String(entry.acceso));
         } else if (entry.policia) {
             parts.push(String(entry.policia));
         } else if (entry.worker1 || entry.company1) {
@@ -1540,7 +1560,7 @@
         syncPendingToCloud();
     });
 
-    // Sincronizar cierre/inicio de sesión entre pestañas abiertas
+    // Sincronizar cierre/inicio de sesión y cambios de padrón de personal entre pestañas abiertas
     window.addEventListener('storage', (e) => {
         if (e.key && /^sb-.*-auth-token$/.test(e.key)) {
             const cached = getCachedSessionUser();
@@ -1550,6 +1570,14 @@
                 currentSession = null;
                 applyGateState(false, '');
             }
+        } else if (e.key === CUSTOM_PADRON_LOCAL_KEY) {
+            try {
+                const overlay = getCustomPadronOverlay();
+                if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
+                privateCatalogsMemory.padron_personal = mergeCustomOverlayIntoPadron(privateCatalogsMemory.padron_personal || {}, overlay);
+                try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (errS) {}
+                notifyCatalogListeners();
+            } catch (err) {}
         }
     });
 
@@ -1669,6 +1697,8 @@
             else if (/asist|^as\b/.test(cNorm)) { rolAbrev = 'As.'; cargoEstandar = 'Asistente de Sala'; }
             else if (/operador|cctv|^op\b/.test(cNorm)) { rolAbrev = 'Op.'; cargoEstandar = cargoSinSala || 'Operador'; }
 
+            const salaMatch = String(p.cargo || '').match(/\(([^)]+)\)/);
+            const salaExtraida = salaMatch ? salaMatch[1].trim() : '';
             const normNombre = norm(p.nombre);
             const palabras = normNombre.split(/[\s-]+/).filter(Boolean);
             return {
@@ -1676,18 +1706,553 @@
                 legajo: p.legajo,
                 cargo: p.cargo || cargoEstandar,
                 cargoLimpio: cargoEstandar,
+                sala: salaExtraida,
                 rolAbrev,
                 conPrefijo: `${rolAbrev} ${p.nombre}`,
                 grupos: p.grupos,
                 esCaja: /caja|cajer|tesor/.test(cNorm) || p.grupos.some(g => /caja|tesoro/.test(g)),
                 esTecnico: /tecnic|mantenim/.test(cNorm) || p.grupos.includes('tecnicos_cerado'),
-                esPolicia: p.grupos.includes('inpol_oficiales'),
+                esPolicia: /sgto|cabo|oficial|subof|agte|comisario|policial/.test(cNorm) || p.grupos.includes('inpol_oficiales'),
                 normNombre,
                 normLegajo: norm(p.legajo),
                 normCargo: cNorm,
                 palabras
             };
         }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    }
+
+    // =========================================================================
+    // GESTIÓN UNIFICADA DE PADRÓN DE PERSONAL (ALTA INDIVIDUAL + CARGA MASIVA)
+    // Sincroniza en tiempo real con Supabase (public.catalogos_cctv) y respaldo local
+    // =========================================================================
+    function normPadronStr(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function formatProperPadronName(s) {
+        const clean = String(s || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return '';
+        if (window.CCTVTexto && typeof window.CCTVTexto.formatearNombrePropio === 'function') {
+            return window.CCTVTexto.formatearNombrePropio(clean);
+        }
+        return clean.toLowerCase().replace(/(?:^|\s|-|\.)\S/g, c => c.toUpperCase());
+    }
+
+    function getRolePrefixRegex() {
+        return /^(?:Supervisor(?:a)?\s+de\s+Control\s+Interno|Supervisor(?:a)?\s+de\s+Seguridad|Control\s+Interno|Jefe(?:a)?\s+de\s+Caja|Jefe(?:a)?\s+de\s+Tesoro|Jefe(?:a)?\s+de\s+Sala|Encargado(?:a)?\s+de\s+Turno|Enc\.?\s+de\s+Turno|Encargado(?:a)?|Enc\.?|Asistente\s+de\s+Sala|Asist\.?\s+de\s+Sala|As\.?\s+de\s+Sala|Asistente\s+de\s+Caja|Asist\.?\s+de\s+Caja|Asistente|Asist\.?|As\.?|Operador(?:a)?\s+de\s+Caja|Op\.?\s+de\s+Caja|Operador(?:a)?\s+de\s+CCTV|Operador(?:a)?|Op\.?|Cajero(?:a)?|Supervisor(?:a)?|Sup\.?|T[eé]cnico(?:a)?\s+de\s+Slots|T[eé]cnico(?:a)?|T[eé]c\.?|Of\.?\s*Principal|Of\.?\s*Auxiliar|Of\.?\s*Subinspector|Subof\.?\s*Mayor|Subof\.?\s*Principal|Subof\.?|Sgto\.?\s*Ayte\.?|Sgto\.?\s*1ro\.?|Sgto\.?|Sargento|Cabo\s*1ro\.?|Cabo|Agte\.?|Agente|Comisario|Subcomisario|Of\.?)\s+/i;
+    }
+
+    function extractCleanPersonKey(rawStr) {
+        let s = String(rawStr || '').split(' / ')[0].trim();
+        s = s.replace(getRolePrefixRegex(), '').trim();
+        const mLeg = s.match(/^(.*?)\s+-\s+\d{2,8}$/);
+        if (mLeg) s = mLeg[1].trim();
+        return normPadronStr(s);
+    }
+
+    function getCustomPadronOverlay() {
+        try {
+            const raw = localStorage.getItem(CUSTOM_PADRON_LOCAL_KEY);
+            if (!raw) return { added: [], removedNorms: [], pendingSync: false };
+            const parsed = JSON.parse(raw);
+            return {
+                added: Array.isArray(parsed?.added) ? parsed.added : [],
+                removedNorms: Array.isArray(parsed?.removedNorms) ? parsed.removedNorms : [],
+                pendingSync: Boolean(parsed?.pendingSync)
+            };
+        } catch (e) {
+            return { added: [], removedNorms: [], pendingSync: false };
+        }
+    }
+
+    function saveCustomPadronOverlay(overlayObj) {
+        try {
+            rawSetItem.call(localStorage, CUSTOM_PADRON_LOCAL_KEY, JSON.stringify({
+                added: Array.isArray(overlayObj?.added) ? overlayObj.added : [],
+                removedNorms: Array.isArray(overlayObj?.removedNorms) ? overlayObj.removedNorms : [],
+                pendingSync: Boolean(overlayObj?.pendingSync)
+            }));
+        } catch (e) {}
+    }
+
+    function removePersonFromPadronObj(padron, normTarget, esEmpresa) {
+        if (!padron || !normTarget) return false;
+        let removedAny = false;
+
+        if (esEmpresa) {
+            if (Array.isArray(padron.ingreso_empresas)) {
+                const before = padron.ingreso_empresas.length;
+                padron.ingreso_empresas = padron.ingreso_empresas.filter(c => normPadronStr(c) !== normTarget);
+                if (padron.ingreso_empresas.length !== before) removedAny = true;
+            }
+            return removedAny;
+        }
+
+        if (Array.isArray(padron.desemp_raw)) {
+            const before = padron.desemp_raw.length;
+            padron.desemp_raw = padron.desemp_raw.filter(line => extractCleanPersonKey(line) !== normTarget);
+            if (padron.desemp_raw.length !== before) removedAny = true;
+        }
+
+        const groups = [
+            'jackpot_m1_sala', 'jackpot_m1_caja', 'jackpot_m2_sala', 'jackpot_m2_caja',
+            'palcap_caja', 'tesoro_staff', 'tesoro_responsables', 'ddjj_personal',
+            'informantes_bule', 'corte_luz', 'tecnicos_cerado', 'ingreso_supervisores',
+            'ingreso_workers', 'inpol_informantes', 'inpol_oficiales', 'audit_maq'
+        ];
+        groups.forEach(gk => {
+            if (!Array.isArray(padron[gk])) return;
+            const before = padron[gk].length;
+            padron[gk] = padron[gk].filter(item => {
+                if (!item) return false;
+                if (typeof item === 'string') return extractCleanPersonKey(item) !== normTarget;
+                if (typeof item === 'object') {
+                    const n = item.nombre || item.texto || item.name || '';
+                    return extractCleanPersonKey(n) !== normTarget;
+                }
+                return true;
+            });
+            if (padron[gk].length !== before) removedAny = true;
+        });
+        return removedAny;
+    }
+
+    function applySingleEntryToPadronObj(padron, rawEntry) {
+        if (!padron || typeof padron !== 'object' || !rawEntry) return { status: 'skipped', item: null };
+
+        let rawName = String(rawEntry.nombre || '').replace(/\s+/g, ' ').trim();
+        let rawCargo = String(rawEntry.cargo || '').replace(/\s+/g, ' ').trim();
+        let rawLegajo = String(rawEntry.legajo || '').replace(/[^\dA-Za-z-]/g, '').trim();
+        let rawSala = String(rawEntry.sala || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
+        const isCompany = Boolean(rawEntry.esEmpresa) || /^empresa\s*\/\s*proveedor$/i.test(rawCargo);
+
+        if (!rawName || rawName.length < 2) return { status: 'skipped', item: null };
+
+        // Caso Empresa / Proveedor externo
+        if (isCompany) {
+            const compName = formatProperPadronName(rawName);
+            const compNorm = normPadronStr(compName);
+            if (!Array.isArray(padron.ingreso_empresas)) padron.ingreso_empresas = [];
+            const existsComp = padron.ingreso_empresas.some(c => normPadronStr(c) === compNorm);
+            if (existsComp) return { status: 'skipped', item: { nombre: compName, cargo: 'Empresa / Proveedor', legajo: '', sala: rawSala, esEmpresa: true } };
+            padron.ingreso_empresas.push(compName);
+            return { status: 'added', item: { nombre: compName, cargo: 'Empresa / Proveedor', legajo: '', sala: rawSala, esEmpresa: true } };
+        }
+
+        // Extraer prefijo de cargo/jerarquía si vino pegado al nombre
+        const prefMatch = rawName.match(getRolePrefixRegex());
+        if (prefMatch) {
+            const detectedPref = prefMatch[0].trim();
+            rawName = rawName.slice(prefMatch[0].length).trim();
+            if (!rawCargo || /^asistente\s+de\s+sala$/i.test(rawCargo) || /^efectivo\s+policial$/i.test(rawCargo)) {
+                rawCargo = detectedPref;
+            }
+        }
+
+        // Extraer legajo si vino al final del nombre ("Apellido Nombre - 1234")
+        const legInName = rawName.match(/^(.*?)\s+-\s+(\d{2,8})$/);
+        if (legInName) {
+            rawName = legInName[1].trim();
+            if (!rawLegajo) rawLegajo = legInName[2];
+        }
+
+        // Extraer sala si vino entre paréntesis en el cargo ("Cajero (Sala Luxor)")
+        const salaInCargo = rawCargo.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+        if (salaInCargo) {
+            rawCargo = salaInCargo[1].trim();
+            if (!rawSala) rawSala = salaInCargo[2].trim();
+        }
+
+        const properName = formatProperPadronName(rawName);
+        const normName = normPadronStr(properName);
+        if (!normName || normName.length < 2) return { status: 'skipped', item: null };
+
+        const cargoFinal = rawCargo || 'Asistente de Sala';
+        const cNorm = normPadronStr(cargoFinal);
+        const isPolice = /efectivo\s+policial|polic[ií]a|^(?:sgto|sargento|cabo|subof|oficial|of\.?|agte|agente|comisario|subcomisario)\b/i.test(cNorm);
+
+        const cleanEntry = {
+            nombre: properName,
+            cargo: cargoFinal,
+            legajo: rawLegajo,
+            sala: rawSala,
+            esEmpresa: false,
+            esPolicia: isPolice
+        };
+
+        // Caso Efectivo Policial -> inpol_oficiales
+        if (isPolice) {
+            if (!Array.isArray(padron.inpol_oficiales)) padron.inpol_oficiales = [];
+            let rankPrefix = cargoFinal;
+            if (/efectivo\s+policial|polic[ií]a/i.test(rankPrefix)) rankPrefix = 'Of.';
+            const fullPoliceLabel = `${rankPrefix} ${properName}`.replace(/\s+/g, ' ').trim();
+            const existingIdx = padron.inpol_oficiales.findIndex(x => extractCleanPersonKey(x) === normName);
+            if (existingIdx !== -1) {
+                if (rawEntry.overwrite && padron.inpol_oficiales[existingIdx] !== fullPoliceLabel) {
+                    padron.inpol_oficiales[existingIdx] = fullPoliceLabel;
+                    return { status: 'updated', item: cleanEntry };
+                }
+                return { status: 'skipped', item: cleanEntry };
+            }
+            padron.inpol_oficiales.push(fullPoliceLabel);
+            return { status: 'added', item: cleanEntry };
+        }
+
+        // Caso Personal General (Sala, Control Interno, Encargados, Caja, Tesorería, CCTV, Técnicos, Externos) -> desemp_raw
+        if (!Array.isArray(padron.desemp_raw)) padron.desemp_raw = [];
+        const izq = rawLegajo ? `${properName} - ${rawLegajo}` : properName;
+        const der = rawSala ? `${cargoFinal} (${rawSala})` : cargoFinal;
+        const formattedLine = `${izq} / ${der}`;
+
+        const existingDesempIdx = padron.desemp_raw.findIndex(line => extractCleanPersonKey(line) === normName);
+        let resultStatus = 'added';
+
+        if (existingDesempIdx !== -1) {
+            const oldLine = String(padron.desemp_raw[existingDesempIdx] || '');
+            const hasMoreInfo = (rawLegajo && !/\s-\s\d+/.test(oldLine)) || Boolean(rawEntry.overwrite);
+            if (hasMoreInfo && oldLine !== formattedLine) {
+                padron.desemp_raw[existingDesempIdx] = formattedLine;
+                resultStatus = 'updated';
+            } else {
+                // Verificar si ya existía también en el directorio global
+                resultStatus = 'skipped';
+            }
+        } else {
+            // Verificar si ya estaba en otro grupo de PERSON_GROUPS para saber si es alta o enriquecimiento
+            const existingDir = buildUnifiedStaffDirectory(padron);
+            const alreadyInOtherGroup = existingDir.some(p => p.normNombre === normName);
+            padron.desemp_raw.push(formattedLine);
+            resultStatus = alreadyInOtherGroup ? (rawEntry.overwrite ? 'updated' : 'added') : 'added';
+        }
+
+        // Sincronizar también en grupos específicos si corresponde
+        if (/tecnic|mantenim/i.test(cNorm)) {
+            if (!Array.isArray(padron.tecnicos_cerado)) padron.tecnicos_cerado = [];
+            if (!padron.tecnicos_cerado.some(t => extractCleanPersonKey(t) === normName)) {
+                padron.tecnicos_cerado.push(properName);
+            }
+        }
+        if (/externo|proveedor/i.test(cNorm)) {
+            if (!Array.isArray(padron.ingreso_workers)) padron.ingreso_workers = [];
+            if (!padron.ingreso_workers.some(w => extractCleanPersonKey(w) === normName)) {
+                padron.ingreso_workers.push(properName);
+            }
+        }
+
+        return { status: resultStatus, item: cleanEntry };
+    }
+
+    function mergeCustomOverlayIntoPadron(basePadron, overlayParam) {
+        const cloned = JSON.parse(JSON.stringify(basePadron && typeof basePadron === 'object' ? basePadron : {}));
+        const overlay = overlayParam || getCustomPadronOverlay();
+
+        if (Array.isArray(overlay.removedNorms)) {
+            overlay.removedNorms.forEach(rem => {
+                if (typeof rem === 'string') {
+                    removePersonFromPadronObj(cloned, rem, false);
+                    removePersonFromPadronObj(cloned, rem, true);
+                } else if (rem && rem.norm) {
+                    removePersonFromPadronObj(cloned, rem.norm, Boolean(rem.esEmpresa));
+                }
+            });
+        }
+
+        if (Array.isArray(overlay.added)) {
+            overlay.added.forEach(entry => {
+                applySingleEntryToPadronObj(cloned, Object.assign({}, entry, { overwrite: true }));
+            });
+        }
+        return cloned;
+    }
+
+    async function pushPadronPersonalToCloud(padronDatos, clientParam) {
+        const client = clientParam || await ensureSupabaseReady();
+        if (!client || !currentSession?.user || !padronDatos) return false;
+        try {
+            const payloadDatos = Object.assign({}, padronDatos, {
+                updated_at: new Date().toISOString()
+            });
+            const { error } = await client
+                .from(SUPABASE_CATALOGS_TABLE)
+                .upsert({
+                    clave: 'padron_personal',
+                    descripcion: 'Padrón unificado de personal operativo, sala, caja, seguridad, técnicos y adicionales',
+                    datos: payloadDatos
+                }, { onConflict: 'clave' });
+
+            if (!error) {
+                const ov = getCustomPadronOverlay();
+                if (ov.pendingSync) {
+                    ov.pendingSync = false;
+                    saveCustomPadronOverlay(ov);
+                }
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    // Parser inteligente de líneas para Carga Masiva (Excel TSV, CSV, desemp_raw, WhatsApp, listas numeradas)
+    const KNOWN_ROLE_KEYWORDS_RE = /\b(?:control\s+interno|supervisor(?:a)?|encargado(?:a)?|enc\.|asistente|asist\.|cajero(?:a)?|jefe(?:a)?|operador(?:a)?|cctv|t[eé]cnico(?:a)?|tesorer[ií]a|tesoro|recepci[oó]n|seguridad|argos|sgto\.?|sargento|cabo|oficial|subof\.?|agente|agte\.?|comisario|polic[ií]a|externo|mantenimiento|limpieza|gastronom[ií]a|mozo|barman)\b/i;
+    const KNOWN_SALA_KEYWORDS_RE = /\b(?:casino\s+boulevard|bulevard|boulevard|sala\s+luxor|luxor|salvador\s+mazza|lajitas|mosconi|refinor|sala\s+vip|tesorer[ií]a)\b/i;
+    const HEADER_LINE_SKIP_RE = /^(?:nombre(?:s)?|apellido(?:\s+y\s+nombre)?|legajo|cargo|funci[oó]n|sector|sala|personal|empleado)(?:\s*[\t;,|/ -]\s*(?:nombre(?:s)?|apellido(?:\s+y\s+nombre)?|legajo|cargo|funci[oó]n|sector|sala|personal|empleado))*$/i;
+
+    function parseLineaPersonalMasivo(rawLine, defaults) {
+        const defCargo = (defaults && defaults.cargo) ? String(defaults.cargo).trim() : 'Asistente de Sala';
+        const defSala = (defaults && defaults.sala) ? String(defaults.sala).trim() : '';
+        const forceCompany = Boolean(defaults && defaults.esEmpresa) || /^empresa\s*\/\s*proveedor$/i.test(defCargo);
+
+        let line = String(rawLine || '').replace(/\r/g, '').trim();
+        if (!line) return null;
+
+        // Quitar viñetas o numeración inicial ("1. ", "2) ", "- ", "• ")
+        line = line.replace(/^\s*(?:[-•*▪‣]+|\d{1,3}[.)\]:])\s+/, '').trim();
+        if (!line || HEADER_LINE_SKIP_RE.test(normPadronStr(line))) return null;
+
+        if (forceCompany) {
+            return {
+                nombre: formatProperPadronName(line),
+                cargo: 'Empresa / Proveedor',
+                legajo: '',
+                sala: defSala,
+                esEmpresa: true
+            };
+        }
+
+        let nombre = '';
+        let cargo = '';
+        let legajo = '';
+        let sala = '';
+
+        // 1. Formato nativo desemp_raw: "APELLIDO NOMBRE - 1234 / Cargo (Sala)"
+        if (line.includes(' / ')) {
+            const [izq, der] = line.split(' / ');
+            const idxG = izq.lastIndexOf(' - ');
+            if (idxG !== -1 && /^\d{2,8}$/.test(izq.slice(idxG + 3).trim())) {
+                nombre = izq.slice(0, idxG).trim();
+                legajo = izq.slice(idxG + 3).trim();
+            } else {
+                nombre = izq.trim();
+            }
+            let restDer = String(der || '').trim();
+            const mSala = restDer.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+            if (mSala) {
+                cargo = mSala[1].trim();
+                sala = mSala[2].trim();
+            } else {
+                cargo = restDer;
+            }
+        }
+        // 2. Columnas pegadas desde Excel / Planilla (Tabulador) o separadores ; |
+        else if (/[\t;|]/.test(line)) {
+            const cols = line.split(/[\t;|]+/).map(c => c.trim()).filter(Boolean);
+            cols.forEach(col => {
+                if (!legajo && /^(?:leg(?:ajo)?\.?\s*)?(\d{2,8})$/i.test(col)) {
+                    legajo = col.replace(/\D/g, '');
+                } else if (!sala && KNOWN_SALA_KEYWORDS_RE.test(col) && !KNOWN_ROLE_KEYWORDS_RE.test(col)) {
+                    sala = col;
+                } else if (!cargo && KNOWN_ROLE_KEYWORDS_RE.test(col) && nombre) {
+                    cargo = col;
+                } else if (!nombre && !/^\d+$/.test(col)) {
+                    // Si la primera columna es un cargo claro y hay más columnas, guardarla como cargo
+                    if (!cargo && cols.length >= 2 && KNOWN_ROLE_KEYWORDS_RE.test(col) && col.split(/\s+/).length <= 4 && /^(?:control|supervisor|encargad|asistent|cajer|operador|jefe|tecnic|sgto|cabo|oficial)/i.test(normPadronStr(col))) {
+                        cargo = col;
+                    } else {
+                        nombre = col;
+                    }
+                } else if (!cargo) {
+                    cargo = col;
+                } else if (!sala) {
+                    sala = col;
+                }
+            });
+        }
+        // 3. Separado por guion con espacios "Apellido Nombre - Cargo" o "1234 - Apellido Nombre - Cargo"
+        else if (/\s+[-–—]\s+/.test(line)) {
+            const parts = line.split(/\s+[-–—]\s+/).map(p => p.trim()).filter(Boolean);
+            parts.forEach(p => {
+                if (!legajo && /^(?:leg(?:ajo)?\.?\s*)?\d{2,8}$/i.test(p)) {
+                    legajo = p.replace(/\D/g, '');
+                } else if (!sala && KNOWN_SALA_KEYWORDS_RE.test(p) && !KNOWN_ROLE_KEYWORDS_RE.test(p)) {
+                    sala = p;
+                } else if (!cargo && nombre && (KNOWN_ROLE_KEYWORDS_RE.test(p) || parts.length >= 2)) {
+                    cargo = p;
+                } else if (!nombre) {
+                    nombre = p;
+                }
+            });
+        }
+        // 4. Coma: puede ser "Apellido, Nombre" o "Apellido Nombre, Cargo"
+        else if (line.includes(',')) {
+            const parts = line.split(',').map(p => p.trim()).filter(Boolean);
+            if (parts.length === 2 && KNOWN_ROLE_KEYWORDS_RE.test(parts[1])) {
+                nombre = parts[0];
+                cargo = parts[1];
+            } else if (parts.length >= 3) {
+                // Ej: "Apellido, Nombre, Cargo" o "Apellido Nombre, Cargo, Legajo"
+                if (KNOWN_ROLE_KEYWORDS_RE.test(parts[1])) {
+                    nombre = parts[0];
+                    cargo = parts[1];
+                    if (/^\d{2,8}$/.test(parts[2])) legajo = parts[2];
+                    else sala = parts[2];
+                } else {
+                    nombre = `${parts[0]} ${parts[1]}`;
+                    if ( /^\d{2,8}$/.test(parts[2])) legajo = parts[2];
+                    else cargo = parts[2];
+                }
+            } else {
+                // "Apellido, Nombre" -> "Apellido Nombre"
+                nombre = parts.join(' ');
+            }
+        }
+        // 5. Línea simple ("Castaño Pablo" o "Enc. Moisés Ariel" o "Castaño Pablo (Sala Luxor)")
+        else {
+            const mSalaEnd = line.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+            if (mSalaEnd) {
+                nombre = mSalaEnd[1].trim();
+                if (KNOWN_SALA_KEYWORDS_RE.test(mSalaEnd[2])) {
+                    sala = mSalaEnd[2].trim();
+                } else {
+                    cargo = mSalaEnd[2].trim();
+                }
+            } else {
+                nombre = line;
+            }
+        }
+
+        // Extraer prefijo de cargo si quedó dentro de nombre
+        const prefM = nombre.match(getRolePrefixRegex());
+        if (prefM) {
+            const prefRole = prefM[0].trim();
+            const restName = nombre.slice(prefM[0].length).trim();
+            if (restName.length >= 2) {
+                nombre = restName;
+                if (!cargo) cargo = prefRole;
+            }
+        }
+
+        nombre = formatProperPadronName(nombre.replace(/,/g, ' '));
+        if (!nombre || nombre.length < 2 || /^\d+$/.test(nombre)) return null;
+
+        return {
+            nombre,
+            cargo: cargo || defCargo,
+            legajo: legajo || '',
+            sala: sala || defSala,
+            esEmpresa: false
+        };
+    }
+
+    function parseTextoPersonalMasivo(rawText, defaults) {
+        const lines = String(rawText || '').split(/\n+/);
+        const validos = [];
+        const omitidos = [];
+        const seenInBatch = new Set();
+
+        lines.forEach((raw, idx) => {
+            const trimmed = String(raw || '').trim();
+            if (!trimmed) return;
+            const parsed = parseLineaPersonalMasivo(trimmed, defaults);
+            if (!parsed) {
+                omitidos.push({ linea: idx + 1, texto: trimmed, motivo: 'Encabezado o formato inválido' });
+                return;
+            }
+            const key = (parsed.esEmpresa ? 'emp:' : 'per:') + normPadronStr(parsed.nombre);
+            if (seenInBatch.has(key)) {
+                omitidos.push({ linea: idx + 1, texto: trimmed, motivo: 'Repetido en la misma lista' });
+                return;
+            }
+            seenInBatch.add(key);
+            validos.push(parsed);
+        });
+
+        return { validos, omitidos };
+    }
+
+    async function agregarPersonalMasivoCatalogo(entriesArray, options) {
+        if (!Array.isArray(entriesArray) || entriesArray.length === 0) {
+            return { ok: false, cloudSaved: false, addedCount: 0, updatedCount: 0, skippedCount: 0, items: [] };
+        }
+
+        if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
+        const currentPadron = JSON.parse(JSON.stringify(privateCatalogsMemory.padron_personal || {}));
+        const overlay = getCustomPadronOverlay();
+        const overwrite = Boolean(options && options.overwrite);
+
+        let addedCount = 0;
+        let updatedCount = 0;
+        let skippedCount = 0;
+        const processedItems = [];
+
+        entriesArray.forEach(rawEntry => {
+            const entryWithFlag = Object.assign({}, rawEntry, { overwrite });
+            const res = applySingleEntryToPadronObj(currentPadron, entryWithFlag);
+            if (res.item) {
+                const normKey = normPadronStr(res.item.nombre);
+                // Quitar de lista de eliminados si estaba
+                overlay.removedNorms = (overlay.removedNorms || []).filter(r => {
+                    const rn = typeof r === 'string' ? r : r?.norm;
+                    return rn !== normKey;
+                });
+
+                if (res.status === 'added' || res.status === 'updated') {
+                    if (res.status === 'added') addedCount++;
+                    else updatedCount++;
+                    processedItems.push(res.item);
+
+                    const existingOvIdx = overlay.added.findIndex(a => normPadronStr(a.nombre) === normKey && Boolean(a.esEmpresa) === Boolean(res.item.esEmpresa));
+                    const storedItem = Object.assign({}, res.item, { updatedAt: Date.now() });
+                    if (existingOvIdx !== -1) overlay.added[existingOvIdx] = storedItem;
+                    else overlay.added.push(storedItem);
+                } else {
+                    skippedCount++;
+                    processedItems.push(res.item);
+                }
+            } else {
+                skippedCount++;
+            }
+        });
+
+        overlay.pendingSync = true;
+        saveCustomPadronOverlay(overlay);
+
+        privateCatalogsMemory = Object.assign({}, privateCatalogsMemory, { padron_personal: currentPadron });
+        try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+        notifyCatalogListeners();
+
+        const cloudSaved = await pushPadronPersonalToCloud(currentPadron);
+        return {
+            ok: true,
+            cloudSaved,
+            addedCount,
+            updatedCount,
+            skippedCount,
+            items: processedItems
+        };
+    }
+
+    async function eliminarPersonalCatalogo(nombre, esEmpresa) {
+        const normTarget = extractCleanPersonKey(nombre) || normPadronStr(nombre);
+        if (!normTarget) return { ok: false, cloudSaved: false };
+
+        if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
+        const currentPadron = JSON.parse(JSON.stringify(privateCatalogsMemory.padron_personal || {}));
+        const removed = removePersonFromPadronObj(currentPadron, normTarget, Boolean(esEmpresa));
+
+        const overlay = getCustomPadronOverlay();
+        overlay.added = (overlay.added || []).filter(a => !(normPadronStr(a.nombre) === normTarget && Boolean(a.esEmpresa) === Boolean(esEmpresa)));
+        if (!overlay.removedNorms.some(r => (typeof r === 'string' ? r : r?.norm) === normTarget)) {
+            overlay.removedNorms.push({ norm: normTarget, esEmpresa: Boolean(esEmpresa) });
+        }
+        overlay.pendingSync = true;
+        saveCustomPadronOverlay(overlay);
+
+        privateCatalogsMemory = Object.assign({}, privateCatalogsMemory, { padron_personal: currentPadron });
+        try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+        notifyCatalogListeners();
+
+        const cloudSaved = await pushPadronPersonalToCloud(currentPadron);
+        return { ok: removed || true, cloudSaved };
     }
 
     window.CCTVCatalogos = {
@@ -1697,9 +2262,29 @@
             if (!p || !grupo) return [];
             return Array.isArray(p[grupo]) ? JSON.parse(JSON.stringify(p[grupo])) : [];
         },
+        getEmpresasExternas: () => {
+            const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
+            if (!p || !Array.isArray(p.ingreso_empresas)) return [];
+            return p.ingreso_empresas.slice().sort((a, b) => String(a).localeCompare(String(b), 'es'));
+        },
         getDirectorioUnificadoPersonal: () => {
             const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
             return buildUnifiedStaffDirectory(p);
+        },
+        parseLineaPersonalMasivo,
+        parseTextoPersonalMasivo,
+        agregarPersonal: async (personaObj, options) => {
+            if (!personaObj) return { ok: false, cloudSaved: false, addedCount: 0 };
+            return agregarPersonalMasivoCatalogo([personaObj], options || { overwrite: true });
+        },
+        agregarPersonalMasivo: agregarPersonalMasivoCatalogo,
+        eliminarPersonal: eliminarPersonalCatalogo,
+        savePadronPersonal: async (nuevoPadron) => {
+            if (!nuevoPadron || typeof nuevoPadron !== 'object') return false;
+            privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { padron_personal: nuevoPadron });
+            try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) {}
+            notifyCatalogListeners();
+            return pushPadronPersonalToCloud(nuevoPadron);
         },
         getCamarasBoulevardPorDvr: () => {
             const c = privateCatalogsMemory && privateCatalogsMemory.camaras_cctv;

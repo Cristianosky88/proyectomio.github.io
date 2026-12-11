@@ -700,6 +700,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Personal en observación:</span>
+              <button type="button"
+                onclick="window.CCTVPersonalModal && window.CCTVPersonalModal.open({ tab: 'bulk', targetInput: document.getElementById('inputBuscarPersonalArmador') })"
+                class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition cursor-pointer">
+                + Personal / Lista Masiva
+              </button>
               <div id="chipsPersonalSeleccionado" class="flex flex-wrap items-center gap-1.5"></div>
               <button type="button" id="btnLimpiarPersonalArmador" onclick="limpiarPersonalArmador()"
                 class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold hover:underline ml-1 cursor-pointer">
@@ -2550,7 +2555,23 @@
 
     function sincronizarCatalogosPrivadosDesemp() {
       if (!window.CCTVCatalogos) return;
-      const listaPersonal = window.CCTVCatalogos.getPersonal('desemp_raw');
+      const listaPersonal = (window.CCTVCatalogos.getPersonal('desemp_raw') || []).slice();
+      const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+        ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+        : [];
+      if (dir.length > 0) {
+        const seenDesemp = new Set(listaPersonal.map(linea => {
+          const izq = String(linea || '').split(' / ')[0];
+          const idxG = izq.lastIndexOf(' - ');
+          return normalizarTextoBusqueda(idxG !== -1 ? izq.slice(0, idxG) : izq);
+        }));
+        dir.forEach(p => {
+          if (!p.esPolicia && !seenDesemp.has(p.normNombre)) {
+            const izq = p.legajo ? `${p.nombre} - ${p.legajo}` : p.nombre;
+            listaPersonal.push(`${izq} / ${p.cargo || p.cargoLimpio || 'Asistente de Sala'}`);
+          }
+        });
+      }
       if (listaPersonal.length > 0) {
         reconstruirDirectorioPersonal(listaPersonal);
       }

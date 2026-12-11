@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Informes CCTV · Autoexcluidos (ENREJA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+        (function () {
+            try {
+                if (localStorage.getItem('cctv_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/cloud-bitacora.js"></script>
+    <style>
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #printSheet {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 md:p-8 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+    <!-- Hoja exclusiva de Impresión / PDF -->
+    <div id="printSheet" class="hidden p-8 bg-white text-slate-900">
+        <div class="border-b-2 border-slate-900 pb-3 mb-5 flex justify-between items-start">
+            <div>
+                <h1 class="text-xl font-bold uppercase tracking-wide">Informe CCTV · Protocolo Autoexcluidos (ENREJA)</h1>
+                <p id="printMetaSubtitle" class="text-xs text-slate-600 mt-0.5">Centro de Monitoreo CCTV</p>
+            </div>
+            <div id="printTimestamp" class="text-xs font-mono text-slate-600 text-right"></div>
+        </div>
+        <div id="printBodyText" class="font-mono text-xs leading-relaxed whitespace-pre-wrap"></div>
+    </div>
+
+    <!-- Contenedor de notificaciones Toast -->
+    <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de confirmación personalizado -->
+    <div id="confirm-modal"
+        class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white mb-2">Confirmar acción</h3>
+            <p id="modal-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6">¿Estás seguro de que deseas continuar?</p>
+            <div class="flex justify-end gap-2.5">
+                <button id="modal-cancel" type="button"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="modal-confirm" type="button"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal Unificado -->
+    <div
+        class="no-print max-w-6xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+
+        <!-- Header Estándar Plataforma CCTV -->
+        <header
+            class="bg-slate-900 dark:bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-4 rounded-t-2xl text-white flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center">
+                    <i data-lucide="user-x" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">
+                            Informes CCTV · Autoexcluidos
+                        </h1>
+                        <span id="draftSavedBadge"
+                            class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            Autoguardado
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">
+                        Protocolo ENREJA · Novedad y Revisión de Cámaras
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="cargarEjemplo()"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                    Ejemplo
+                </button>
+                <button type="button" onclick="confirmarLimpiar()"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition cursor-pointer">
+                    Limpiar
+                </button>
+                <button type="button" onclick="imprimirInforme()" title="Imprimir o guardar como PDF"
+                    class="p-2 rounded-xl text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                    <i data-lucide="printer" class="w-5 h-5"></i>
+                </button>
+
+                <div
+                    class="hidden md:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-200">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    <span data-cctv-clock class="tabular-nums">00:00:00 Hs.</span>
+                </div>
+
+                <div data-cctv-nav></div>
+
+                <button type="button" onclick="toggleTheme()" title="Cambiar modo claro / oscuro"
+                    class="p-2 rounded-xl text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition inline-flex items-center justify-center cursor-pointer">
+                    <i data-lucide="sun" class="w-5 h-5 text-amber-400 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-5 h-5 text-slate-200 block dark:hidden"></i>
+                </button>
+
+                <a href="index.html" title="Volver al Menú Principal"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition inline-flex items-center justify-center shrink-0">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="p-4 sm:p-6 bg-slate-50 dark:bg-slate-900/60 rounded-b-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- COLUMNA IZQUIERDA: Formulario Operativo -->
+                <div class="lg:col-span-7 space-y-5">
+
+                    <!-- Tarjeta 1: Sala y Datos del Cliente Autoexcluido -->
+                    <section
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h2
+                                class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                1. Sala y Datos del Cliente Autoexcluido
+                            </h2>
+                            <span id="reincidenciaBadge"
+                                class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                Cliente con antecedente en historial
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                            <!-- Sala / Objetivo (para Bitácora Supabase) -->
+                            <div class="sm:col-span-6">
+                                <label for="salaObjetivo"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sala /
+                                    Objetivo</label>
+                                <select id="salaObjetivo"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="Casino Boulevard">Casino Boulevard</option>
+                                    <option value="Sala Luxor">Sala Luxor</option>
+                                    <option value="Slots Salvador Mazza">Slots Salvador Mazza</option>
+                                    <option value="Slots Lajitas">Slots Lajitas</option>
+                                    <option value="Slots Mosconi">Slots Mosconi</option>
+                                    <option value="Slots Refinor">Slots Refinor</option>
+                                    <option value="Sala VIP">Sala VIP</option>
+                                </select>
+                            </div>
+
+                            <!-- Canal de Aviso -->
+                            <div class="sm:col-span-6">
+                                <label for="canalAviso"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Canal de
+                                    Aviso a CCTV</label>
+                                <select id="canalAviso"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="llamada">Llamada telefónica ("recibe llamada de...")</option>
+                                    <option value="aviso radial">Aviso radial / Handy ("recibe aviso radial de...")</option>
+                                    <option value="comunicación">Comunicación ("recibe comunicación de...")</option>
+                                </select>
+                            </div>
+
+                            <!-- Tratamiento -->
+                            <div class="sm:col-span-3">
+                                <label for="tratamiento"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trato</label>
+                                <select id="tratamiento"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="Sr.">Sr.</option>
+                                    <option value="Sra.">Sra.</option>
+                                    <option value="Srta.">Srta.</option>
+                                </select>
+                            </div>
+
+                            <!-- Apellido y Nombre -->
+                            <div class="sm:col-span-6">
+                                <label for="clienteNombre"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Apellido
+                                    y Nombre del Cliente *</label>
+                                <input type="text" id="clienteNombre" list="clientes-frecuentes-list" autocomplete="off"
+                                    placeholder="Ej: Diaz Romero Hugo del Milagro"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <datalist id="clientes-frecuentes-list"></datalist>
+                            </div>
+
+                            <!-- DNI Opcional -->
+                            <div class="sm:col-span-3">
+                                <label for="clienteDni"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">DNI
+                                    <span class="font-normal text-slate-400">(opc.)</span></label>
+                                <input type="text" id="clienteDni" inputmode="numeric" placeholder="Sin especificar"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <!-- Vestimenta + Chips rápidos -->
+                            <div class="sm:col-span-7">
+                                <label for="vestimenta"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vestimenta
+                                    (quien viste de...)</label>
+                                <input type="text" id="vestimenta" placeholder="Ej: remera blanca y pantalón oscuro"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    <button type="button" onclick="sumarPrenda('remera ')"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        remera</button>
+                                    <button type="button" onclick="sumarPrenda('camisa ')"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        camisa</button>
+                                    <button type="button" onclick="sumarPrenda('campera ')"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        campera</button>
+                                    <button type="button" onclick="sumarPrenda('buzo ')"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        buzo</button>
+                                    <button type="button" onclick="sumarPrenda('pantalón jean')"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        jean</button>
+                                    <button type="button" onclick="sumarPrenda('gorra ')"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        gorra</button>
+                                </div>
+                            </div>
+
+                            <!-- Acceso -->
+                            <div class="sm:col-span-5">
+                                <label for="acceso"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Acceso
+                                    de ingreso</label>
+                                <input type="text" id="acceso" list="accesos-sugeridos" placeholder="Ej: acceso playa"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <datalist id="accesos-sugeridos">
+                                    <option value="acceso playa"></option>
+                                    <option value="acceso principal"></option>
+                                    <option value="acceso peatonal"></option>
+                                    <option value="acceso VIP"></option>
+                                    <option value="acceso estacionamiento"></option>
+                                    <option value="acceso calle"></option>
+                                </datalist>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tarjeta 2: Personal Interviniente (Conectado a Padrón Supabase) -->
+                    <section
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h2
+                                    class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                    2. Personal Interviniente
+                                </h2>
+                                <p id="padronStatusHint" class="text-[11px] text-slate-400 mt-0.5">
+                                    Escribe 1 letra para autocompletar desde el padrón unificado de Supabase
+                                </p>
+                            </div>
+                            <button type="button" onclick="abrirGestorPersonalMasivo()"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition inline-flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <span>Cargar / Lista Masiva</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 mb-4">
+                            <div class="sm:col-span-5">
+                                <label for="personalRol"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sector /
+                                    Cargo que informa</label>
+                                <input type="text" id="personalRol" list="cargos-informante-list"
+                                    value="Control Interno"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <datalist id="cargos-informante-list">
+                                    <option value="Control Interno"></option>
+                                    <option value="Supervisor de Control Interno"></option>
+                                    <option value="Enc. de Turno"></option>
+                                    <option value="Asist. de Sala"></option>
+                                    <option value="Recepción"></option>
+                                </datalist>
+                            </div>
+                            <div class="sm:col-span-7">
+                                <label for="personalNombre"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Apellido
+                                    y Nombre del Personal *</label>
+                                <input type="text" id="personalNombre" autocomplete="off"
+                                    placeholder="Escribe 1 letra (ej: Castaño Pablo)..."
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <!-- Bloque Encargado / Supervisor en Revisión -->
+                        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="incluirEncargado" checked
+                                        class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                        Incluir intervención de Encargado / Supervisor en Revisión
+                                    </span>
+                                </label>
+
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-slate-500 dark:text-slate-400">
+                                    <input type="checkbox" id="mantenerPersonalTurno" checked
+                                        class="w-3.5 h-3.5 rounded text-emerald-600 border-slate-300 dark:border-slate-700">
+                                    <span>Mantener personal al limpiar</span>
+                                </label>
+                            </div>
+
+                            <div id="bloqueEncargado" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                                <div class="sm:col-span-3">
+                                    <label for="encargadoRol"
+                                        class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cargo</label>
+                                    <input type="text" id="encargadoRol" list="cargos-encargado-list" value="Enc."
+                                        class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <datalist id="cargos-encargado-list">
+                                        <option value="Enc."></option>
+                                        <option value="Enc. de Turno"></option>
+                                        <option value="Sup."></option>
+                                        <option value="Jefe de Sala"></option>
+                                    </datalist>
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label for="encargadoNombre"
+                                        class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Apellido
+                                        y Nombre</label>
+                                    <input type="text" id="encargadoNombre" autocomplete="off"
+                                        placeholder="Escribe 1 letra (ej: Moisés Ariel)..."
+                                        class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label for="encargadoLugar"
+                                        class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Lugar
+                                        de diálogo</label>
+                                    <input type="text" id="encargadoLugar" list="lugares-dialogo-list" value="recepción"
+                                        class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <datalist id="lugares-dialogo-list">
+                                        <option value="recepción"></option>
+                                        <option value="acceso playa"></option>
+                                        <option value="acceso principal"></option>
+                                        <option value="hall de ingreso"></option>
+                                        <option value="sector sala"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tarjeta 3: Línea de Tiempo, Folleto y Cámara -->
+                    <section
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2
+                                    class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                    3. Línea de Tiempo y Revisión CCTV
+                                </h2>
+                                <span id="duracionBadge"
+                                    class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                    -- min
+                                </span>
+                            </div>
+                            <button type="button" onclick="ponerHoraActual()"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition inline-flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                <span>Usar hora actual</span>
+                            </button>
+                        </div>
+
+                        <!-- Alerta preventiva si algún horario queda invertido -->
+                        <div id="alertaCronologia"
+                            class="hidden mb-4 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 font-medium">
+                        </div>
+
+                        <!-- Horarios Novedad Principal -->
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Informe Principal (Novedad)
+                            </p>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="autoSincronizar" checked
+                                    class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700">
+                                <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Auto-sincronizar
+                                    desde Llamada</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="horaLlamada"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Llamada a
+                                        CCTV</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="nudgingHora('horaLlamada', -1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
+                                        <button type="button" onclick="nudgingHora('horaLlamada', 1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                    </div>
+                                </div>
+                                <input type="time" id="horaLlamada"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="horaFolleto"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Folleto
+                                        ENREJA</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="nudgingHora('horaFolleto', -1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
+                                        <button type="button" onclick="nudgingHora('horaFolleto', 1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                    </div>
+                                </div>
+                                <input type="time" id="horaFolleto"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="horaRetiro"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Retiro del
+                                        casino</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="nudgingHora('horaRetiro', -1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
+                                        <button type="button" onclick="nudgingHora('horaRetiro', 1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                    </div>
+                                </div>
+                                <input type="time" id="horaRetiro"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <!-- Estado del Folleto ENREJA -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <div class="sm:col-span-7">
+                                <label for="estadoFolleto"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Folleto
+                                    informativo ENREJA</label>
+                                <select id="estadoFolleto"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="entregado">Se entregó folleto de ENREJA (estándar)</option>
+                                    <option value="rechazado">Cliente se negó a recibir el folleto</option>
+                                    <option value="omitir">No incluir línea de folleto</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label for="camaraVerif"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cámara
+                                    verificación <span class="font-normal text-slate-400">(opc.)</span></label>
+                                <input type="text" id="camaraVerif" list="camaras-auto-list" autocomplete="off"
+                                    placeholder="Ej: 104 (vacío = sin citar)"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <datalist id="camaras-auto-list"></datalist>
+                            </div>
+                        </div>
+
+                        <!-- Horarios Revisión -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Revisión de Cámaras
+                            </p>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="incluirRetiroRevision"
+                                    class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700">
+                                <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Repetir horario
+                                    de retiro al final de Revisión</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="horaRevIngreso"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Ingreso por
+                                        acceso</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="nudgingHora('horaRevIngreso', -1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
+                                        <button type="button" onclick="nudgingHora('horaRevIngreso', 1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                    </div>
+                                </div>
+                                <input type="time" id="horaRevIngreso"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="horaRevEscaneo"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Escaneo de
+                                        DNI</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="nudgingHora('horaRevEscaneo', -1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
+                                        <button type="button" onclick="nudgingHora('horaRevEscaneo', 1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                    </div>
+                                </div>
+                                <input type="time" id="horaRevEscaneo"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div id="contenedorHoraEncargado">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="horaRevEncargado"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Acercamiento
+                                        Enc.</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="nudgingHora('horaRevEncargado', -1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
+                                        <button type="button" onclick="nudgingHora('horaRevEncargado', 1)"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                    </div>
+                                </div>
+                                <input type="time" id="horaRevEncargado"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tarjeta 4: Eventos Adicionales (Opcional) -->
+                    <section
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2
+                                class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                4. Líneas Adicionales (Opcional)
+                            </h2>
+                            <button type="button" onclick="agregarEventoExtra()"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+                                + Agregar línea
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                            Agrega observaciones extra a la Novedad o a la Revisión si ocurrió algún evento particular (acompañante, intervención policial, consulta en sala, etc.).
+                        </p>
+                        <div id="eventos-extra-lista" class="space-y-2.5"></div>
+                    </section>
+                </div>
+
+                <!-- COLUMNA DERECHA: Vista Previa, Guardado Supabase e Historial -->
+                <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
+
+                    <!-- Vista Previa del Informe -->
+                    <section
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                                    Informe Generado
+                                </h2>
+                                <span id="stats-caracteres" class="text-[11px] font-mono text-slate-400">0 líns.</span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <span id="badge-edicion"
+                                    class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                    Editado manual
+                                </span>
+                                <button type="button" id="btn-restaurar-auto" onclick="restaurarTextoAutomatico()"
+                                    class="hidden text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                                    ↺ Restaurar auto
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea id="resultado-texto" rows="15" spellcheck="true"
+                            class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 p-4 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+
+                        <!-- Botones principales de copiado -->
+                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" onclick="copiarTexto('todo')"
+                                class="sm:col-span-3 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white shadow-md shadow-indigo-600/20 transition cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>Copiar Informe Completo</span>
+                            </button>
+                            <button type="button" onclick="copiarTexto('novedad')"
+                                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                Solo Novedad
+                            </button>
+                            <button type="button" onclick="copiarTexto('revision')"
+                                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                Solo Revisión
+                            </button>
+                            <button type="button" onclick="copiarTexto('whatsapp')"
+                                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                                title="Copiar con formato negrita para WhatsApp">
+                                WhatsApp
+                            </button>
+                        </div>
+
+                        <!-- Botones secundarios: Guardar en Bitácora Nube + Descargar TXT -->
+                        <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" onclick="guardarEnHistorial()"
+                                class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+                                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                                <span>Guardar Turno + Nube</span>
+                            </button>
+                            <button type="button" onclick="descargarTXT()"
+                                class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Descargar .txt</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Historial del Turno + Sincronización Bitácora -->
+                    <section
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <span>Historial del Turno (<span id="contador-historial">0</span>)</span>
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                <a href="bitacora.html"
+                                    class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                                    Bitácora Nube →
+                                </a>
+                                <button type="button" onclick="confirmarBorrarHistorial()"
+                                    class="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-semibold cursor-pointer">
+                                    Vaciar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="buscadorHistorialWrap" class="hidden mb-3">
+                            <input type="search" id="buscarHistorialAuto" oninput="renderHistorial()"
+                                placeholder="Filtrar por cliente, acceso, personal u hora..."
+                                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
+                        </div>
+
+                        <div id="lista-historial" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                            <p class="text-xs text-slate-400 italic text-center py-4">No hay informes guardados todavía.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Textarea oculto de respaldo para portapapeles -->
+    <textarea id="clipboardFallback" class="fixed -top-96 left-0 opacity-0 pointer-events-none" aria-hidden="true"></textarea>
+
+    <script>
+        // =========================================================================
+        // ESTADO, CONSTANTES Y REFERENCIAS DEL DOM
+        // =========================================================================
+        const STORAGE_KEY = 'cctv_autoexcluidos_historial_v1';
+        const DRAFT_KEY = 'cctv_autoexcluidos_draft_v1';
+        const FREQUENT_CLIENTS_KEY = 'cctv_autoexcluidos_clientes_v1';
+
+        let eventosExtra = [];
+        let edicionManual = false;
+        let confirmCallback = null;
+        let CAMARAS_BOULEVARD = {};
+
+        const campos = {
+            salaObjetivo: document.getElementById('salaObjetivo'),
+            canalAviso: document.getElementById('canalAviso'),
+            tratamiento: document.getElementById('tratamiento'),
+            clienteNombre: document.getElementById('clienteNombre'),
+            clienteDni: document.getElementById('clienteDni'),
+            vestimenta: document.getElementById('vestimenta'),
+            acceso: document.getElementById('acceso'),
+            personalRol: document.getElementById('personalRol'),
+            personalNombre: document.getElementById('personalNombre'),
+            incluirEncargado: document.getElementById('incluirEncargado'),
+            mantenerPersonalTurno: document.getElementById('mantenerPersonalTurno'),
+            encargadoRol: document.getElementById('encargadoRol'),
+            encargadoNombre: document.getElementById('encargadoNombre'),
+            encargadoLugar: document.getElementById('encargadoLugar'),
+            horaLlamada: document.getElementById('horaLlamada'),
+            horaFolleto: document.getElementById('horaFolleto'),
+            horaRetiro: document.getElementById('horaRetiro'),
+            estadoFolleto: document.getElementById('estadoFolleto'),
+            camaraVerif: document.getElementById('camaraVerif'),
+            autoSincronizar: document.getElementById('autoSincronizar'),
+            incluirRetiroRevision: document.getElementById('incluirRetiroRevision'),
+            horaRevIngreso: document.getElementById('horaRevIngreso'),
+            horaRevEscaneo: document.getElementById('horaRevEscaneo'),
+            horaRevEncargado: document.getElementById('horaRevEncargado'),
+            resultadoTexto: document.getElementById('resultado-texto')
+        };
+
+        // =========================================================================
+        // CONEXIÓN CON CATÁLOGOS PRIVADOS SUPABASE (PERSONAL Y CÁMARAS)
+        // =========================================================================
+        function sincronizarCatalogosSupabaseAuto() {
+            if (!window.CCTVCatalogos) return;
+
+            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                : [];
+
+            const hint = document.getElementById('padronStatusHint');
+            if (hint && dir.length > 0) {
+                hint.textContent = `☁️ Padrón activo: ${dir.length} integrantes sincronizados con Supabase (escribe 1 letra para buscar)`;
+            }
+
+            CAMARAS_BOULEVARD = typeof window.CCTVCatalogos.getMapaTextoCamarasBoulevard === 'function'
+                ? (window.CCTVCatalogos.getMapaTextoCamarasBoulevard() || {})
+                : {};
+
+            const camDatalist = document.getElementById('camaras-auto-list');
+            if (camDatalist) {
+                const ids = Object.keys(CAMARAS_BOULEVARD).sort((a, b) => Number(a) - Number(b));
+                camDatalist.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id + ' · ' + CAMARAS_BOULEVARD[id])}</option>`).join('');
+            }
+        }
+
+        if (window.CCTVCatalogos && typeof window.CCTVCatalogos.onReady === 'function') {
+            window.CCTVCatalogos.onReady(sincronizarCatalogosSupabaseAuto);
+        }
+        window.addEventListener('cctv-catalogos-ready', sincronizarCatalogosSupabaseAuto);
+
+        function abrirGestorPersonalMasivo() {
+            if (window.CCTVPersonalModal && typeof window.CCTVPersonalModal.open === 'function') {
+                window.CCTVPersonalModal.open({
+                    tab: 'bulk',
+                    prefillCargo: campos.personalRol.value.trim() || 'Control Interno',
+                    prefillSala: campos.salaObjetivo.value || 'Casino Boulevard'
+                });
+            }
+        }
+
+        // =========================================================================
+        // UTILIDADES DE FORMATO, DNI, TIEMPO Y CRONOLOGÍA
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normTexto(str) {
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+
+        function formatearDniArgentino(raw) {
+            const digits = String(raw || '').replace(/\D/g, '').slice(0, 9);
+            if (!digits) return '';
+            return Number(digits).toLocaleString('es-AR');
+        }
+
+        function horaAMinutos(horaStr) {
+            if (!horaStr || !horaStr.includes(':')) return null;
+            const [h, m] = horaStr.split(':').map(Number);
+            if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+            return h * 60 + m;
+        }
+
+        function ajustarMinutos(horaStr, deltaMin) {
+            const total = horaAMinutos(horaStr);
+            if (total === null) return '';
+            const ajustado = ((total + deltaMin) % 1440 + 1440) % 1440;
+            const hh = String(Math.floor(ajustado / 60)).padStart(2, '0');
+            const mm = String(ajustado % 60).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        /**
+         * Diferencia cronológica en minutos admitiendo cruce de medianoche (ej. 23:59 -> 00:02 = +3 min)
+         */
+        function diffMinutosTurno(inicioStr, finStr) {
+            const m1 = horaAMinutos(inicioStr);
+            const m2 = horaAMinutos(finStr);
+            if (m1 === null || m2 === null) return null;
+            let diff = m2 - m1;
+            if (diff < -720) diff += 1440;
+            else if (diff > 720) diff -= 1440;
+            return diff;
+        }
+
+        function obtenerHoraActualHHMM() {
+            const ahora = new Date();
+            return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function ponerHoraActual(silencioso = false) {
+            campos.horaLlamada.value = obtenerHoraActualHHMM();
+            sincronizarDesdeLlamada(true);
+            generarInforme();
+            guardarBorrador();
+            if (!silencioso) {
+                mostrarToast('Horarios actualizados a la hora actual', 'info');
+            }
+        }
+
+        function nudgingHora(campoId, delta) {
+            const el = campos[campoId] || document.getElementById(campoId);
+            if (!el || el.disabled) return;
+            const base = el.value || obtenerHoraActualHHMM();
+            el.value = ajustarMinutos(base, delta);
+            if (campoId === 'horaLlamada') {
+                sincronizarDesdeLlamada(false);
+            }
+            generarInforme();
+            guardarBorrador();
+        }
+
+        function sincronizarDesdeLlamada(forzar = false) {
+            if (!campos.autoSincronizar.checked && !forzar) return;
+            const base = campos.horaLlamada.value;
+            if (!base) return;
+
+            campos.horaFolleto.value = base;
+            campos.horaRetiro.value = base;
+            const unMinutoAntes = ajustarMinutos(base, -1);
+            campos.horaRevIngreso.value = unMinutoAntes;
+            campos.horaRevEscaneo.value = unMinutoAntes;
+            campos.horaRevEncargado.value = base;
+        }
+
+        function sumarPrenda(textoPrenda) {
+            const actual = campos.vestimenta.value;
+            if (!actual.trim()) {
+                campos.vestimenta.value = textoPrenda;
+            } else if (actual.endsWith(' ')) {
+                campos.vestimenta.value = actual + textoPrenda;
+            } else {
+                campos.vestimenta.value = `${actual.trim()}, ${textoPrenda}`;
+            }
+            campos.vestimenta.focus();
+            generarInforme();
+            guardarBorrador();
+        }
+
+        function verificarCronologiaYDuracion() {
+            const alertaEl = document.getElementById('alertaCronologia');
+            const badgeEl = document.getElementById('duracionBadge');
+
+            const dTotal = diffMinutosTurno(campos.horaRevIngreso.value, campos.horaRetiro.value);
+            if (dTotal !== null && dTotal >= 0) {
+                badgeEl.textContent = dTotal === 0 ? '< 1 min en sala' : `${dTotal} min total`;
+            } else {
+                badgeEl.textContent = '-- min';
+            }
+
+            const avisos = [];
+            const dIngEsc = diffMinutosTurno(campos.horaRevIngreso.value, campos.horaRevEscaneo.value);
+            if (dIngEsc !== null && dIngEsc < 0) {
+                avisos.push('El horario de escaneo de DNI figura anterior al ingreso por acceso.');
+            }
+            const dEscRet = diffMinutosTurno(campos.horaRevEscaneo.value, campos.horaRetiro.value);
+            if (dEscRet !== null && dEscRet < 0) {
+                avisos.push('El horario de retiro del casino figura anterior al escaneo de DNI.');
+            }
+            if (campos.estadoFolleto.value !== 'omitir') {
+                const dFolRet = diffMinutosTurno(campos.horaFolleto.value, campos.horaRetiro.value);
+                if (dFolRet !== null && dFolRet < 0) {
+                    avisos.push('La entrega del folleto ENREJA figura posterior al retiro del cliente.');
+                }
+            }
+
+            if (avisos.length > 0) {
+                alertaEl.textContent = '⚠️ Revisar horarios: ' + avisos.join(' ');
+                alertaEl.classList.remove('hidden');
+            } else {
+                alertaEl.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // CLIENTES FRECUENTES / DETECCIÓN DE REINCIDENCIA EN HISTORIAL
+        // =========================================================================
+        function obtenerClientesConocidos() {
+            const mapa = new Map();
+            try {
+                const guardados = JSON.parse(localStorage.getItem(FREQUENT_CLIENTS_KEY) || '[]');
+                if (Array.isArray(guardados)) {
+                    guardados.forEach(c => {
+                        if (c && c.nombre) mapa.set(normTexto(c.nombre), c);
+                    });
+                }
+            } catch (e) { }
+
+            obtenerHistorial().forEach(item => {
+                const nom = (item.formData && item.formData.clienteNombre) || item.cliente || '';
+                const limpio = nom.replace(/^(?:Sr\.|Sra\.|Srta\.)\s+/i, '').trim();
+                if (limpio && limpio !== 'Sin nombre' && !mapa.has(normTexto(limpio))) {
+                    mapa.set(normTexto(limpio), {
+                        nombre: limpio,
+                        tratamiento: (item.formData && item.formData.tratamiento) || 'Sr.',
+                        dni: (item.formData && item.formData.clienteDni) || ''
+                    });
+                }
+            });
+            return Array.from(mapa.values());
+        }
+
+        function actualizarDatalistClientes() {
+            const dl = document.getElementById('clientes-frecuentes-list');
+            if (!dl) return;
+            const lista = obtenerClientesConocidos();
+            dl.innerHTML = lista.map(c => `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.dni ? 'DNI ' + c.dni : 'Registrado previamente')}</option>`).join('');
+        }
+
+        function verificarReincidenciaCliente() {
+            const val = normTexto(campos.clienteNombre.value);
+            const badge = document.getElementById('reincidenciaBadge');
+            if (!val || val.length < 4) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const conocido = obtenerClientesConocidos().find(c => normTexto(c.nombre) === val);
+            if (conocido) {
+                badge.classList.remove('hidden');
+                if (conocido.tratamiento && campos.tratamiento.value !== conocido.tratamiento) {
+                    campos.tratamiento.value = conocido.tratamiento;
+                }
+                if (conocido.dni && !campos.clienteDni.value.trim()) {
+                    campos.clienteDni.value = conocido.dni;
+                }
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function memorizarClienteFrecuente() {
+            const nombre = campos.clienteNombre.value.trim();
+            if (!nombre || nombre.length < 3) return;
+            const actual = obtenerClientesConocidos().filter(c => normTexto(c.nombre) !== normTexto(nombre));
+            actual.unshift({
+                nombre,
+                tratamiento: campos.tratamiento.value || 'Sr.',
+                dni: campos.clienteDni.value.trim()
+            });
+            try {
+                localStorage.setItem(FREQUENT_CLIENTS_KEY, JSON.stringify(actual.slice(0, 80)));
+            } catch (e) { }
+            actualizarDatalistClientes();
+        }
+
+        // =========================================================================
+        // MOTOR DE GENERACIÓN DEL INFORME OFICIAL ENREJA
+        // =========================================================================
+        function construirSecciones() {
+            const trat = campos.tratamiento.value || 'Sr.';
+            const cliente = campos.clienteNombre.value.trim() || '[Apellido y Nombre del Cliente]';
+            const clienteCompleto = `${trat} ${cliente}`;
+            const esFemenino = trat === 'Sra.' || trat === 'Srta.';
+            const pronombre = esFemenino ? 'la misma' : 'el mismo';
+
+            const dniLimpio = formatearDniArgentino(campos.clienteDni.value);
+            const textoDoc = dniLimpio
+                ? `documento de identidad (DNI N° ${dniLimpio})`
+                : 'documento de identidad';
+
+            const vestimenta = campos.vestimenta.value.trim() || '[vestimenta]';
+            const acceso = campos.acceso.value.trim() || '[acceso]';
+            const canal = campos.canalAviso.value || 'llamada';
+
+            const pRol = campos.personalRol.value.trim() || 'Control Interno';
+            const pNombre = campos.personalNombre.value.trim() || '[Apellido y Nombre]';
+            // Evitar duplicar el cargo si el usuario pegó cargo + nombre dentro de personalNombre
+            const personalCompleto = normTexto(pNombre).startsWith(normTexto(pRol) + ' ')
+                ? pNombre
+                : `${pRol} ${pNombre}`;
+
+            const hLlamada = campos.horaLlamada.value || '--:--';
+            const hFolleto = campos.horaFolleto.value || hLlamada;
+            const hRetiro = campos.horaRetiro.value || hLlamada;
+
+            const hRevIngreso = campos.horaRevIngreso.value || '--:--';
+            const hRevEscaneo = campos.horaRevEscaneo.value || hRevIngreso;
+            const hRevEncargado = campos.horaRevEncargado.value || hLlamada;
+
+            const rawCam = campos.camaraVerif.value.trim();
+            const citaCamara = rawCam
+                ? (/^c[aá]m/i.test(rawCam) ? ` (${rawCam})` : ` (Cám. ${rawCam})`)
+                : '';
+
+            // 1. Novedad Principal
+            const lineasNovedad = [];
+            lineasNovedad.push(
+                `A las ${hLlamada} Hs. CCTV recibe ${canal} de ${personalCompleto}, informa que por ${acceso} ingresó cliente Autoexcluido ${clienteCompleto}, quien viste de ${vestimenta} y al momento de escanear su ${textoDoc} se detecta que posee una autoexclusión vigente.-`
+            );
+
+            if (campos.estadoFolleto.value === 'entregado') {
+                lineasNovedad.push(
+                    `A las ${hFolleto} Hs. ${personalCompleto} hace entrega de folleto de ENREJA a cliente autoexcluido ${clienteCompleto}.-`
+                );
+            } else if (campos.estadoFolleto.value === 'rechazado') {
+                lineasNovedad.push(
+                    `A las ${hFolleto} Hs. ${personalCompleto} ofrece folleto de ENREJA a cliente autoexcluido ${clienteCompleto}, negándose ${pronombre} a recibirlo.-`
+                );
+            }
+
+            // Líneas adicionales para Novedad
+            eventosExtra
+                .filter(e => e.seccion === 'novedad' && e.texto.trim() !== '')
+                .forEach(e => {
+                    const hora = e.hora || hLlamada;
+                    let txt = e.texto.trim();
+                    if (!txt.endsWith('.-')) txt = txt.replace(/\.+$/, '') + '.-';
+                    lineasNovedad.push(`A las ${hora} Hs. ${txt}`);
+                });
+
+            lineasNovedad.push(
+                `A las ${hRetiro} Hs. Cliente Autoexcluido ${clienteCompleto} se retira del casino.-`
+            );
+
+            // 2. Revisión
+            const lineasRevision = [];
+            lineasRevision.push(
+                `(A las ${hRevIngreso} Hs.) Revisión${citaCamara} muestra que cliente autoexcluido ${clienteCompleto} ingresa al casino por ${acceso}.-`
+            );
+            lineasRevision.push(
+                `(A las ${hRevEscaneo} Hs.) ${personalCompleto}, procede a escanear documento de identidad a cliente autoexcluido ${clienteCompleto}, luego ${personalCompleto}, permanece hablando con ${pronombre}.-`
+            );
+
+            if (campos.incluirEncargado.checked) {
+                const eRol = campos.encargadoRol.value.trim() || 'Enc.';
+                const eNombre = campos.encargadoNombre.value.trim() || '[Apellido y Nombre]';
+                const encargadoCompleto = normTexto(eNombre).startsWith(normTexto(eRol) + ' ')
+                    ? eNombre
+                    : `${eRol} ${eNombre}`;
+                const eLugar = campos.encargadoLugar.value.trim() || 'recepción';
+                lineasRevision.push(
+                    `(A las ${hRevEncargado} Hs.) ${encargadoCompleto}, se acerca y permanece hablando con cliente autoexcluido ${clienteCompleto} en ${eLugar}.-`
+                );
+            }
+
+            // Líneas adicionales para Revisión
+            eventosExtra
+                .filter(e => e.seccion === 'revision' && e.texto.trim() !== '')
+                .forEach(e => {
+                    const hora = e.hora || hRevEncargado;
+                    let txt = e.texto.trim();
+                    if (!txt.endsWith('.-')) txt = txt.replace(/\.+$/, '') + '.-';
+                    lineasRevision.push(`(A las ${hora} Hs.) ${txt}`);
+                });
+
+            if (campos.incluirRetiroRevision.checked) {
+                lineasRevision.push(
+                    `(A las ${hRetiro} Hs.) Cliente autoexcluido ${clienteCompleto} se retira del casino por ${acceso}.-`
+                );
+            }
+
+            const textoNovedad = lineasNovedad.join('\n');
+            const textoRevision = `Revisión\n\n${lineasRevision.join('\n')}`;
+            const textoCompleto = `${textoNovedad}\n\n\n${textoRevision}`;
+            const textoWhatsApp = `*NOVEDAD CCTV · AUTOEXCLUIDO (${campos.salaObjetivo.value})*\n${textoNovedad}\n\n*REVISIÓN*\n${lineasRevision.join('\n')}`;
+
+            return { textoNovedad, textoRevision, textoCompleto, textoWhatsApp };
+        }
+
+        function actualizarContadorTexto() {
+            const val = campos.resultadoTexto.value || '';
+            const lineas = val.split('\n').filter(l => l.trim() !== '').length;
+            const statsEl = document.getElementById('stats-caracteres');
+            if (statsEl) {
+                statsEl.textContent = `${lineas} líns. · ${val.length} car.`;
+            }
+        }
+
+        function setModoEdicionManual(activo) {
+            edicionManual = activo;
+            document.getElementById('badge-edicion').classList.toggle('hidden', !activo);
+            document.getElementById('btn-restaurar-auto').classList.toggle('hidden', !activo);
+        }
+
+        function generarInforme() {
+            verificarCronologiaYDuracion();
+            const { textoCompleto } = construirSecciones();
+            campos.resultadoTexto.value = textoCompleto;
+            setModoEdicionManual(false);
+            actualizarContadorTexto();
+        }
+
+        function restaurarTextoAutomatico() {
+            generarInforme();
+            guardarBorrador();
+            mostrarToast('Texto automático restaurado', 'info');
+        }
+
+        // =========================================================================
+        // EVENTOS ADICIONALES DINÁMICOS
+        // =========================================================================
+        function agregarEventoExtra() {
+            eventosExtra.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                seccion: 'novedad',
+                hora: campos.horaLlamada.value || obtenerHoraActualHHMM(),
+                texto: ''
+            });
+            renderEventosExtra();
+            guardarBorrador();
+        }
+
+        function eliminarEventoExtra(id) {
+            eventosExtra = eventosExtra.filter(e => e.id !== id);
+            renderEventosExtra();
+            generarInforme();
+            guardarBorrador();
+        }
+
+        function actualizarEventoExtra(id, campo, valor) {
+            const item = eventosExtra.find(e => e.id === id);
+            if (item) {
+                item[campo] = valor;
+                generarInforme();
+                guardarBorrador();
+            }
+        }
+
+        function renderEventosExtra() {
+            const contenedor = document.getElementById('eventos-extra-lista');
+            if (eventosExtra.length === 0) {
+                contenedor.innerHTML = '';
+                return;
+            }
+
+            contenedor.innerHTML = eventosExtra.map(ev => `
+                <div class="flex flex-col sm:flex-row gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <select onchange="actualizarEventoExtra(${ev.id}, 'seccion', this.value)" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="novedad" ${ev.seccion === 'novedad' ? 'selected' : ''}>Novedad</option>
+                        <option value="revision" ${ev.seccion === 'revision' ? 'selected' : ''}>Revisión</option>
+                    </select>
+                    <input type="time" value="${escapeHtml(ev.hora)}" oninput="actualizarEventoExtra(${ev.id}, 'hora', this.value)" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" value="${escapeHtml(ev.texto)}" oninput="actualizarEventoExtra(${ev.id}, 'texto', this.value)" placeholder="Descripción del evento..." class="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="button" onclick="eliminarEventoExtra(${ev.id})" class="px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-400 text-xs font-semibold transition cursor-pointer">
+                        Quitar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // AUTOGUARDADO DE BORRADOR LOCAL
+        // =========================================================================
+        function capturarSnapshotFormulario() {
+            return {
+                salaObjetivo: campos.salaObjetivo.value,
+                canalAviso: campos.canalAviso.value,
+                tratamiento: campos.tratamiento.value,
+                clienteNombre: campos.clienteNombre.value,
+                clienteDni: campos.clienteDni.value,
+                vestimenta: campos.vestimenta.value,
+                acceso: campos.acceso.value,
+                personalRol: campos.personalRol.value,
+                personalNombre: campos.personalNombre.value,
+                incluirEncargado: campos.incluirEncargado.checked,
+                mantenerPersonalTurno: campos.mantenerPersonalTurno.checked,
+                encargadoRol: campos.encargadoRol.value,
+                encargadoNombre: campos.encargadoNombre.value,
+                encargadoLugar: campos.encargadoLugar.value,
+                horaLlamada: campos.horaLlamada.value,
+                horaFolleto: campos.horaFolleto.value,
+                horaRetiro: campos.horaRetiro.value,
+                estadoFolleto: campos.estadoFolleto.value,
+                camaraVerif: campos.camaraVerif.value,
+                autoSincronizar: campos.autoSincronizar.checked,
+                incluirRetiroRevision: campos.incluirRetiroRevision.checked,
+                horaRevIngreso: campos.horaRevIngreso.value,
+                horaRevEscaneo: campos.horaRevEscaneo.value,
+                horaRevEncargado: campos.horaRevEncargado.value,
+                eventosExtra: JSON.parse(JSON.stringify(eventosExtra)),
+                edicionManual,
+                textoManual: edicionManual ? campos.resultadoTexto.value : ''
+            };
+        }
+
+        function aplicarSnapshotFormulario(snap) {
+            if (!snap || typeof snap !== 'object') return;
+            if (snap.salaObjetivo) campos.salaObjetivo.value = snap.salaObjetivo;
+            if (snap.canalAviso) campos.canalAviso.value = snap.canalAviso;
+            if (snap.tratamiento) campos.tratamiento.value = snap.tratamiento;
+            campos.clienteNombre.value = snap.clienteNombre || '';
+            campos.clienteDni.value = snap.clienteDni || '';
+            campos.vestimenta.value = snap.vestimenta || '';
+            campos.acceso.value = snap.acceso !== undefined ? snap.acceso : 'acceso playa';
+            campos.personalRol.value = snap.personalRol || 'Control Interno';
+            campos.personalNombre.value = snap.personalNombre || '';
+            if (typeof snap.incluirEncargado === 'boolean') campos.incluirEncargado.checked = snap.incluirEncargado;
+            if (typeof snap.mantenerPersonalTurno === 'boolean') campos.mantenerPersonalTurno.checked = snap.mantenerPersonalTurno;
+            campos.encargadoRol.value = snap.encargadoRol || 'Enc.';
+            campos.encargadoNombre.value = snap.encargadoNombre || '';
+            campos.encargadoLugar.value = snap.encargadoLugar || 'recepción';
+            if (snap.horaLlamada) campos.horaLlamada.value = snap.horaLlamada;
+            if (snap.horaFolleto) campos.horaFolleto.value = snap.horaFolleto;
+            if (snap.horaRetiro) campos.horaRetiro.value = snap.horaRetiro;
+            if (snap.estadoFolleto) campos.estadoFolleto.value = snap.estadoFolleto;
+            campos.camaraVerif.value = snap.camaraVerif || '';
+            if (typeof snap.autoSincronizar === 'boolean') campos.autoSincronizar.checked = snap.autoSincronizar;
+            if (typeof snap.incluirRetiroRevision === 'boolean') campos.incluirRetiroRevision.checked = snap.incluirRetiroRevision;
+            if (snap.horaRevIngreso) campos.horaRevIngreso.value = snap.horaRevIngreso;
+            if (snap.horaRevEscaneo) campos.horaRevEscaneo.value = snap.horaRevEscaneo;
+            if (snap.horaRevEncargado) campos.horaRevEncargado.value = snap.horaRevEncargado;
+            eventosExtra = Array.isArray(snap.eventosExtra) ? snap.eventosExtra : [];
+
+            renderEventosExtra();
+            actualizarVisibilidadEncargado();
+            generarInforme();
+
+            if (snap.edicionManual && snap.textoManual) {
+                campos.resultadoTexto.value = snap.textoManual;
+                setModoEdicionManual(true);
+                actualizarContadorTexto();
+            }
+        }
+
+        function guardarBorrador() {
+            try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(capturarSnapshotFormulario()));
+            } catch (e) { }
+        }
+
+        function restaurarBorradorInicial() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) return false;
+                const snap = JSON.parse(raw);
+                if (!snap || typeof snap !== 'object') return false;
+                aplicarSnapshotFormulario(snap);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // =========================================================================
+        // PORTAPAPELES, IMPRESIÓN, EXPORTACIÓN E HISTORIAL + BITÁCORA SUPABASE
+        // =========================================================================
+        async function copiarAlPortapapeles(texto) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(texto);
+                    return true;
+                } catch (e) { }
+            }
+            try {
+                const helper = document.getElementById('clipboardFallback');
+                helper.value = texto;
+                helper.select();
+                helper.setSelectionRange(0, 999999);
+                return document.execCommand('copy');
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function copiarTexto(tipo) {
+            let textoACopiar = '';
+            const secciones = construirSecciones();
+
+            if (tipo === 'todo') {
+                textoACopiar = edicionManual ? campos.resultadoTexto.value : secciones.textoCompleto;
+            } else if (tipo === 'novedad') {
+                textoACopiar = secciones.textoNovedad;
+            } else if (tipo === 'revision') {
+                textoACopiar = secciones.textoRevision;
+            } else if (tipo === 'whatsapp') {
+                textoACopiar = secciones.textoWhatsApp;
+            }
+
+            if (await copiarAlPortapapeles(textoACopiar)) {
+                const etiquetas = {
+                    todo: 'Informe completo',
+                    novedad: 'Novedad',
+                    revision: 'Revisión',
+                    whatsapp: 'Formato WhatsApp'
+                };
+                mostrarToast(`${etiquetas[tipo]} copiado al portapapeles`, 'success');
+            } else {
+                mostrarToast('No se pudo copiar automáticamente. Selecciona y copia manualmente.', 'error');
+            }
+        }
+
+        function descargarTXT() {
+            const contenido = campos.resultadoTexto.value;
+            const nombreCliente = (campos.clienteNombre.value.trim() || 'autoexcluido').replace(/\s+/g, '_');
+            const fecha = new Date().toISOString().slice(0, 10);
+            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Informe_CCTV_Autoexcluido_${nombreCliente}_${fecha}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            mostrarToast('Archivo .txt descargado', 'success');
+        }
+
+        function imprimirInforme() {
+            const sala = campos.salaObjetivo.value || 'Casino Boulevard';
+            const cliente = campos.clienteNombre.value.trim()
+                ? `${campos.tratamiento.value} ${campos.clienteNombre.value.trim()}`
+                : 'Sin especificar';
+            document.getElementById('printMetaSubtitle').textContent = `${sala} · Cliente: ${cliente}`;
+            document.getElementById('printTimestamp').textContent = `${new Date().toLocaleDateString('es-AR')} · ${campos.horaLlamada.value || obtenerHoraActualHHMM()} Hs.`;
+            document.getElementById('printBodyText').textContent = campos.resultadoTexto.value;
+            window.print();
+        }
+
+        function obtenerHistorial() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function guardarEnHistorial() {
+            const texto = campos.resultadoTexto.value.trim();
+            if (!texto) return;
+
+            if (!campos.clienteNombre.value.trim()) {
+                mostrarToast('Ingresa el Apellido y Nombre del cliente antes de guardar en Bitácora', 'error');
+                campos.clienteNombre.focus();
+                return;
+            }
+
+            memorizarClienteFrecuente();
+
+            const trat = campos.tratamiento.value || 'Sr.';
+            const clienteLimpio = campos.clienteNombre.value.trim();
+            const clienteConTrato = `${trat} ${clienteLimpio}`;
+            const hora = campos.horaLlamada.value || obtenerHoraActualHHMM();
+            const sala = campos.salaObjetivo.value || 'Casino Boulevard';
+            const acceso = campos.acceso.value.trim() || '';
+            const personal = `${campos.personalRol.value.trim()} ${campos.personalNombre.value.trim()}`.trim();
+
+            const historial = obtenerHistorial();
+            if (historial.length > 0 && historial[0].texto === texto) {
+                mostrarToast('Este informe ya se encuentra guardado en el turno y en Bitácora', 'info');
+                return;
+            }
+
+            const nuevoRegistro = {
+                id: Date.now(),
+                cliente: clienteConTrato,
+                acceso,
+                personal,
+                sala,
+                hora,
+                fecha: new Date().toLocaleDateString('es-AR'),
+                texto,
+                formData: capturarSnapshotFormulario()
+            };
+
+            historial.unshift(nuevoRegistro);
+
+            // Al guardar en STORAGE_KEY ('cctv_autoexcluidos_historial_v1'), js/cloud-bitacora.js
+            // intercepta automáticamente la escritura y sincroniza el acta con public.reportes_cctv en Supabase.
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historial.slice(0, 50)));
+
+            renderHistorial();
+            mostrarToast('Guardado en Historial del Turno y sincronizado con Bitácora Supabase', 'success');
+        }
+
+        async function copiarDesdeHistorial(id) {
+            const item = obtenerHistorial().find(i => i.id === id);
+            if (item && await copiarAlPortapapeles(item.texto)) {
+                mostrarToast(`Informe de ${item.cliente} copiado`, 'success');
+            }
+        }
+
+        function cargarDesdeHistorial(id) {
+            const item = obtenerHistorial().find(i => i.id === id);
+            if (!item) return;
+            if (item.formData) {
+                aplicarSnapshotFormulario(item.formData);
+            } else {
+                campos.resultadoTexto.value = item.texto || '';
+                setModoEdicionManual(true);
+                actualizarContadorTexto();
+            }
+            guardarBorrador();
+            mostrarToast(`Informe de ${item.cliente} cargado en el editor`, 'info');
+        }
+
+        function eliminarDelHistorial(id) {
+            const historial = obtenerHistorial().filter(i => i.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historial));
+            renderHistorial();
+            mostrarToast('Registro eliminado del turno local', 'info');
+        }
+
+        function confirmarBorrarHistorial() {
+            if (obtenerHistorial().length === 0) return;
+            abrirModalConfirmacion(
+                'Vaciar historial del turno',
+                'Se eliminarán los informes guardados localmente en este navegador (los reportes ya subidos a la Bitácora Nube en Supabase se conservan). ¿Continuar?',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    renderHistorial();
+                    mostrarToast('Historial local vaciado', 'info');
+                }
+            );
+        }
+
+        function renderHistorial() {
+            const lista = document.getElementById('lista-historial');
+            const contador = document.getElementById('contador-historial');
+            const wrapSearch = document.getElementById('buscadorHistorialWrap');
+            const filtroQ = normTexto(document.getElementById('buscarHistorialAuto')?.value || '');
+
+            const historial = obtenerHistorial();
+            contador.textContent = historial.length;
+            wrapSearch.classList.toggle('hidden', historial.length < 3);
+
+            if (historial.length === 0) {
+                lista.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">No hay informes guardados todavía.</p>';
+                return;
+            }
+
+            const filtrados = filtroQ
+                ? historial.filter(it => normTexto(`${it.cliente} ${it.acceso || ''} ${it.personal || ''} ${it.sala || ''} ${it.hora} ${it.fecha}`).includes(filtroQ))
+                : historial;
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Sin coincidencias para la búsqueda.</p>';
+                return;
+            }
+
+            lista.innerHTML = filtrados.map(item => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.cliente)}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            ${escapeHtml(item.fecha)} · ${escapeHtml(item.hora)} Hs.${item.sala ? ' · ' + escapeHtml(item.sala) : ''}${item.acceso ? ' · ' + escapeHtml(item.acceso) : ''}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="cargarDesdeHistorial(${item.id})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Reabrir en el formulario">
+                            Cargar
+                        </button>
+                        <button type="button" onclick="copiarDesdeHistorial(${item.id})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 transition cursor-pointer">
+                            Copiar
+                        </button>
+                        <button type="button" onclick="eliminarDelHistorial(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer" title="Eliminar">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // ACCIONES RÁPIDAS (EJEMPLO, LIMPIAR, TEMA, MODALES Y TOASTS)
+        // =========================================================================
+        function cargarEjemplo() {
+            campos.salaObjetivo.value = 'Casino Boulevard';
+            campos.canalAviso.value = 'llamada';
+            campos.tratamiento.value = 'Sr.';
+            campos.clienteNombre.value = 'Diaz Romero Hugo del Milagro';
+            campos.clienteDni.value = '';
+            campos.vestimenta.value = 'remera blanca';
+            campos.acceso.value = 'acceso playa';
+            campos.personalRol.value = 'Control Interno';
+            campos.personalNombre.value = 'Castaño Pablo';
+            campos.incluirEncargado.checked = true;
+            campos.encargadoRol.value = 'Enc.';
+            campos.encargadoNombre.value = 'Moisés Ariel';
+            campos.encargadoLugar.value = 'recepción';
+            campos.estadoFolleto.value = 'entregado';
+            campos.camaraVerif.value = '';
+            campos.incluirRetiroRevision.checked = false;
+            campos.horaLlamada.value = '21:31';
+            campos.horaFolleto.value = '21:31';
+            campos.horaRetiro.value = '21:31';
+            campos.horaRevIngreso.value = '21:30';
+            campos.horaRevEscaneo.value = '21:30';
+            campos.horaRevEncargado.value = '21:31';
+            eventosExtra = [];
+            renderEventosExtra();
+            actualizarVisibilidadEncargado();
+            verificarReincidenciaCliente();
+            generarInforme();
+            guardarBorrador();
+            mostrarToast('Datos de ejemplo cargados', 'info');
+        }
+
+        function confirmarLimpiar() {
+            const conservaStaff = campos.mantenerPersonalTurno.checked;
+            abrirModalConfirmacion(
+                'Limpiar formulario',
+                conservaStaff
+                    ? 'Se limpiarán los datos del cliente y horarios para un nuevo informe, conservando la Sala y el Personal de turno.'
+                    : 'Se borrarán todos los campos ingresados para iniciar un informe en blanco.',
+                () => {
+                    campos.tratamiento.value = 'Sr.';
+                    campos.clienteNombre.value = '';
+                    campos.clienteDni.value = '';
+                    campos.vestimenta.value = '';
+                    campos.acceso.value = 'acceso playa';
+                    campos.camaraVerif.value = '';
+                    campos.estadoFolleto.value = 'entregado';
+                    if (!conservaStaff) {
+                        campos.personalRol.value = 'Control Interno';
+                        campos.personalNombre.value = '';
+                        campos.encargadoRol.value = 'Enc.';
+                        campos.encargadoNombre.value = '';
+                    }
+                    eventosExtra = [];
+                    renderEventosExtra();
+                    verificarReincidenciaCliente();
+                    ponerHoraActual(true);
+                    campos.clienteNombre.focus();
+                    mostrarToast('Formulario listo para nuevo informe', 'info');
+                }
+            );
+        }
+
+        function actualizarVisibilidadEncargado() {
+            const activo = campos.incluirEncargado.checked;
+            document.getElementById('bloqueEncargado').classList.toggle('hidden', !activo);
+            document.getElementById('contenedorHoraEncargado').classList.toggle('opacity-40', !activo);
+            campos.horaRevEncargado.disabled = !activo;
+        }
+
+        function toggleTheme() {
+            if (window.CCTVTheme && typeof window.CCTVTheme.toggle === 'function') {
+                window.CCTVTheme.toggle();
+                return;
+            }
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('cctv_theme', isDark ? 'dark' : 'light'); } catch (e) { }
+        }
+
+        function mostrarToast(mensaje, tipo = 'info') {
+            const container = document.getElementById('toast-container');
+            const colores = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 dark:bg-indigo-600 text-white border border-slate-700'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colores[tipo] || colores.info} transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = mensaje;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function abrirModalConfirmacion(titulo, mensaje, callback) {
+            document.getElementById('modal-title').textContent = titulo;
+            document.getElementById('modal-message').textContent = mensaje;
+            confirmCallback = callback;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cerrarModalConfirmacion() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        // =========================================================================
+        // INICIALIZACIÓN Y LISTENERS
+        // =========================================================================
+        document.getElementById('modal-cancel').addEventListener('click', cerrarModalConfirmacion);
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') confirmCallback();
+            cerrarModalConfirmacion();
+        });
+
+        campos.clienteDni.addEventListener('blur', () => {
+            const fmt = formatearDniArgentino(campos.clienteDni.value);
+            if (fmt !== campos.clienteDni.value) {
+                campos.clienteDni.value = fmt;
+                generarInforme();
+                guardarBorrador();
+            }
+        });
+
+        Object.entries(campos).forEach(([clave, el]) => {
+            if (!el || clave === 'resultadoTexto') return;
+
+            const handler = () => {
+                if (clave === 'horaLlamada') {
+                    sincronizarDesdeLlamada(false);
+                }
+                if (clave === 'incluirEncargado') {
+                    actualizarVisibilidadEncargado();
+                }
+                if (clave === 'clienteNombre') {
+                    verificarReincidenciaCliente();
+                }
+                generarInforme();
+                guardarBorrador();
+            };
+
+            el.addEventListener('input', handler);
+            el.addEventListener('change', handler);
+        });
+
+        campos.resultadoTexto.addEventListener('input', () => {
+            setModoEdicionManual(true);
+            actualizarContadorTexto();
+            guardarBorrador();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            sincronizarCatalogosSupabaseAuto();
+            actualizarDatalistClientes();
+            renderHistorial();
+
+            const restaurado = restaurarBorradorInicial();
+            if (!restaurado) {
+                campos.acceso.value = 'acceso playa';
+                actualizarVisibilidadEncargado();
+                ponerHoraActual(true);
+            }
+        });
+    </script>
+    <script src="js/global.js"></script>
+</body>
+
+</html>

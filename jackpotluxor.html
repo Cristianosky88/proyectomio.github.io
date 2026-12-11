@@ -1476,11 +1476,24 @@
             function saveCurrentStaffManual() {
                 const val = document.getElementById('nombreGlobal').value.trim();
                 if (!val) {
+                    if (window.CCTVPersonalModal && typeof window.CCTVPersonalModal.open === 'function') {
+                        window.CCTVPersonalModal.open({ tab: 'bulk', prefillSala: 'Sala Luxor', targetInput: document.getElementById('nombreGlobal') });
+                        return;
+                    }
                     showToast('Escribe un apellido primero');
                     return;
                 }
                 rememberStaffName(val);
-                showToast(`Personal "${val}" guardado en autocompletado`);
+                if (window.CCTVCatalogos && typeof window.CCTVCatalogos.agregarPersonal === 'function') {
+                    const rolSel = document.getElementById('rolGlobal')?.value || 'Op.';
+                    const cargoMap = { 'Enc.': 'Encargado', 'As.': 'Asistente de Sala', 'Op.': 'Operador', 'Sup.': 'Supervisor', 'Jefe de Sala': 'Jefe de Sala' };
+                    window.CCTVCatalogos.agregarPersonal({
+                        nombre: val,
+                        cargo: cargoMap[rolSel] || rolSel,
+                        sala: 'Sala Luxor'
+                    });
+                }
+                showToast(`Personal "${val}" guardado en Padrón Supabase`);
             }
 
             function deleteMachineByIndex(idx) {

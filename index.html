@@ -122,6 +122,28 @@
                     </div>
                 </a>
 
+                <!-- Padrón Unificado de Personal (Carga Masiva · Supabase) -->
+                <button type="button"
+                    onclick="window.CCTVPersonalModal && window.CCTVPersonalModal.open({ tab: 'bulk' })"
+                    data-card-search="padron personal empleados agregar carga masiva lista supabase legajos cargos"
+                    class="module-card text-left group bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200 dark:border-emerald-900/70 flex items-start gap-4 cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-green-600"></div>
+                    <div
+                        class="bg-emerald-50 dark:bg-emerald-950/50 p-3.5 rounded-xl shrink-0 group-hover:scale-105 transition-transform">
+                        <i data-lucide="users" class="w-7 h-7 text-emerald-600 dark:text-emerald-400"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span
+                            class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Padrón
+                            Supabase</span>
+                        <h3
+                            class="text-base font-bold text-slate-800 dark:text-slate-100 mt-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            Gestión de Personal</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Carga masiva pegando listas, alta
+                            rápida y directorio global</p>
+                    </div>
+                </button>
+
                 <!-- Conteo de Slots & Conciliación de Punta -->
                 <a href="conteo_slots.html"
                     data-card-search="conteo slots recaudacion billeteros punta preliminar arqueo billetes maquinas supabase"
@@ -217,6 +239,26 @@
                             Pal Cap</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cambio de efectivo por tickets en
                             ventanilla</p>
+                    </div>
+                </a>
+
+                <!-- Autoexcluidos ENREJA -->
+                <a href="auto.html" data-card-search="autoexcluidos enreja protocolo folleto revision dni acceso cliente"
+                    class="module-card group bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-start gap-4 cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-rose-500"></div>
+                    <div
+                        class="bg-indigo-50 dark:bg-indigo-950/50 p-3.5 rounded-xl shrink-0 group-hover:scale-105 transition-transform">
+                        <i data-lucide="user-x" class="w-7 h-7 text-indigo-600 dark:text-indigo-400"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span
+                            class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">ENREJA
+                            · Accesos</span>
+                        <h3
+                            class="text-base font-bold text-slate-800 dark:text-slate-100 mt-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            Autoexcluidos</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Novedad de detección por DNI, folleto
+                            ENREJA y revisión CCTV</p>
                     </div>
                 </a>
 
@@ -442,9 +484,11 @@
         <footer
             class="bg-white dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 px-6 py-4 rounded-b-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>&copy; 2026 Centro de Operaciones CCTV · Cristian Parraga</span>
-            <span class="font-mono">Atajo rápido: <kbd
+            <span class="font-mono">Atajos: <kbd
                     class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">Alt
-                    + M</kbd> para abrir módulos</span>
+                    + M</kbd> módulos · <kbd
+                    class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">Alt
+                    + P</kbd> personal</span>
         </footer>
 
     </div>

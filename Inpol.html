@@ -494,10 +494,19 @@
         function cargarCatalogosPrivadosInpol() {
             if (!window.CCTVCatalogos) return;
             const baseInf = window.CCTVCatalogos.getPersonal('inpol_informantes') || [];
-            OFICIALES_BASE = window.CCTVCatalogos.getPersonal('inpol_oficiales') || [];
+            const baseOfi = window.CCTVCatalogos.getPersonal('inpol_oficiales') || [];
             const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
                 ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
                 : [];
+            const seenOfi = new Set(baseOfi.map(o => normStr(String(o).replace(JERARQUIAS_REGEX, ''))));
+            const extraOfi = dir
+                .filter(p => p.esPolicia && !seenOfi.has(p.normNombre))
+                .map(p => {
+                    const rank = /efectivo\s+policial|polic/i.test(p.cargo || '') ? 'Of.' : (p.cargo || 'Of.');
+                    return `${rank} ${p.nombre}`.replace(/\s+/g, ' ').trim();
+                });
+            OFICIALES_BASE = [...baseOfi, ...extraOfi];
+
             const seenInf = new Set(baseInf.map(s => normStr(String(s).replace(CARGOS_REGEX, ''))));
             const extraInf = dir
                 .filter(p => !p.esPolicia && !seenInf.has(p.normNombre))
