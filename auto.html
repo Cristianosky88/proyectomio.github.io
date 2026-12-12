@@ -39,21 +39,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/cloud-bitacora.js"></script>
-    <style>
-        @media print {
-            body {
-                background: #ffffff !important;
-                color: #0f172a !important;
-                padding: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            #printSheet {
-                display: block !important;
-            }
-        }
-    </style>
 </head>
 
 <body
@@ -1962,7 +1947,7 @@
                 }
 
                 lista.innerHTML = filtrados.map((item, idx) => `
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
+                    <div class="history-item p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                                 ${escapeHtml(item.cliente)}${item.dni ? ` <span class="font-mono font-normal text-[10px] text-slate-400">· DNI ${escapeHtml(item.dni)}</span>` : ''}

@@ -30,41 +30,6 @@
     <script src="js/cloud-bitacora.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        /* Scrollbar sutil (claro y oscuro) */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-
-        .dark ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-
-        .dark ::-webkit-scrollbar-thumb {
-            background: #334155;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        .dark ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-
         /* Resaltado temporal al desplazarse a una cámara */
         @keyframes rowHighlight {
             0%, 35% {
@@ -79,17 +44,8 @@
             animation: rowHighlight 1.4s ease-out;
         }
 
-        /* Estilos limpios para Impresión / Guardar como PDF */
+        /* Estilos específicos de grilla para Impresión / Guardar como PDF */
         @media print {
-            .no-print {
-                display: none !important;
-            }
-
-            body {
-                background: #ffffff !important;
-                color: #0f172a !important;
-            }
-
             main {
                 max-width: 100% !important;
                 padding: 0 !important;

@@ -34,36 +34,16 @@
     <script src="js/cloud-bitacora.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        .report-font {
-            font-family: 'JetBrains Mono', Consolas, monospace;
-        }
         .log-entry:hover .action-btns { opacity: 1; }
         .editable-text:focus {
             outline: none;
-            background-color: #ffffff;
-            box-shadow: 0 0 0 2px #6366f1;
+            background-color: var(--cctv-surface, #ffffff);
+            box-shadow: 0 0 0 2px var(--cctv-accent, #6366f1);
             padding: 4px 8px;
             border-radius: 6px;
         }
-        .dark .editable-text:focus {
-            background-color: #0f172a;
-            box-shadow: 0 0 0 2px #818cf8;
-        }
         @media (max-width: 768px) {
             .log-entry .action-btns { opacity: 1; }
-        }
-        @media print {
-            body {
-                background: #ffffff !important;
-                color: #0f172a !important;
-                padding: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            #printSheet {
-                display: block !important;
-            }
         }
     </style>
 </head>

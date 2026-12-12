@@ -286,6 +286,16 @@ html.dark :is(.highlight-pending, .highlight-warn) {
     box-shadow: var(--cctv-card-hover-shadow);
 }
 
+/* Filas interactivas de historial en todos los módulos (sin 'transition: all') */
+.history-item {
+    border-left: 3px solid transparent;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.history-item:hover {
+    border-left-color: var(--cctv-accent);
+}
+
 /* ==========================================================================
    7. ADAPTACIÓN AUTOMÁTICA MODO OSCURO CON SELECTORES AGRUPADOS (:is)
    Mantiene compatibilidad con filas dinámicas sin penalizar el motor CSS
