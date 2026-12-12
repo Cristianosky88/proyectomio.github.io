@@ -1,184 +1,120 @@
-/* ===== Estilos Generales ===== */
-body {
-  background: #f5f6fa;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #2c3e50;
-  margin: 0;
-  padding: 0;
-}
+/* ==========================================================================
+   ESTILOS MÓDULO PAL VAR (css/palvar.css)
+   Alineado con tokens de css/global.css y transiciones ligeras sin 'transition: all'
+   ========================================================================== */
 
 .pal-var-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
 }
 
-/* ===== Encabezado ===== */
 .header-section {
-  text-align: center;
+    text-align: center;
 }
 
 .header-section h2 {
-  font-weight: 700;
-  color: #34495e;
+    font-weight: 700;
+    color: var(--cctv-text, #0f172a);
 }
 
 .header-section p {
-  font-size: 15px;
-  color: #7f8c8d;
+    font-size: 15px;
+    color: var(--cctv-text-muted, #64748b);
 }
 
-/* ===== Formulario ===== */
-form {
-  background: white;
-  border-radius: 12px;
-  padding: 25px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+.pal-var-container form {
+    background: var(--cctv-surface, #ffffff);
+    border: 1px solid var(--cctv-border, #e2e8f0);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
 }
 
-label {
-  font-weight: 600;
-  margin-bottom: 6px;
-  font-size: 14px;
+.pal-var-container label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--cctv-text-secondary, #334155);
 }
 
-input, select {
-  padding: 10px 14px;
-  border: 2px solid #e1e8ed;
-  border-radius: 8px;
-  font-size: 15px;
-  transition: all 0.3s ease;
+.pal-var-container :is(input, select) {
+    padding: 10px 14px;
+    border: 1px solid var(--cctv-border-strong, #cbd5e1);
+    border-radius: 10px;
+    font-size: 14px;
+    background-color: var(--cctv-surface-alt, #f8fafc);
+    color: var(--cctv-text, #0f172a);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-input:focus, select:focus {
-  outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+.pal-var-container :is(input, select):focus {
+    outline: none;
+    border-color: var(--cctv-accent, #4f46e5);
+    box-shadow: 0 0 0 3px var(--cctv-ring, rgba(79, 70, 229, 0.22));
 }
 
-/* ===== Botones ===== */
 .buttons {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
 .btn {
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  min-width: 150px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    min-width: 150px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn:hover {
-  transform: translateY(-2px);
+    transform: translate3d(0, -1.5px, 0);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #ffffff;
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-  color: white;
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+    color: #ffffff;
 }
 
-/* ===== Reporte ===== */
-.reporte-section {
-  background: #f8f9fa;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 20px;
-}
-
-/* ===== Historial ===== */
+.reporte-section,
 .historial-section {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 25px;
+    background: var(--cctv-surface, #ffffff);
+    border: 1px solid var(--cctv-border, #e2e8f0);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 20px;
 }
 
 .historial-item {
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 10px;
-  border: 1px solid #e1e8ed;
+    background: var(--cctv-surface-alt, #f8fafc);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--cctv-border, #e2e8f0);
 }
 
 .historial-item .small {
-  color: #7f8c8d;
-  margin-bottom: 6px;
+    color: var(--cctv-text-muted, #64748b);
+    margin-bottom: 6px;
 }
 
-/* ===== Alertas ===== */
 .alert {
-  border-radius: 8px;
+    border-radius: 10px;
 }
 
-/* ===== Responsividad ===== */
 @media (max-width: 576px) {
-  .buttons {
-    flex-direction: column;
-  }
-  .btn {
-    width: 100%;
-  }
-}
-
-/* ===== Modo Oscuro ===== */
-html.dark body,
-body.dark-mode {
-  background: #1e1e1e;
-  color: #f5f5f5;
-}
-
-html.dark .header-section h2,
-html.dark .header-section p,
-html.dark label,
-body.dark-mode .header-section h2,
-body.dark-mode .header-section p,
-body.dark-mode label {
-  color: #f5f5f5;
-}
-
-html.dark form,
-html.dark .historial-section,
-html.dark .reporte-section,
-body.dark-mode form,
-body.dark-mode .historial-section,
-body.dark-mode .reporte-section {
-  background: #2c2c2c;
-  color: #f5f5f5;
-}
-
-html.dark input,
-html.dark select,
-body.dark-mode input,
-body.dark-mode select {
-  background: #3a3a3a;
-  color: #f5f5f5;
-  border-color: #555;
-}
-
-body.dark-mode .btn-primary {
-  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
-}
-
-body.dark-mode .btn-danger {
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-}
-
-body.dark-mode .historial-item {
-  background: #3a3a3a;
-  border-color: #555;
-}
-
-body.dark-mode .alert {
-  background: #444;
-  color: #fff;
+    .buttons {
+        flex-direction: column;
+    }
+    .btn {
+        width: 100%;
+    }
 }

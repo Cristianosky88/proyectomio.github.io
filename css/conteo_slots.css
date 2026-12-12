@@ -1,16 +1,15 @@
 /* ==========================================================================
    ESTILOS DE GRILLA PROFESIONAL — CONTEO DE SLOTS (css/conteo_slots.css)
-   - Encabezados dobles fijos (sticky) + fila de totales fija
-   - Columna SLOT NO. fija a la izquierda al desplazar horizontalmente
-   - Semáforo visual de diferencias, estados ($0 Real / F. Servicio) y reincidencias
-   - Modo Lectura / Acta Firmada vs Modo Carga de Datos
+   Optimizado con contención de scroll/layout, variables CSS y guía visual de fila
    ========================================================================== */
 
 .slots-sheet-wrapper {
     max-height: 64vh;
     overflow: auto;
+    overscroll-behavior: contain;
     border-radius: 0.875rem;
     position: relative;
+    -webkit-overflow-scrolling: touch;
 }
 
 .slots-sheet-wrapper.sheet-expanded {
@@ -26,14 +25,8 @@
 
 .slots-table th,
 .slots-table td {
-    border-bottom: 1px solid #e2e8f0;
-    border-right: 1px solid #e2e8f0;
-}
-
-html.dark .slots-table th,
-html.dark .slots-table td {
-    border-bottom-color: #1e293b;
-    border-right-color: #1e293b;
+    border-bottom: 1px solid var(--cctv-border, #e2e8f0);
+    border-right: 1px solid var(--cctv-border, #e2e8f0);
 }
 
 /* Fila 1 de encabezado: Títulos de columna */
@@ -57,7 +50,8 @@ html.dark .slots-table td {
     z-index: 19;
     background-color: #eef2ff;
     color: #1e1b4b;
-    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
     font-weight: 700;
     padding: 0.4rem 0.45rem;
@@ -77,12 +71,11 @@ html.dark .slots-table thead tr.header-row-totals th {
     left: 0;
     z-index: 12;
     background-color: #f8fafc;
-    border-right: 2px solid #cbd5e1;
+    border-right: 2px solid var(--cctv-border-strong, #cbd5e1);
 }
 
 html.dark .slots-table .sticky-slot-col {
     background-color: #0f172a;
-    border-right-color: #334155;
 }
 
 .slots-table thead tr.header-row-main th.sticky-slot-col {
@@ -97,6 +90,15 @@ html.dark .slots-table .sticky-slot-col {
 
 html.dark .slots-table thead tr.header-row-totals th.sticky-slot-col {
     background-color: #312e81;
+}
+
+/* Guía visual sutil al pasar el cursor por una fila */
+.slots-table tbody tr:hover:not(.row-focused):not(.row-fserv) td:not(.sticky-slot-col) {
+    background-color: rgba(99, 102, 241, 0.035);
+}
+
+html.dark .slots-table tbody tr:hover:not(.row-focused):not(.row-fserv) td:not(.sticky-slot-col) {
+    background-color: rgba(99, 102, 241, 0.06);
 }
 
 /* Resaltado de fila activa mientras se tipea */
@@ -147,13 +149,13 @@ html.dark .slots-table tbody tr.row-fserv td {
     border-left: 3px solid #f43f5e;
 }
 
-/* Inputs de celda tipo Excel (sin flechas nativas y foco nítido) */
+/* Inputs de celda tipo Excel (foco nítido y sin costo de repintado extra) */
 .slot-cell-input {
     width: 100%;
     min-width: 58px;
     text-align: right;
     padding: 0.35rem 0.4rem;
-    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
     font-variant-numeric: tabular-nums;
     font-size: 12px;
     border: 1px solid transparent;
@@ -161,28 +163,18 @@ html.dark .slots-table tbody tr.row-fserv td {
     background: transparent;
     color: inherit;
     outline: none;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-    -moz-appearance: textfield;
-    appearance: textfield;
-}
-
-.slot-cell-input::-webkit-outer-spin-button,
-.slot-cell-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    appearance: none;
-    margin: 0;
+    transition: background-color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
 }
 
 .slot-cell-input:focus {
     background-color: #ffffff !important;
-    border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22);
+    border-color: var(--cctv-accent, #4f46e5) !important;
+    box-shadow: 0 0 0 2px var(--cctv-ring, rgba(79, 70, 229, 0.24));
 }
 
 html.dark .slot-cell-input:focus {
     background-color: #020617 !important;
     border-color: #818cf8 !important;
-    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25);
 }
 
 .slot-cell-input.has-nonzero {
@@ -212,11 +204,12 @@ html.dark .slot-cell-input.has-nonzero {
     background: transparent;
     color: inherit;
     outline: none;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
 }
 
 .slot-obs-input:focus {
     background-color: #ffffff !important;
-    border-color: #4f46e5 !important;
+    border-color: var(--cctv-accent, #4f46e5) !important;
 }
 
 html.dark .slot-obs-input:focus {
@@ -232,7 +225,7 @@ html.dark .slot-obs-input:focus {
     border-radius: 9999px;
     cursor: pointer;
     user-select: none;
-    transition: transform 0.1s ease, opacity 0.15s ease;
+    transition: transform 0.1s ease, opacity 0.12s ease;
 }
 
 .slot-state-pill:hover {
@@ -244,23 +237,24 @@ html.dark .slot-obs-input:focus {
     width: 78px;
     text-align: right;
     padding: 0.22rem 0.4rem;
-    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 11.5px;
     border-radius: 0.45rem;
-    border: 1px solid #cbd5e1;
-    background-color: #ffffff;
+    border: 1px solid var(--cctv-border-strong, #cbd5e1);
+    background-color: var(--cctv-surface, #ffffff);
+    color: var(--cctv-text, #0f172a);
     outline: none;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 html.dark .ciego-input {
-    border-color: #334155;
     background-color: #020617;
-    color: #f8fafc;
 }
 
 .ciego-input:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    border-color: var(--cctv-accent, #6366f1);
+    box-shadow: 0 0 0 2px var(--cctv-ring, rgba(99, 102, 241, 0.24));
 }
 
 /* Zona Drag & Drop de archivo Excel/CSV */
@@ -270,9 +264,7 @@ html.dark .ciego-input {
 }
 
 /* Bloqueo visual en MODO LECTURA o ACTA FIRMADA */
-.modo-lectura-activo .slot-cell-input,
-.modo-lectura-activo .slot-obs-input,
-.modo-lectura-activo .slot-state-pill {
+.modo-lectura-activo :is(.slot-cell-input, .slot-obs-input, .slot-state-pill) {
     pointer-events: none;
     opacity: 0.88;
 }

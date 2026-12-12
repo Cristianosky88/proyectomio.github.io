@@ -1,107 +1,126 @@
-/* ==== Estilos Generales ==== */
-body {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(to right, #f5f8ec, #eff0f1);
-  margin: 0;
-  padding: 0;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  min-height: 100vh;
-}
+/* ==========================================================================
+   ESTILOS CALCULADORA DE BILLETES (css/calculadora.css)
+   Optimizado con variables CSS de global.css, modo oscuro y números tabulares
+   ========================================================================== */
 
 .calculator {
-  background: #fff;
-  margin: 30px auto;
-  padding: 20px;
-  border-radius: 15px;
-  box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
-  max-width: 600px;
-  width: 100%;
+    background: var(--cctv-surface, #ffffff);
+    color: var(--cctv-text, #0f172a);
+    border: 1px solid var(--cctv-border, #e2e8f0);
+    margin: 24px auto;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    max-width: 620px;
+    width: 100%;
 }
 
-.header h1 {
-  text-align: center;
-  margin-bottom: 20px;
-  color: #333;
+.calculator .header h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--cctv-text, #0f172a);
 }
 
-/* ==== Input Ticket ==== */
-.input-group {
-  margin-bottom: 20px;
-}
-.input-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: bold;
-}
-.input-group input {
-  width: 100%;
-  padding: 10px;
-  border: 2px solid #ccc;
-  border-radius: 8px;
-  font-size: 1em;
+.calculator .input-group {
+    margin-bottom: 20px;
 }
 
-/* ==== Tabla ==== */
-.table-container {
-  overflow-x: auto;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-thead {
-  background: #007bff;
-  color: #fff;
-}
-th, td {
-  padding: 12px;
-  text-align: center;
-  border-bottom: 1px solid #ddd;
-}
-.denominacion {
-  font-weight: bold;
-}
-.subtotal {
-  color: #007bff;
-  font-weight: bold;
+.calculator .input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: var(--cctv-text-secondary, #334155);
 }
 
-/* ==== Resultado ==== */
-.resultado {
-  margin: 20px 0;
-  font-size: 1.3em;
-  font-weight: bold;
-  text-align: right;
-  color: #222;
+.calculator .input-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cctv-border-strong, #cbd5e1);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    background: var(--cctv-surface-alt, #f8fafc);
+    color: var(--cctv-text, #0f172a);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* ==== Botones ==== */
-.buttons {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
+.calculator .input-group input:focus {
+    outline: none;
+    border-color: var(--cctv-accent, #4f46e5);
+    box-shadow: 0 0 0 3px var(--cctv-ring, rgba(79, 70, 229, 0.22));
 }
-.btn {
-  padding: 10px 15px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1em;
-  cursor: pointer;
-  transition: all 0.2s ease;
+
+.calculator .table-container {
+    overflow-x: auto;
 }
-.btn-sugerir {
-  background: #ffc107;
+
+.calculator table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
 }
-.btn-calcular {
-  background: #28a745;
-  color: #fff;
+
+.calculator thead {
+    background: #4f46e5;
+    color: #ffffff;
 }
-.btn-borrar {
-  background: #dc3545;
-  color: #fff;
+
+.calculator :is(th, td) {
+    padding: 11px 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--cctv-border, #e2e8f0);
 }
-.btn:hover {
-  opacity: 0.8;
+
+.calculator .denominacion {
+    font-weight: 700;
+}
+
+.calculator .subtotal {
+    color: var(--cctv-accent, #4f46e5);
+    font-weight: 700;
+}
+
+.calculator .resultado {
+    margin: 20px 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--cctv-text, #0f172a);
+}
+
+.calculator .buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.calculator .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.calculator .btn-sugerir {
+    background: #f59e0b;
+    color: #0f172a;
+}
+
+.calculator .btn-calcular {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.calculator .btn-borrar {
+    background: #e11d48;
+    color: #ffffff;
+}
+
+.calculator .btn:hover {
+    opacity: 0.9;
 }

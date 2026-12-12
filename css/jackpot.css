@@ -1,57 +1,19 @@
-/* ===== ESTILOS COMPARTIDOS MÓDULOS JACKPOT (CCTV) ===== */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
+/* ==========================================================================
+   ESTILOS ESPECÍFICOS MÓDULOS JACKPOT (css/jackpot.css)
+   Complementa css/global.css sin duplicar scrollbars, box-sizing ni reglas base
+   ========================================================================== */
+
+/* Alineación tabular estricta en campos de montos, retenciones y máquinas */
+input[inputmode="decimal"],
+input[inputmode="numeric"] {
+    font-variant-numeric: tabular-nums;
 }
 
-/* Ocultar flechas nativas en inputs numéricos de arqueo */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    appearance: none;
-    margin: 0;
-}
-
-input[type="number"] {
-    -moz-appearance: textfield;
-    appearance: textfield;
-}
-
-/* Barras de desplazamiento sutiles adaptadas a modo claro y oscuro (cctv_theme) */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-::-webkit-scrollbar-track {
-    background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
-
-html.dark ::-webkit-scrollbar-track {
-    background: #0f172a;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-    background: #334155;
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
-}
-
-/* Soporte limpio para impresión de actas */
+/* Evitar cortes de página a mitad de bloque de arqueo al imprimir actas */
 @media print {
-    .no-print {
-        display: none !important;
+    section,
+    .print-keep-together {
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
 }
