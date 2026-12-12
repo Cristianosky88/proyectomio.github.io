@@ -409,8 +409,16 @@
 
         function cargarCatalogosPrivadosIedin() {
             if (!window.CCTVCatalogos) return;
-            const baseTesoro = window.CCTVCatalogos.getPersonal('tesoro_staff') || [];
-            const resp = window.CCTVCatalogos.getPersonal('tesoro_responsables') || [];
+            const rawTesoro = window.CCTVCatalogos.getPersonal('tesoro_staff') || [];
+            const baseTesoro = rawTesoro
+                .map(p => typeof p === 'string'
+                    ? { nombre: p.trim(), rol: 'Tesorería' }
+                    : (p && typeof p === 'object' ? { nombre: String(p.nombre || p.texto || '').trim(), rol: String(p.rol || p.cargo || 'Tesorería').trim() } : null))
+                .filter(p => p && p.nombre);
+            const rawResp = window.CCTVCatalogos.getPersonal('tesoro_responsables') || [];
+            const resp = rawResp
+                .map(r => (r && typeof r === 'object') ? String(r.nombre || r.texto || '').trim() : String(r || '').trim())
+                .filter(Boolean);
             const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
                 ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
                 : [];

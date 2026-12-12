@@ -490,7 +490,7 @@
                             ${m.custom ? '<span class="ml-1.5 text-[10px] font-normal text-indigo-500">frecuente</span>' : ''}
                         </button>
                         ${m.custom ? `
-                            <button type="button" onmousedown="event.preventDefault(); window._delBuleAuto(${esArgos ? 'true' : 'false'}, '${escHtml(m.valor).replace(/'/g, "\\'")}', '${inputId}')"
+                            <button type="button" onmousedown="event.preventDefault(); window._delBuleAuto(${esArgos ? 'true' : 'false'}, '${dropId}', ${i}, '${inputId}')"
                                 class="px-2.5 py-2 text-slate-400 hover:text-rose-500 text-xs cursor-pointer" title="Olvidar">✕</button>
                         ` : ''}
                     </div>
@@ -524,7 +524,10 @@
             sincronizarInforme();
         };
 
-        window._delBuleAuto = function (esArgos, valor, inputId) {
+        window._delBuleAuto = function (esArgos, dropId, idx, inputId) {
+            const dd = document.getElementById(dropId);
+            const valor = dd?._matches?.[idx]?.valor;
+            if (!valor) return;
             if (esArgos) {
                 argosExtra = argosExtra.filter(x => x !== valor);
                 localStorage.setItem(BULE_STORAGE.argosExtraKey, JSON.stringify(argosExtra));

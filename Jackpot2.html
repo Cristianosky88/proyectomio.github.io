@@ -363,19 +363,30 @@
 
         function cargarPadronPrivadoJp2() {
             if (!window.CCTVCatalogos) return;
-            const baseSala = window.CCTVCatalogos.getPersonal('jackpot_m2_sala') || [];
-            const baseCaja = window.CCTVCatalogos.getPersonal('jackpot_m2_caja') || [];
+            const cleanJpKey = s => normJp(String(s || '').replace(/^(?:jefe(?:a)?\s+de\s+(?:caja|sala)|enc(?:argado(?:a)?)?\.?|as(?:ist(?:ente)?)?\.?(?:\s+de\s+(?:sala|caja))?|op(?:erador(?:a)?)?\.?(?:\s+de\s+caja)?|sup(?:ervisor(?:a)?)?\.?|cajero(?:a)?|t[eé]c(?:nico)?\.?)\s+/i, ''));
+            const rawSala = window.CCTVCatalogos.getPersonal('jackpot_m2_sala') || [];
+            const baseSala = rawSala
+                .map(p => typeof p === 'string'
+                    ? { texto: p.trim(), rol: 'Asistente de Sala' }
+                    : (p && typeof p === 'object' ? { texto: String(p.texto || p.nombre || '').trim(), rol: String(p.rol || p.cargo || 'Asistente de Sala').trim() } : null))
+                .filter(p => p && p.texto);
+            const rawCaja = window.CCTVCatalogos.getPersonal('jackpot_m2_caja') || [];
+            const baseCaja = rawCaja
+                .map(p => typeof p === 'string'
+                    ? { texto: p.trim(), rol: 'Asistente de Caja' }
+                    : (p && typeof p === 'object' ? { texto: String(p.texto || p.nombre || '').trim(), rol: String(p.rol || p.cargo || 'Asistente de Caja').trim() } : null))
+                .filter(p => p && p.texto);
             const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
                 ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
                 : [];
 
-            const seenSala = new Set(baseSala.map(p => normJp(p.texto)));
+            const seenSala = new Set(baseSala.map(p => cleanJpKey(p.texto)));
             const extraSala = dir
-                .map(p => ({ texto: p.conPrefijo, rol: p.cargoLimpio }))
-                .filter(it => !seenSala.has(normJp(it.texto)));
+                .filter(p => !seenSala.has(p.normNombre))
+                .map(p => ({ texto: p.conPrefijo, rol: p.cargoLimpio }));
             STAFF_SALA_JP = [...baseSala, ...extraSala];
 
-            const seenCaja = new Set(baseCaja.map(p => normJp(p.texto)));
+            const seenCaja = new Set(baseCaja.map(p => cleanJpKey(p.texto)));
             const extraCaja = dir
                 .filter(p => !seenCaja.has(p.normNombre))
                 .sort((a, b) => Number(b.esCaja) - Number(a.esCaja))

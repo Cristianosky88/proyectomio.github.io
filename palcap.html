@@ -371,7 +371,12 @@
 
         function cargarCatalogosPrivadosPalCap() {
             if (!window.CCTVCatalogos) return;
-            const base = window.CCTVCatalogos.getPersonal('palcap_caja') || [];
+            const rawBase = window.CCTVCatalogos.getPersonal('palcap_caja') || [];
+            const base = rawBase
+                .map(p => typeof p === 'string'
+                    ? { nombre: p.trim(), rol: 'Operador de Caja' }
+                    : (p && typeof p === 'object' ? { nombre: String(p.nombre || p.texto || '').trim(), rol: String(p.rol || p.cargo || 'Operador de Caja').trim() } : null))
+                .filter(p => p && p.nombre);
             const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
                 ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
                 : [];

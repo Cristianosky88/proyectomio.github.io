@@ -116,15 +116,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function guardarEnHistorial(textoPlano, fecha) {
         let historial = [];
-        try { historial = JSON.parse(localStorage.getItem('historialTickets') || '[]'); } catch (e) {}
+        try { historial = JSON.parse(localStorage.getItem('ticketHistorial') || '[]'); } catch (e) {}
         historial.unshift({ texto: textoPlano, fecha });
-        try { localStorage.setItem('historialTickets', JSON.stringify(historial.slice(0, 20))); } catch (e) {}
+        try { localStorage.setItem('ticketHistorial', JSON.stringify(historial.slice(0, 20))); } catch (e) {}
     }
 
     function actualizarHistorial() {
         if (!historialDiv) return;
         let historial = [];
-        try { historial = JSON.parse(localStorage.getItem('historialTickets') || '[]'); } catch (e) {}
+        try { historial = JSON.parse(localStorage.getItem('ticketHistorial') || '[]'); } catch (e) {}
         historialDiv.innerHTML = historial.length
             ? historial.map(item => {
                 const textoSeguro = item.texto
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.borrarHistorial = function () {
         if (confirm('¿Estás seguro que querés borrar todo el historial?')) {
-            try { localStorage.removeItem('historialTickets'); } catch (e) {}
+            try { localStorage.removeItem('ticketHistorial'); } catch (e) {}
             if (historialDiv) historialDiv.innerHTML = '<p class="text-muted">No hay registros en el historial.</p>';
             if (reporteDiv) reporteDiv.innerHTML = '';
             if (avisoMonto) avisoMonto.innerHTML = '';

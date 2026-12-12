@@ -735,7 +735,7 @@
                             ${m.custom ? '<span class="ml-1.5 text-[10px] font-normal text-indigo-500">frecuente</span>' : ''}
                         </button>
                         ${m.custom && onRemoveCustomFn ? `
-                            <button type="button" onmousedown="event.preventDefault(); window._removeAutocomplete('${inputEl.id}', '${escHtml(m.valor).replace(/'/g, "\\'")}')"
+                            <button type="button" onmousedown="event.preventDefault(); window._removeAutocomplete('${dropdownEl.id}', '${inputEl.id}', ${idx})"
                                 class="px-2.5 py-2 text-slate-400 hover:text-rose-500 text-xs cursor-pointer" title="Olvidar sugerencia">✕</button>
                         ` : ''}
                     </div>
@@ -761,7 +761,10 @@
                 generarTexto();
             };
 
-            window._removeAutocomplete = function (inputId, valor) {
+            window._removeAutocomplete = function (dropdownId, inputId, idx) {
+                const dd = document.getElementById(dropdownId);
+                const valor = dd?._matches?.[idx]?.valor;
+                if (!valor) return;
                 if (inputId === 'controlInterno') {
                     state.informantesExtra = state.informantesExtra.filter(v => v !== valor);
                     localStorage.setItem(CONFIG.informantesKey, JSON.stringify(state.informantesExtra));

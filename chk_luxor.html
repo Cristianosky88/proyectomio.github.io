@@ -280,32 +280,41 @@
 
     loadLastBtn.addEventListener('click', cargarUltimos);
 
+    function obtenerHistorialLuxor() {
+        try {
+            const raw = localStorage.getItem('chkLuxorHistorial');
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
     // Cargar historial desde localStorage
     function actualizarHistorial() {
-        const historial = JSON.parse(localStorage.getItem('chkLuxorHistorial') || '[]');
+        const historial = obtenerHistorialLuxor();
         historicoSelect.innerHTML = '<option value="">📜 Seleccionar informe anterior...</option>';
         historial.forEach((item, idx) => {
             const option = document.createElement('option');
             option.value = idx;
-            option.textContent = `${item.fecha} - ${item.hora1} a ${item.hora2} (${item.operador1})`;
+            option.textContent = `${item.fecha || ''} - ${item.hora1 || ''} a ${item.hora2 || ''} (${item.operador1 || ''})`;
             historicoSelect.appendChild(option);
         });
     }
 
     historicoSelect.addEventListener('change', function() {
         if (this.value === '') return;
-        const historial = JSON.parse(localStorage.getItem('chkLuxorHistorial') || '[]');
+        const historial = obtenerHistorialLuxor();
         const item = historial[Number(this.value)];
         if (item) {
-            informeDiv.textContent = item.contenido;
-            timestampElement.textContent = `Generado el: ${item.fecha}`;
+            informeDiv.textContent = item.contenido || item.texto || '';
+            timestampElement.textContent = `Generado el: ${item.fecha || ''}`;
             reportContainer.classList.remove('hidden');
             noReport.classList.add('hidden');
         }
     });
 
-    // Generar informe
-    generarBtn.addEventListener('click', function() {
+    function construirYValidarInformeLuxor() {
         const hora1 = document.getElementById('hora1').value;
         const operador1 = document.getElementById('operador1').value.trim();
         const hora2 = document.getElementById('hora2').value;
@@ -315,7 +324,7 @@
 
         if (!hora1 || !operador1 || !hora2 || !operador2 || !personalArgos || !resultado) {
             showNotification('Complete todos los campos obligatorios', 'error');
-            return;
+            return null;
         }
 
         // Validar horas (permitiendo cruce de medianoche en turno tarde/noche)
@@ -326,16 +335,19 @@
         const horarioValido = (min2 > min1) || (h1 >= 12 && min2 < min1);
         if (!horarioValido) {
             showNotification('La hora 2 debe ser posterior a la hora 1', 'error');
-            return;
+            return null;
         }
 
-        const contenido = `Control de Botones - Luxor
+        const contenido = `Control de Botones - Luxor\n\nA las ${hora1} Hs. CCTV se comunica vía telefónica con ${operador1}, se le solicita dar inicio al chequeo de botones de pánico.\n\nA las ${hora2} Hs. ${operador2}, informa que se comunicó personal de Argos ${personalArgos} ${resultado}`;
+        return { hora1, operador1, hora2, operador2, personalArgos, resultado, contenido };
+    }
 
-A las ${hora1} Hs. CCTV se comunica vía telefónica con ${operador1}, se le solicita dar inicio al chequeo de botones de pánico.
+    // Generar informe
+    generarBtn.addEventListener('click', function() {
+        const datos = construirYValidarInformeLuxor();
+        if (!datos) return;
 
-A las ${hora2} Hs. ${operador2}, informa que se comunicó personal de Argos ${personalArgos} ${resultado}`;
-
-        informeDiv.textContent = contenido;
+        informeDiv.textContent = datos.contenido;
         timestampElement.textContent = `Generado el: ${new Date().toLocaleString('es-AR')}`;
         reportContainer.classList.remove('hidden');
         noReport.classList.add('hidden');
@@ -344,34 +356,41 @@ A las ${hora2} Hs. ${operador2}, informa que se comunicó personal de Argos ${pe
 
     // Guardar registro
     guardarBtn.addEventListener('click', function() {
-        const hora1 = document.getElementById('hora1').value;
-        const operador1 = document.getElementById('operador1').value.trim();
-        const hora2 = document.getElementById('hora2').value;
-        const operador2 = document.getElementById('operador2').value.trim();
-        const personalArgos = document.getElementById('personal_argos').value.trim();
-        const resultado = document.getElementById('resultado').value.trim();
+        const datos = construirYValidarInformeLuxor();
+        if (!datos) return;
 
-        if (!hora1 || !operador1 || !hora2 || !operador2 || !personalArgos || !resultado) {
-            showNotification('Complete todos los campos', 'error');
-            return;
-        }
+        const { hora1, operador1, hora2, operador2, personalArgos, resultado, contenido } = datos;
+        const fechaActual = new Date().toLocaleString('es-AR');
+
+        informeDiv.textContent = contenido;
+        timestampElement.textContent = `Generado el: ${fechaActual}`;
+        reportContainer.classList.remove('hidden');
+        noReport.classList.add('hidden');
 
         // Guardar como último registro
-        localStorage.setItem('chkLuxorLastRecord', JSON.stringify({
-            hora1, operador1, hora2, operador2, personalArgos, resultado
-        }));
+        try {
+            localStorage.setItem('chkLuxorLastRecord', JSON.stringify({
+                hora1, operador1, hora2, operador2, personalArgos, resultado
+            }));
+        } catch (e) {}
         loadLastContainer.classList.remove('hidden');
 
         // Guardar en historial (máx 10)
-        const contenido = informeDiv.textContent || `Control de Botones - Luxor\n\nA las ${hora1} Hs. CCTV se comunica vía telefónica con ${operador1}, se le solicita dar inicio al chequeo de botones de pánico.\n\nA las ${hora2} Hs. ${operador2}, informa que se comunicó personal de Argos ${personalArgos} ${resultado}`;
-        const historial = JSON.parse(localStorage.getItem('chkLuxorHistorial') || '[]');
+        const historial = obtenerHistorialLuxor();
         historial.unshift({
-            fecha: new Date().toLocaleString('es-AR'),
-            hora1, hora2, operador1,
-            contenido
+            fecha: fechaActual,
+            hora1,
+            hora2,
+            operador1,
+            operador2,
+            personalArgos,
+            contenido,
+            texto: contenido
         });
-        if (historial.length > 10) historial.pop();
-        localStorage.setItem('chkLuxorHistorial', JSON.stringify(historial));
+        if (historial.length > 10) historial.length = 10;
+        try {
+            localStorage.setItem('chkLuxorHistorial', JSON.stringify(historial));
+        } catch (e) {}
 
         actualizarHistorial();
         showNotification('¡Registro guardado!');
@@ -409,13 +428,18 @@ A las ${hora2} Hs. ${operador2}, informa que se comunicó personal de Argos ${pe
     function showNotification(message, type = 'success') {
         const notification = document.getElementById('notification');
         document.getElementById('notification-text').textContent = message;
-        notification.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-green-100', 'text-green-800');
+        notification.classList.remove(
+            'hidden',
+            'bg-red-100', 'text-red-800', 'dark:bg-rose-950/90', 'dark:text-rose-200', 'dark:border-rose-800',
+            'bg-green-100', 'text-green-800', 'dark:bg-slate-800', 'dark:text-emerald-300', 'dark:border-slate-700'
+        );
         if (type === 'error') {
-            notification.classList.add('bg-red-100', 'text-red-800');
+            notification.classList.add('bg-red-100', 'text-red-800', 'dark:bg-rose-950/90', 'dark:text-rose-200', 'dark:border-rose-800');
         } else {
-            notification.classList.add('bg-green-100', 'text-green-800');
+            notification.classList.add('bg-green-100', 'text-green-800', 'dark:bg-slate-800', 'dark:text-emerald-300', 'dark:border-slate-700');
         }
-        setTimeout(() => notification.classList.add('hidden'), 3000);
+        clearTimeout(notification._hideTimer);
+        notification._hideTimer = setTimeout(() => notification.classList.add('hidden'), 3000);
     }
 
     // Inicializar al cargar página

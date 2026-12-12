@@ -252,7 +252,10 @@
     let PERSONAL_SALA_SUGERIDO = [];
     function cargarPadronPrivadoCorte() {
         if (!window.CCTVCatalogos) return;
-        const base = window.CCTVCatalogos.getPersonal('corte_luz') || [];
+        const rawBase = window.CCTVCatalogos.getPersonal('corte_luz') || [];
+        const base = rawBase
+            .map(x => (x && typeof x === 'object') ? String(x.nombre || x.texto || '').trim() : String(x || '').trim())
+            .filter(Boolean);
         const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
             ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
             : [];

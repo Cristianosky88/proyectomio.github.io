@@ -537,9 +537,7 @@
         'g-custodia': { mode: 'name', multi: true },
         // ingreso.html (egreso / retiro)
         'worker2': { mode: 'name', multi: true },
-        'company2': { mode: 'company' },
-        // audit_maq.html (cabecera operador/autor)
-        'reporter-name': { mode: 'name', syncInputRoleIfEmpty: 'reporter-role' }
+        'company2': { mode: 'company' }
     };
 
     let staffPopoverEl = null;
@@ -1933,7 +1931,8 @@
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
                 if (k && /^sb-.*-auth-token$/.test(k)) {
-                    const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+                    let parsed = null;
+                    try { parsed = JSON.parse(localStorage.getItem(k) || 'null'); } catch (err) { parsed = null; }
                     const expMs = parsed && parsed.expires_at ? Number(parsed.expires_at) * 1000 : 0;
                     if (
                         parsed &&

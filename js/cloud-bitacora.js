@@ -1098,14 +1098,24 @@
 
     function extractTextFromModuleEntry(entry) {
         if (!entry || typeof entry !== 'object') return '';
-        return String(
-            entry.texto ||
+        const direct = entry.texto ||
+            entry.acta_texto ||
+            entry.texto_reporte ||
             entry.fullText ||
             entry.text ||
             entry.contenido ||
             entry.resumenTexto ||
-            ''
-        ).trim();
+            entry.reporte ||
+            '';
+        if (String(direct).trim()) return String(direct).trim();
+        if (Array.isArray(entry.logs)) {
+            return entry.logs
+                .map(l => (l && typeof l === 'object') ? (l.text || l.texto || '') : String(l || ''))
+                .map(s => String(s).trim())
+                .filter(Boolean)
+                .join('\n\n');
+        }
+        return '';
     }
 
     function inferSalaFromText(text, fallback) {
@@ -1145,10 +1155,21 @@
             parts.push(String(entry.policia));
         } else if (entry.worker1 || entry.company1) {
             parts.push([entry.company1, entry.worker1].filter(Boolean).join(' · '));
+        } else if (entry.informante1 || entry.argos) {
+            parts.push([entry.informante1, entry.argos ? `Argos: ${entry.argos}` : ''].filter(Boolean).join(' · '));
+        } else if (entry.operador1 || entry.personalArgos) {
+            parts.push([entry.operador1, entry.personalArgos ? `Argos: ${entry.personalArgos}` : ''].filter(Boolean).join(' · '));
+        } else if (entry.empleado) {
+            parts.push(String(entry.empleado));
+        } else if (entry.nombre) {
+            parts.push([entry.cargo, entry.nombre].filter(Boolean).join(' '));
+            if (entry.cantidad) parts.push(`${entry.cantidad} tkt.`);
+        } else if (entry.equipo && entry.sala) {
+            parts.push(`${entry.sala} (${entry.cantidad || 0} ev.) · ${entry.equipo}`);
         } else if (entry.responsable) {
             parts.push(String(entry.responsable));
-        } else if (entry.summary) {
-            return String(entry.summary).slice(0, 90);
+        } else if (entry.summary || entry.resumen) {
+            return String(entry.summary || entry.resumen).slice(0, 90);
         } else if (entry.sala && entry.cantidad) {
             parts.push(`${entry.sala} (${entry.cantidad} ev.)`);
         }
@@ -1499,9 +1520,11 @@
     }
 
     async function registrar(datos, silentPill) {
-        if (!datos || !datos.acta_texto || !String(datos.acta_texto).trim()) return null;
+        if (!datos || typeof datos !== 'object') return null;
+        const rawActa = datos.acta_texto || datos.texto_reporte || datos.texto || '';
+        if (!String(rawActa).trim()) return null;
 
-        const actaLimpia = String(datos.acta_texto).trim().slice(0, 50000);
+        const actaLimpia = String(rawActa).trim().slice(0, 50000);
         const list = getLocalEntries();
 
         if (list.length > 0 && list[0].acta_texto === actaLimpia && (Date.now() - (list[0].timestamp_ms || 0)) < 90000) {
@@ -1514,13 +1537,13 @@
             synced: false,
             timestamp_ms: Date.now(),
             created_at: new Date().toISOString(),
-            fecha_reporte: datos.fecha_reporte || todayISO(),
+            fecha_reporte: datos.fecha_reporte || datos.fecha_evento || todayISO(),
             hora_evento: String(datos.hora_evento || extractHoraFromEntry({}, actaLimpia)).slice(0, 30),
             categoria: String(datos.categoria || 'General').slice(0, 100),
             modulo: String(datos.modulo || 'Reporte CCTV').slice(0, 150),
             origen_archivo: String(datos.origen_archivo || (window.location.pathname.split('/').pop() || '')).slice(0, 150),
             sala: String(inferSalaFromText(actaLimpia, datos.sala || '')).slice(0, 150),
-            referencia: String(datos.referencia || datos.modulo || 'Reporte CCTV').slice(0, 500),
+            referencia: String(datos.referencia || datos.resumen || datos.modulo || 'Reporte CCTV').slice(0, 500),
             acta_texto: actaLimpia,
             notas: String(datos.notas || '').slice(0, 4000),
             es_compartido: datos.es_compartido !== undefined ? Boolean(datos.es_compartido) : getSharePreference(),
@@ -1772,7 +1795,10 @@
         return /^(?:Supervisor(?:a)?\s+de\s+Control\s+Interno|Supervisor(?:a)?\s+de\s+Seguridad|Control\s+Interno|Jefe(?:a)?\s+de\s+Caja|Jefe(?:a)?\s+de\s+Tesoro|Jefe(?:a)?\s+de\s+Sala|Encargado(?:a)?\s+de\s+Turno|Enc\.?\s+de\s+Turno|Encargado(?:a)?|Enc\.?|Asistente\s+de\s+Sala|Asist\.?\s+de\s+Sala|As\.?\s+de\s+Sala|Asistente\s+de\s+Caja|Asist\.?\s+de\s+Caja|Asistente|Asist\.?|As\.?|Operador(?:a)?\s+de\s+Caja|Op\.?\s+de\s+Caja|Operador(?:a)?\s+de\s+CCTV|Operador(?:a)?|Op\.?|Cajero(?:a)?|Supervisor(?:a)?|Sup\.?|T[eé]cnico(?:a)?\s+de\s+Slots|T[eé]cnico(?:a)?|T[eé]c\.?|Of\.?\s*Principal|Of\.?\s*Auxiliar|Of\.?\s*Subinspector|Subof\.?\s*Mayor|Subof\.?\s*Principal|Subof\.?|Sgto\.?\s*Ayte\.?|Sgto\.?\s*1ro\.?|Sgto\.?|Sargento|Cabo\s*1ro\.?|Cabo|Agte\.?|Agente|Comisario|Subcomisario|Of\.?)\s+/i;
     }
 
-    function extractCleanPersonKey(rawStr) {
+    function extractCleanPersonKey(rawVal) {
+        const rawStr = (rawVal && typeof rawVal === 'object')
+            ? (rawVal.nombre || rawVal.texto || rawVal.name || '')
+            : rawVal;
         let s = String(rawStr || '').split(' / ')[0].trim();
         s = s.replace(getRolePrefixRegex(), '').trim();
         const mLeg = s.match(/^(.*?)\s+-\s+\d{2,8}$/);
@@ -1969,7 +1995,10 @@
         if (/tecnic|mantenim/i.test(cNorm)) {
             if (!Array.isArray(padron.tecnicos_cerado)) padron.tecnicos_cerado = [];
             if (!padron.tecnicos_cerado.some(t => extractCleanPersonKey(t) === normName)) {
-                padron.tecnicos_cerado.push(properName);
+                padron.tecnicos_cerado.push({
+                    nombre: `Téc. ${properName}`,
+                    detalle: der
+                });
             }
         }
         if (/externo|proveedor/i.test(cNorm)) {

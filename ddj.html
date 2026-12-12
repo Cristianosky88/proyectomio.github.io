@@ -513,7 +513,7 @@
                             ${m.custom ? '<span class="ml-1.5 text-[10px] font-normal text-indigo-500">frecuente</span>' : ''}
                         </button>
                         ${m.custom ? `
-                            <button type="button" onmousedown="event.preventDefault(); borrarFrecuenteDdj(${isClient ? 'true' : 'false'}, '${escHtml(m.valor).replace(/'/g, "\\'")}')"
+                            <button type="button" onmousedown="event.preventDefault(); borrarFrecuenteDdj(${isClient ? 'true' : 'false'}, '${dropdownId}', ${idx})"
                                 class="px-2.5 py-2 text-slate-400 hover:text-rose-500 text-xs cursor-pointer" title="Quitar de frecuentes">✕</button>
                         ` : ''}
                     </div>
@@ -539,7 +539,10 @@
             sincronizarTodo();
         };
 
-        window.borrarFrecuenteDdj = function (esCliente, valor) {
+        window.borrarFrecuenteDdj = function (esCliente, dropdownId, idx) {
+            const dd = document.getElementById(dropdownId);
+            const valor = dd?._matches?.[idx]?.valor;
+            if (!valor) return;
             if (esCliente) {
                 clientesExtra = clientesExtra.filter(x => x !== valor);
                 localStorage.setItem(DDJJ_STORAGE.clientExtraKey, JSON.stringify(clientesExtra));

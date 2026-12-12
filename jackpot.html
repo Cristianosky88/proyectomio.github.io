@@ -432,8 +432,18 @@
 
         function cargarPadronPrivadoM1() {
             if (!window.CCTVCatalogos) return;
-            const baseSala = window.CCTVCatalogos.getPersonal('jackpot_m1_sala') || [];
-            const baseCaja = window.CCTVCatalogos.getPersonal('jackpot_m1_caja') || [];
+            const rawSala = window.CCTVCatalogos.getPersonal('jackpot_m1_sala') || [];
+            const baseSala = rawSala
+                .map(p => typeof p === 'string'
+                    ? { nombre: p.trim(), cargo: 'Asistente' }
+                    : (p && typeof p === 'object' ? { nombre: String(p.nombre || p.texto || '').trim(), cargo: String(p.cargo || p.rol || 'Asistente').trim() } : null))
+                .filter(p => p && p.nombre);
+            const rawCaja = window.CCTVCatalogos.getPersonal('jackpot_m1_caja') || [];
+            const baseCaja = rawCaja
+                .map(p => typeof p === 'string'
+                    ? { nombre: p.trim(), cargo: 'Asistente de Caja' }
+                    : (p && typeof p === 'object' ? { nombre: String(p.nombre || p.texto || '').trim(), cargo: String(p.cargo || p.rol || 'Asistente de Caja').trim() } : null))
+                .filter(p => p && p.nombre);
             const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
                 ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
                 : [];

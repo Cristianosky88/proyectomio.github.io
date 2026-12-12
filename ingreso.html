@@ -548,7 +548,7 @@
                             ${m.custom ? '<span class="ml-1.5 text-[10px] font-normal text-indigo-500">frecuente</span>' : ''}
                         </button>
                         ${m.custom ? `
-                            <button type="button" onmousedown="event.preventDefault(); window._delIngresoAuto('${tipoLista}','${escHtml(m.valor).replace(/'/g, "\\'")}', '${inputId}')"
+                            <button type="button" onmousedown="event.preventDefault(); window._delIngresoAuto('${tipoLista}','${dropId}',${i},'${inputId}')"
                                 class="px-2.5 py-2 text-slate-400 hover:text-rose-500 text-xs cursor-pointer" title="Olvidar">✕</button>
                         ` : ''}
                     </div>
@@ -574,7 +574,10 @@
             alEditarCamposIngreso(inputId);
         };
 
-        window._delIngresoAuto = function (tipoLista, valor, inputId) {
+        window._delIngresoAuto = function (tipoLista, dropId, idx, inputId) {
+            const dd = document.getElementById(dropId);
+            const valor = dd?._matches?.[idx]?.valor;
+            if (!valor) return;
             if (tipoLista === 'worker') {
                 workersExtra = workersExtra.filter(x => x !== valor);
                 localStorage.setItem(STORAGE.workersExtraKey, JSON.stringify(workersExtra));

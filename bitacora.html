@@ -843,13 +843,16 @@
                     { key: 'cctv_palcap_historial_v2', modulo: 'Pal Cap · Caja Capital', categoria: 'Pagos y Valores', archivo: 'palcap.html', sala: 'Casino Boulevard' },
                     { key: 'cctv_ddjj_historial_v2', modulo: 'Declaración Jurada (DDJJ)', categoria: 'Pagos y Valores', archivo: 'ddj.html', sala: '' },
                     { key: 'cctv_iedin_historial_v2', modulo: 'Traslado de Valores', categoria: 'Pagos y Valores', archivo: 'iedin.html', sala: 'Tesorería' },
+                    { key: 'cctv_conteo_slots_historial_v1', modulo: 'Conteo de Slots · Recaudación', categoria: 'Pagos y Valores', archivo: 'conteo_slots.html', sala: 'Casino Boulevard' },
                     { key: 'ingresoHistorial', modulo: 'Ingreso Personal Externo', categoria: 'Seguridad y Accesos', archivo: 'ingreso.html', sala: '' },
                     { key: 'cctv_policial_historial', modulo: 'Adicional Policial', categoria: 'Seguridad y Accesos', archivo: 'Inpol.html', sala: '' },
                     { key: 'chkBuleHistorial', modulo: 'Botones Bulevard', categoria: 'Seguridad y Accesos', archivo: 'chk_bule.html', sala: 'Casino Boulevard' },
-                    { key: 'chkLuxorHistorial', modulo: 'Botones Sala Luxor', categoria: 'Seguridad y Accesos', archivo: 'chk_luxor.html', sala: 'Sala Luxor' }
+                    { key: 'chkLuxorHistorial', modulo: 'Botones Sala Luxor', categoria: 'Seguridad y Accesos', archivo: 'chk_luxor.html', sala: 'Sala Luxor' },
+                    { key: 'cctv_autoexcluidos_historial_v1', modulo: 'Autoexcluidos (ENREJA)', categoria: 'Seguridad y Accesos', archivo: 'auto.html', sala: 'Casino Boulevard' },
+                    { key: 'auditArchivedSessions_v1', modulo: 'Auditoría de Máquinas', categoria: 'Técnica y Sala', archivo: 'audit_maq.html', sala: '' }
                 ];
 
-                const existingTexts = new Set(combinedView.map(x => x.acta_texto.trim()));
+                const existingTexts = new Set(combinedView.map(x => (x.acta_texto || '').trim()).filter(Boolean));
                 let imported = 0;
 
                 for (const src of sources) {
@@ -858,15 +861,37 @@
                         const arr = raw ? JSON.parse(raw) : [];
                         if (!Array.isArray(arr)) continue;
                         for (const entry of arr) {
-                            const txt = String(entry.texto || entry.fullText || entry.text || entry.contenido || '').trim();
+                            if (!entry || typeof entry !== 'object') continue;
+                            let txt = String(
+                                entry.texto ||
+                                entry.acta_texto ||
+                                entry.texto_reporte ||
+                                entry.fullText ||
+                                entry.text ||
+                                entry.contenido ||
+                                entry.resumenTexto ||
+                                ''
+                            ).trim();
+                            if (!txt && Array.isArray(entry.logs)) {
+                                txt = entry.logs
+                                    .map(l => (l && typeof l === 'object') ? (l.text || l.texto || '') : String(l || ''))
+                                    .map(s => String(s).trim())
+                                    .filter(Boolean)
+                                    .join('\n\n');
+                            }
                             if (!txt || existingTexts.has(txt)) continue;
                             existingTexts.add(txt);
+                            const refFallback = entry.summary || entry.resumen
+                                || (entry.maquina ? `Máq. ${entry.maquina} ${entry.monto || entry.importe || ''}`.trim() : '')
+                                || (entry.cliente && entry.cliente !== 'Sin especificar' ? String(entry.cliente) : '')
+                                || (entry.equipo ? `${entry.sala || src.sala || 'Sala'} (${entry.cantidad || 0} ev.) · ${entry.equipo}` : '')
+                                || src.modulo;
                             await window.CCTVBitacora.registrar({
                                 categoria: src.categoria,
                                 modulo: src.modulo,
                                 origen_archivo: src.archivo,
                                 sala: entry.sala || src.sala,
-                                referencia: entry.summary || entry.maquina ? `Máq. ${entry.maquina || ''} ${entry.monto || entry.importe || ''}`.trim() : src.modulo,
+                                referencia: refFallback,
                                 acta_texto: txt
                             }, true);
                             imported++;

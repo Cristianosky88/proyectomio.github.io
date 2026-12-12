@@ -437,14 +437,26 @@
 
         function cargarCatalogosPrivadosAuditMaq() {
             if (!window.CCTVCatalogos) return;
-            const base = window.CCTVCatalogos.getPersonal('audit_maq') || [];
+            const rawBase = window.CCTVCatalogos.getPersonal('audit_maq') || [];
+            const base = rawBase
+                .map(p => {
+                    if (typeof p === 'string') return { rol: 'Auditor', nombre: p.trim() };
+                    if (p && typeof p === 'object') {
+                        return {
+                            rol: String(p.rol || p.cargo || 'Auditor').trim(),
+                            nombre: String(p.nombre || p.texto || '').trim()
+                        };
+                    }
+                    return null;
+                })
+                .filter(p => p && p.nombre);
             const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
                 ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
                 : [];
             const seen = new Set(base.map(p => normAudit(p.nombre)));
             const extras = dir
                 .filter(p => !seen.has(p.normNombre))
-                .map(p => ({ rol: p.cargoLimpio, nombre: p.nombre }));
+                .map(p => ({ rol: p.cargoLimpio || 'Auditor', nombre: p.nombre }));
             PERSONAL_AUDIT_LIST = [...base, ...extras];
             CAMARAS_BOULEVARD = window.CCTVCatalogos.getMapaTextoCamarasBoulevard();
         }
@@ -589,10 +601,13 @@
                 const q = normAudit(termino);
                 if (!q) { dd.classList.add('hidden'); return; }
 
-                const baseFormateada = PERSONAL_AUDIT_LIST.map(p => ({
-                    valor: `${p.rol.includes('Técnico') ? 'Téc.' : p.rol} ${p.nombre}`,
-                    sub: p.rol
-                }));
+                const baseFormateada = PERSONAL_AUDIT_LIST.map(p => {
+                    const rolSeguro = String(p.rol || 'Auditor');
+                    return {
+                        valor: `${rolSeguro.includes('Técnico') ? 'Téc.' : rolSeguro} ${p.nombre}`.trim(),
+                        sub: rolSeguro
+                    };
+                });
                 const extras = sujetosFrecuentes.map(s => ({ valor: s, sub: 'frecuente' }));
                 const todos = [...extras, ...baseFormateada]
                     .filter((it, i, arr) => arr.findIndex(x => normAudit(x.valor) === normAudit(it.valor)) === i)
@@ -852,7 +867,6 @@
                 eventDate.setHours(hh, mm, 0, 0);
             }
 
-            addToHistory();
             logs.push({
                 id: Date.now() + Math.floor(Math.random() * 1000),
                 text: texto,
@@ -864,6 +878,7 @@
             });
 
             if (ordenCronologico) ordenarLogsPorHora();
+            addToHistory();
 
             // Preparar el siguiente paso lógico automáticamente
             if (tipoComposerActual === 'ingreso') {
@@ -895,7 +910,13 @@
 
         // Ordenamiento y Estado de Auditoría
         function ordenarLogsPorHora() {
-            logs.sort((a, b) => horaAMinutosOrden(a.hora || extraerHoraDeTexto(a.text)) - horaAMinutosOrden(b.hora || extraerHoraDeTexto(b.text)));
+            const minsRaw = logs.map(l => horaAMinutosOrden(l.hora || extraerHoraDeTexto(l.text)));
+            const cruzaMedianoche = minsRaw.some(m => m >= 1080) && minsRaw.some(m => m <= 420);
+            const claveOrden = (l) => {
+                const m = horaAMinutosOrden(l.hora || extraerHoraDeTexto(l.text));
+                return (cruzaMedianoche && m <= 420) ? (m + 1440) : m;
+            };
+            logs.sort((a, b) => claveOrden(a) - claveOrden(b));
         }
 
         function extraerHoraDeTexto(txt) {
@@ -913,10 +934,10 @@
         window.cambiarHoraDeRegistro = function (id, nuevaHora) {
             const idx = logs.findIndex(l => l.id === id);
             if (idx === -1 || !nuevaHora) return;
-            addToHistory();
             logs[idx].hora = nuevaHora;
             logs[idx].text = logs[idx].text.replace(/^A las\s+\d{1,2}:\d{2}\s*Hs\./i, `A las ${nuevaHora} Hs.`);
             if (ordenCronologico) ordenarLogsPorHora();
+            addToHistory();
             renderLogs();
             saveLogs();
         };
@@ -988,7 +1009,10 @@
 
         // Undo / Redo y Persistencia
         function addToHistory() {
-            history.push(JSON.stringify(logs));
+            const snap = JSON.stringify(logs);
+            if (historyIndex >= 0 && history[historyIndex] === snap) return;
+            history = history.slice(0, historyIndex + 1);
+            history.push(snap);
             if (history.length > AUDIT_STORAGE.MAX_HISTORY) history.shift();
             historyIndex = history.length - 1;
         }
@@ -996,8 +1020,12 @@
         window.undo = function () {
             if (historyIndex > 0) {
                 historyIndex--;
-                logs = JSON.parse(history[historyIndex]);
-                logs.forEach(log => log.timestamp = new Date(log.timestamp));
+                try {
+                    logs = JSON.parse(history[historyIndex]) || [];
+                } catch (e) {
+                    logs = [];
+                }
+                logs.forEach(log => log.timestamp = new Date(log.timestamp || Date.now()));
                 renderLogs();
                 saveLogs();
                 showToast('↩️ Acción deshecha');
@@ -1007,8 +1035,12 @@
         window.redo = function () {
             if (historyIndex < history.length - 1) {
                 historyIndex++;
-                logs = JSON.parse(history[historyIndex]);
-                logs.forEach(log => log.timestamp = new Date(log.timestamp));
+                try {
+                    logs = JSON.parse(history[historyIndex]) || [];
+                } catch (e) {
+                    logs = [];
+                }
+                logs.forEach(log => log.timestamp = new Date(log.timestamp || Date.now()));
                 renderLogs();
                 saveLogs();
                 showToast('↪️ Acción rehecha');
@@ -1028,16 +1060,22 @@
             try {
                 const saved = localStorage.getItem(AUDIT_STORAGE.logsKey);
                 if (saved) {
-                    logs = JSON.parse(saved);
+                    const parsed = JSON.parse(saved);
+                    logs = Array.isArray(parsed) ? parsed : [];
                     logs.forEach(log => {
                         log.timestamp = log.timestamp ? new Date(log.timestamp) : new Date();
                         if (!log.hora) log.hora = extraerHoraDeTexto(log.text);
                     });
                 }
+                history = [];
+                historyIndex = -1;
                 addToHistory();
                 renderLogs();
             } catch (e) {
                 logs = [];
+                history = [];
+                historyIndex = -1;
+                addToHistory();
                 renderLogs();
             }
             sincronizarHojaImpresion();
@@ -1081,9 +1119,9 @@
             const limpio = String(newText || '').trim();
             const index = logs.findIndex(l => l.id === id);
             if (index !== -1 && logs[index].text !== limpio) {
-                addToHistory();
                 logs[index].text = limpio;
                 logs[index].hora = extraerHoraDeTexto(limpio) || logs[index].hora;
+                addToHistory();
                 saveLogs();
                 actualizarBannerEstado();
             }
@@ -1098,8 +1136,8 @@
         };
 
         window.deleteLog = function (id) {
-            addToHistory();
             logs = logs.filter(l => l.id !== id);
+            addToHistory();
             renderLogs();
             saveLogs();
             showToast('🗑️ Registro eliminado (Ctrl+Z deshacer)');
@@ -1111,9 +1149,9 @@
                 return;
             }
             if (!confirm(`¿Vaciar los ${logs.length} registros del Libro de Novedades?`)) return;
-            addToHistory();
             logs = [];
             equipoActivoMemoria = '';
+            addToHistory();
             renderLogs();
             saveLogs();
             showToast('🗑️ Bitácora vaciada (Ctrl+Z para deshacer)');
@@ -1180,7 +1218,7 @@
                         </div>
                         <div class="action-btns opacity-0 absolute top-2.5 right-2.5 flex gap-1 transition-opacity">
                             ${maqDetectada ? `
-                                <button type="button" onclick="reutilizarMaquina('${escapeHtml(maqDetectada)}')" title="Cerrar / Seguir Máq. ${escapeHtml(maqDetectada)}" class="px-2 py-1 bg-violet-50 dark:bg-violet-950 border border-violet-200 dark:border-violet-800 rounded-lg text-[10px] font-mono font-bold text-violet-700 dark:text-violet-300 hover:bg-violet-100 cursor-pointer">
+                                <button type="button" data-maq="${escapeHtml(maqDetectada)}" onclick="reutilizarMaquina(this.dataset.maq)" title="Cerrar / Seguir Máq. ${escapeHtml(maqDetectada)}" class="px-2 py-1 bg-violet-50 dark:bg-violet-950 border border-violet-200 dark:border-violet-800 rounded-lg text-[10px] font-mono font-bold text-violet-700 dark:text-violet-300 hover:bg-violet-100 cursor-pointer">
                                     ✓ ${escapeHtml(maqDetectada)}
                                 </button>
                             ` : ''}
@@ -1214,28 +1252,38 @@
                 return;
             }
             const sala = document.getElementById('reporter-sala')?.value.trim() || 'Sala General';
+            const equipoFinal = equipoActivoMemoria || 'Auditoría de Máquinas';
+            const textoConsolidado = logs.map(l => String(l.text || '').trim()).filter(Boolean).join('\n\n');
+            const horaInicial = logs[0]?.hora || extraerHoraDeTexto(logs[0]?.text) || getHoraActualHHMM();
+            let clonedLogs = [];
+            try { clonedLogs = JSON.parse(JSON.stringify(logs)); } catch (e) { clonedLogs = logs.slice(); }
             const sesion = {
                 id: Date.now(),
                 fecha: new Date().toLocaleString('es-AR'),
+                hora: horaInicial,
                 sala,
-                equipo: equipoActivoMemoria || 'Auditoría de Máquinas',
+                equipo: equipoFinal,
+                responsable: equipoFinal,
                 cantidad: logs.length,
-                logs: JSON.parse(JSON.stringify(logs))
+                texto: textoConsolidado,
+                logs: clonedLogs
             };
             sesionesArchivadas.unshift(sesion);
             sesionesArchivadas = sesionesArchivadas.slice(0, 30);
-            localStorage.setItem(AUDIT_STORAGE.archivesKey, JSON.stringify(sesionesArchivadas));
+            try {
+                localStorage.setItem(AUDIT_STORAGE.archivesKey, JSON.stringify(sesionesArchivadas));
+            } catch (e) {}
             renderizarSesionesArchivadas();
 
-            addToHistory();
             logs = [];
             equipoActivoMemoria = '';
+            addToHistory();
             document.getElementById('compSujeto').value = '';
             document.getElementById('compNumMaquina').value = '';
             renderLogs();
             saveLogs();
             seleccionarTipoComposer('ingreso', true);
-            showToast('🗂️ Auditoría archivada y bitácora lista para nueva jornada');
+            showToast('🗂️ Auditoría archivada y sincronizada en Bitácora CCTV');
         };
 
         function renderizarSesionesArchivadas() {
@@ -1271,11 +1319,11 @@
 
         window.restaurarSesionArchivada = function (idx) {
             const s = sesionesArchivadas[idx];
-            if (!s) return;
+            if (!s || !Array.isArray(s.logs)) return;
             if (logs.length && !confirm('¿Reemplazar la bitácora actual con esta auditoría archivada?')) return;
-            addToHistory();
             logs = s.logs.map(l => ({ ...l, timestamp: new Date(l.timestamp || Date.now()) }));
             equipoActivoMemoria = s.equipo || '';
+            addToHistory();
             renderLogs();
             saveLogs();
             showToast('✓ Auditoría archivada restaurada');

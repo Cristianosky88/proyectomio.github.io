@@ -274,11 +274,23 @@
     let TECNICOS_PADRON = [];
     function cargarPadronPrivadoCerado() {
         if (!window.CCTVCatalogos) return;
-        const baseTec = window.CCTVCatalogos.getPersonal('tecnicos_cerado') || [];
+        const rawTec = window.CCTVCatalogos.getPersonal('tecnicos_cerado') || [];
+        const baseTec = rawTec
+            .map(t => {
+                if (typeof t === 'string') {
+                    const limpio = t.trim();
+                    return limpio ? { nombre: /^t[eé]c\.?\s/i.test(limpio) ? limpio : `Téc. ${limpio}`, detalle: 'Técnico' } : null;
+                }
+                if (t && typeof t === 'object' && t.nombre) {
+                    return { nombre: String(t.nombre).trim(), detalle: String(t.detalle || t.cargo || 'Técnico').trim() };
+                }
+                return null;
+            })
+            .filter(Boolean);
         const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
             ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
             : [];
-        const seen = new Set(baseTec.map(t => normTxt(t.nombre)));
+        const seen = new Set(baseTec.map(t => normTxt(String(t.nombre).replace(/^t[eé]c(?:nico)?\.?\s+/i, ''))));
         const extraDir = dir
             .filter(p => !seen.has(p.normNombre))
             .sort((a, b) => Number(b.esTecnico) - Number(a.esTecnico))
@@ -340,9 +352,11 @@
 
     window.deshacerCerado = function () {
         if (!backupUndoCerado) return;
-        const prev = JSON.parse(backupUndoCerado);
+        let prev = null;
+        try { prev = JSON.parse(backupUndoCerado); } catch (e) { prev = null; }
         backupUndoCerado = null;
         document.getElementById('btnUndoCerado')?.classList.add('hidden');
+        if (!prev) return;
         document.getElementById('horaLlamada').value = prev.horaLlamada || '';
         document.getElementById('tipoTarea').value = prev.tipoTarea || 'Cerado';
         document.getElementById('salaCerado').value = prev.sala || '';

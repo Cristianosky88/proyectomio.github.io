@@ -1307,7 +1307,7 @@
                     <span class="font-medium text-slate-600 dark:text-slate-300 ${isMain ? 'text-sm font-bold' : 'text-xs'}">${escapeHtml(label)}</span>
                     <div class="flex items-center gap-1.5">
                         <span class="font-mono font-bold ${colorClass} ${isMain ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'}">${escapeHtml(formatted)}</span>
-                        <button type="button" onclick="copyFormattedValue('${escapeHtml(formatted)}')" class="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-md transition cursor-pointer" title="Copiar valor">
+                        <button type="button" data-copy-val="${escapeHtml(formatted)}" onclick="copyFormattedValue(this.dataset.copyVal)" class="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-md transition cursor-pointer" title="Copiar valor">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -1370,7 +1370,7 @@
                         </div>
                         <div class="font-mono font-semibold text-indigo-600 dark:text-indigo-400 truncate mt-0.5">${escapeHtml(e.value)}</div>
                     </div>
-                    <button type="button" onclick="copyFormattedValue('${escapeHtml(String(e.value).replace(/'/g, ''))}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg transition cursor-pointer shrink-0" title="Copiar">
+                    <button type="button" data-copy-val="${escapeHtml(String(e.value ?? ''))}" onclick="copyFormattedValue(this.dataset.copyVal)" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg transition cursor-pointer shrink-0" title="Copiar">
                         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>

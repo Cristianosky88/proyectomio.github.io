@@ -2794,16 +2794,17 @@
             await window.CCTVBitacora.registrar({
                 modulo: 'Conteo de Slots · Recaudación',
                 categoria: 'Pagos y Valores',
+                origen_archivo: 'conteo_slots.html',
                 sala: state.sala || 'Casino Boulevard',
-                fecha_evento: state.fechaConteo || todayISO(),
+                fecha_reporte: state.fechaConteo || todayISO(),
                 hora_evento: state.horaFin || state.horaInicio || nowHHMM(),
-                resumen: `Conteo Slots (${s.maquinasContadas}/${s.totalMaquinas}) · Total ${formatMoney(s.totalContado)} · Dif ${formatSignedMoney(s.totalDiferencia)}`,
-                texto_reporte: texto,
-                monto_principal: s.totalContado,
+                referencia: `Conteo Slots (${s.maquinasContadas}/${s.totalMaquinas}) · Total ${formatMoney(s.totalContado)} · Dif ${formatSignedMoney(s.totalDiferencia)}`,
+                acta_texto: texto,
                 es_compartido: state.esCompartido,
                 datos_extra: {
                     cloud_conteo_id: state.cloudId,
                     acta_cerrada: state.actaCerrada,
+                    monto_principal: s.totalContado,
                     total_punta: s.totalPunta,
                     total_diferencia: s.totalDiferencia,
                     maquinas_con_diferencia: s.maquinasConDiferencia
