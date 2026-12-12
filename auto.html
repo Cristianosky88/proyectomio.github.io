@@ -5,7 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <title>Informes CCTV · Autoexcluidos (ENREJA)</title>
+    <link rel="preconnect" href="https://nzdrxlhrpuwkzhsfekoz.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -27,13 +31,11 @@
             } catch (e) { }
         })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/global.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/cloud-bitacora.js"></script>
@@ -74,7 +76,8 @@
 
     <!-- Modal de confirmación personalizado -->
     <div id="confirm-modal"
-        class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4"
+        role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div
             class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6">
             <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white mb-2">Confirmar acción</h3>
@@ -115,21 +118,21 @@
                         </span>
                     </div>
                     <p class="text-xs text-slate-400 uppercase tracking-wider">
-                        Protocolo ENREJA · Novedad y Revisión de Cámaras
+                        Protocolo ENREJA · Novedad, Reincidencia Nube y Revisión DVR
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="cargarEjemplo()"
+                <button type="button" id="btnHeaderEjemplo"
                     class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
                     Ejemplo
                 </button>
-                <button type="button" onclick="confirmarLimpiar()"
+                <button type="button" id="btnHeaderLimpiar"
                     class="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition cursor-pointer">
                     Limpiar
                 </button>
-                <button type="button" onclick="imprimirInforme()" title="Imprimir o guardar como PDF"
+                <button type="button" id="btnHeaderPrint" title="Imprimir o guardar como PDF"
                     class="p-2 rounded-xl text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
                     <i data-lucide="printer" class="w-5 h-5"></i>
                 </button>
@@ -142,7 +145,7 @@
 
                 <div data-cctv-nav></div>
 
-                <button type="button" onclick="toggleTheme()" title="Cambiar modo claro / oscuro"
+                <button type="button" id="btnHeaderTheme" title="Cambiar modo claro / oscuro"
                     class="p-2 rounded-xl text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition inline-flex items-center justify-center cursor-pointer">
                     <i data-lucide="sun" class="w-5 h-5 text-amber-400 hidden dark:block"></i>
                     <i data-lucide="moon" class="w-5 h-5 text-slate-200 block dark:hidden"></i>
@@ -162,19 +165,82 @@
                 <!-- COLUMNA IZQUIERDA: Formulario Operativo -->
                 <div class="lg:col-span-7 space-y-5">
 
-                    <!-- Tarjeta 1: Sala y Datos del Cliente Autoexcluido -->
+                    <!-- Tarjeta 1: Escenario, Sala y Datos del Cliente Autoexcluido -->
                     <section
                         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                             <h2
                                 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                                1. Sala y Datos del Cliente Autoexcluido
+                                1. Escenario y Cliente Autoexcluido
                             </h2>
-                            <span id="reincidenciaBadge"
-                                class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                                Cliente con antecedente en historial
+                            <span id="cloudAntecedentesStatus"
+                                class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                                Sincronizando antecedentes...
                             </span>
+                        </div>
+
+                        <!-- Selector de Escenario en 1 clic -->
+                        <div class="mb-4">
+                            <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                Modalidad de Detección
+                            </span>
+                            <div id="escenarioSelector" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button type="button" data-escenario-btn="acceso_dni"
+                                    class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer text-left">
+                                    🪪 En Acceso (DNI)
+                                    <span class="block text-[10px] font-normal opacity-80">Detectado al escanear documento</span>
+                                </button>
+                                <button type="button" data-escenario-btn="en_sala"
+                                    class="px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer text-left">
+                                    🎰 Dentro de Sala / Máq.
+                                    <span class="block text-[10px] font-normal opacity-80">Detectado jugando o en sector</span>
+                                </button>
+                                <button type="button" data-escenario-btn="reconocimiento"
+                                    class="px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer text-left">
+                                    👁️ Reconocido / Sin DNI
+                                    <span class="block text-[10px] font-normal opacity-80">Identificado visualmente en acceso</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="escenarioModo" value="acceso_dni">
+                        </div>
+
+                        <!-- Bloque contextual cuando es Detectado en Sala / Máquina -->
+                        <div id="bloqueEscenarioSala"
+                            class="hidden mb-4 p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                                <div class="sm:col-span-7">
+                                    <label for="ubicacionSala"
+                                        class="block text-xs font-semibold text-indigo-900 dark:text-indigo-200 mb-1">
+                                        Sector o Máquina donde fue detectado
+                                    </label>
+                                    <input type="text" id="ubicacionSala" maxlength="90"
+                                        placeholder="Ej: máquina N° 1204 / sector ruleta / isla 3"
+                                        class="w-full rounded-xl bg-white dark:bg-slate-950 border border-indigo-300 dark:border-indigo-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div class="sm:col-span-5 pb-1">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" id="teniaCreditos"
+                                            class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700">
+                                        <span class="text-xs font-medium text-slate-700 dark:text-slate-200">
+                                            Cobró créditos / ticket en caja antes de salir
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Banner interactivo de Reincidencia (Nube Supabase + Local) -->
+                        <div id="reincidenciaAlertBox"
+                            class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs text-amber-900 dark:text-amber-200 min-w-0">
+                                <p id="reincidenciaTitulo" class="font-bold"></p>
+                                <p id="reincidenciaDetalle" class="text-[11px] opacity-90 truncate"></p>
+                            </div>
+                            <button type="button" id="btnAutocompletarReincidente"
+                                class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition cursor-pointer shrink-0">
+                                Completar datos
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
@@ -226,7 +292,7 @@
                                     class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Apellido
                                     y Nombre del Cliente *</label>
                                 <input type="text" id="clienteNombre" list="clientes-frecuentes-list" autocomplete="off"
-                                    placeholder="Ej: Diaz Romero Hugo del Milagro"
+                                    maxlength="120" placeholder="Ej: Diaz Romero Hugo del Milagro"
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <datalist id="clientes-frecuentes-list"></datalist>
                             </div>
@@ -236,56 +302,73 @@
                                 <label for="clienteDni"
                                     class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">DNI
                                     <span class="font-normal text-slate-400">(opc.)</span></label>
-                                <input type="text" id="clienteDni" inputmode="numeric" placeholder="Sin especificar"
+                                <input type="text" id="clienteDni" inputmode="numeric" maxlength="14"
+                                    placeholder="Sin especificar"
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
 
                             <!-- Vestimenta + Chips rápidos -->
-                            <div class="sm:col-span-7">
+                            <div class="sm:col-span-12">
                                 <label for="vestimenta"
                                     class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vestimenta
                                     (quien viste de...)</label>
-                                <input type="text" id="vestimenta" placeholder="Ej: remera blanca y pantalón oscuro"
+                                <input type="text" id="vestimenta" maxlength="160"
+                                    placeholder="Ej: remera blanca y pantalón oscuro"
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <div class="flex flex-wrap gap-1 mt-1.5">
-                                    <button type="button" onclick="sumarPrenda('remera ')"
+                                <div id="chipsVestimenta" class="flex flex-wrap gap-1 mt-1.5">
+                                    <button type="button" data-prenda="remera "
                                         class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
                                         remera</button>
-                                    <button type="button" onclick="sumarPrenda('camisa ')"
+                                    <button type="button" data-prenda="camisa "
                                         class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
                                         camisa</button>
-                                    <button type="button" onclick="sumarPrenda('campera ')"
+                                    <button type="button" data-prenda="campera "
                                         class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
                                         campera</button>
-                                    <button type="button" onclick="sumarPrenda('buzo ')"
+                                    <button type="button" data-prenda="buzo "
                                         class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
                                         buzo</button>
-                                    <button type="button" onclick="sumarPrenda('pantalón jean')"
+                                    <button type="button" data-prenda="chomba "
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
+                                        chomba</button>
+                                    <button type="button" data-prenda="pantalón jean"
                                         class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
                                         jean</button>
-                                    <button type="button" onclick="sumarPrenda('gorra ')"
+                                    <button type="button" data-prenda="gorra "
                                         class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 transition cursor-pointer">+
                                         gorra</button>
                                 </div>
                             </div>
 
-                            <!-- Acceso -->
-                            <div class="sm:col-span-5">
+                            <!-- Acceso de Ingreso -->
+                            <div class="sm:col-span-6">
                                 <label for="acceso"
                                     class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Acceso
                                     de ingreso</label>
-                                <input type="text" id="acceso" list="accesos-sugeridos" placeholder="Ej: acceso playa"
+                                <input type="text" id="acceso" list="accesos-sugeridos" maxlength="70"
+                                    placeholder="Ej: acceso playa"
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <datalist id="accesos-sugeridos">
-                                    <option value="acceso playa"></option>
-                                    <option value="acceso principal"></option>
-                                    <option value="acceso peatonal"></option>
-                                    <option value="acceso VIP"></option>
-                                    <option value="acceso estacionamiento"></option>
-                                    <option value="acceso calle"></option>
-                                </datalist>
+                            </div>
+
+                            <!-- Acceso de Salida / Retiro (Opcional si difiere) -->
+                            <div class="sm:col-span-6">
+                                <label for="accesoSalida"
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Acceso
+                                    de retiro <span class="font-normal text-slate-400">(vacío = estándar)</span></label>
+                                <input type="text" id="accesoSalida" list="accesos-sugeridos" maxlength="70"
+                                    placeholder="Mismo acceso / Sin especificar"
+                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
+
+                        <datalist id="accesos-sugeridos">
+                            <option value="acceso playa"></option>
+                            <option value="acceso principal"></option>
+                            <option value="acceso peatonal"></option>
+                            <option value="acceso VIP"></option>
+                            <option value="acceso estacionamiento"></option>
+                            <option value="acceso calle"></option>
+                        </datalist>
                     </section>
 
                     <!-- Tarjeta 2: Personal Interviniente (Conectado a Padrón Supabase) -->
@@ -302,7 +385,7 @@
                                     Escribe 1 letra para autocompletar desde el padrón unificado de Supabase
                                 </p>
                             </div>
-                            <button type="button" onclick="abrirGestorPersonalMasivo()"
+                            <button type="button" id="btnAbrirPadronMasivo"
                                 class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition inline-flex items-center gap-1.5 cursor-pointer">
                                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                                 <span>Cargar / Lista Masiva</span>
@@ -314,7 +397,7 @@
                                 <label for="personalRol"
                                     class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sector /
                                     Cargo que informa</label>
-                                <input type="text" id="personalRol" list="cargos-informante-list"
+                                <input type="text" id="personalRol" list="cargos-informante-list" maxlength="70"
                                     value="Control Interno"
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <datalist id="cargos-informante-list">
@@ -329,7 +412,7 @@
                                 <label for="personalNombre"
                                     class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Apellido
                                     y Nombre del Personal *</label>
-                                <input type="text" id="personalNombre" autocomplete="off"
+                                <input type="text" id="personalNombre" autocomplete="off" maxlength="110"
                                     placeholder="Escribe 1 letra (ej: Castaño Pablo)..."
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
@@ -357,7 +440,8 @@
                                 <div class="sm:col-span-3">
                                     <label for="encargadoRol"
                                         class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cargo</label>
-                                    <input type="text" id="encargadoRol" list="cargos-encargado-list" value="Enc."
+                                    <input type="text" id="encargadoRol" list="cargos-encargado-list" maxlength="50"
+                                        value="Enc."
                                         class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                     <datalist id="cargos-encargado-list">
                                         <option value="Enc."></option>
@@ -370,7 +454,7 @@
                                     <label for="encargadoNombre"
                                         class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Apellido
                                         y Nombre</label>
-                                    <input type="text" id="encargadoNombre" autocomplete="off"
+                                    <input type="text" id="encargadoNombre" autocomplete="off" maxlength="110"
                                         placeholder="Escribe 1 letra (ej: Moisés Ariel)..."
                                         class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 </div>
@@ -378,7 +462,8 @@
                                     <label for="encargadoLugar"
                                         class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Lugar
                                         de diálogo</label>
-                                    <input type="text" id="encargadoLugar" list="lugares-dialogo-list" value="recepción"
+                                    <input type="text" id="encargadoLugar" list="lugares-dialogo-list" maxlength="60"
+                                        value="recepción"
                                         class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                     <datalist id="lugares-dialogo-list">
                                         <option value="recepción"></option>
@@ -392,25 +477,25 @@
                         </div>
                     </section>
 
-                    <!-- Tarjeta 3: Línea de Tiempo, Folleto y Cámara -->
-                    <section
+                    <!-- Tarjeta 3: Línea de Tiempo en Vivo, Folleto y Cámaras DVR -->
+                    <section id="timelineCard"
                         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h2
                                     class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                                    3. Línea de Tiempo y Revisión CCTV
+                                    3. Línea de Tiempo y Cámaras DVR
                                 </h2>
                                 <span id="duracionBadge"
                                     class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                     -- min
                                 </span>
                             </div>
-                            <button type="button" onclick="ponerHoraActual()"
+                            <button type="button" id="btnHoraActualTodo"
                                 class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition inline-flex items-center gap-1.5 cursor-pointer">
                                 <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                                <span>Usar hora actual</span>
+                                <span>Sincronizar todo ahora</span>
                             </button>
                         </div>
 
@@ -422,13 +507,13 @@
                         <!-- Horarios Novedad Principal -->
                         <div class="flex items-center justify-between mb-2">
                             <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                Informe Principal (Novedad)
+                                Informe Principal (Novedad) · Seguimiento en Vivo
                             </p>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                                 <input type="checkbox" id="autoSincronizar" checked
                                     class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700">
                                 <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Auto-sincronizar
-                                    desde Llamada</span>
+                                    al cambiar Llamada</span>
                             </label>
                         </div>
 
@@ -436,13 +521,14 @@
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="horaLlamada"
-                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Llamada a
-                                        CCTV</label>
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Llamada</label>
                                     <div class="flex gap-1">
-                                        <button type="button" onclick="nudgingHora('horaLlamada', -1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
-                                        <button type="button" onclick="nudgingHora('horaLlamada', 1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                        <button type="button" data-time-target="horaLlamada" data-time-delta="-1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1</button>
+                                        <button type="button" data-time-target="horaLlamada" data-time-delta="1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1</button>
+                                        <button type="button" data-time-target="horaLlamada" data-time-now="1"
+                                            class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 cursor-pointer">Ahora</button>
                                     </div>
                                 </div>
                                 <input type="time" id="horaLlamada"
@@ -452,13 +538,14 @@
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="horaFolleto"
-                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Folleto
-                                        ENREJA</label>
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Folleto</label>
                                     <div class="flex gap-1">
-                                        <button type="button" onclick="nudgingHora('horaFolleto', -1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
-                                        <button type="button" onclick="nudgingHora('horaFolleto', 1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                        <button type="button" data-time-target="horaFolleto" data-time-delta="-1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1</button>
+                                        <button type="button" data-time-target="horaFolleto" data-time-delta="1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1</button>
+                                        <button type="button" data-time-target="horaFolleto" data-time-now="1"
+                                            class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 cursor-pointer">Ahora</button>
                                     </div>
                                 </div>
                                 <input type="time" id="horaFolleto"
@@ -468,13 +555,14 @@
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="horaRetiro"
-                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Retiro del
-                                        casino</label>
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Retiro</label>
                                     <div class="flex gap-1">
-                                        <button type="button" onclick="nudgingHora('horaRetiro', -1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
-                                        <button type="button" onclick="nudgingHora('horaRetiro', 1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                        <button type="button" data-time-target="horaRetiro" data-time-delta="-1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1</button>
+                                        <button type="button" data-time-target="horaRetiro" data-time-delta="1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1</button>
+                                        <button type="button" data-time-target="horaRetiro" data-time-now="1"
+                                            class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 cursor-pointer">Ahora</button>
                                     </div>
                                 </div>
                                 <input type="time" id="horaRetiro"
@@ -483,27 +571,16 @@
                         </div>
 
                         <!-- Estado del Folleto ENREJA -->
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
-                            <div class="sm:col-span-7">
-                                <label for="estadoFolleto"
-                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Folleto
-                                    informativo ENREJA</label>
-                                <select id="estadoFolleto"
-                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="entregado">Se entregó folleto de ENREJA (estándar)</option>
-                                    <option value="rechazado">Cliente se negó a recibir el folleto</option>
-                                    <option value="omitir">No incluir línea de folleto</option>
-                                </select>
-                            </div>
-                            <div class="sm:col-span-5">
-                                <label for="camaraVerif"
-                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cámara
-                                    verificación <span class="font-normal text-slate-400">(opc.)</span></label>
-                                <input type="text" id="camaraVerif" list="camaras-auto-list" autocomplete="off"
-                                    placeholder="Ej: 104 (vacío = sin citar)"
-                                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <datalist id="camaras-auto-list"></datalist>
-                            </div>
+                        <div class="mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <label for="estadoFolleto"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Folleto
+                                informativo ENREJA</label>
+                            <select id="estadoFolleto"
+                                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="entregado">Se entregó folleto de ENREJA (estándar)</option>
+                                <option value="rechazado">Cliente se negó a recibir el folleto</option>
+                                <option value="omitir">No incluir línea de folleto</option>
+                            </select>
                         </div>
 
                         <!-- Horarios Revisión -->
@@ -519,17 +596,18 @@
                             </label>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="horaRevIngreso"
-                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Ingreso por
-                                        acceso</label>
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Ingreso</label>
                                     <div class="flex gap-1">
-                                        <button type="button" onclick="nudgingHora('horaRevIngreso', -1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
-                                        <button type="button" onclick="nudgingHora('horaRevIngreso', 1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                        <button type="button" data-time-target="horaRevIngreso" data-time-delta="-1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1</button>
+                                        <button type="button" data-time-target="horaRevIngreso" data-time-delta="1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1</button>
+                                        <button type="button" data-time-target="horaRevIngreso" data-time-now="1"
+                                            class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 cursor-pointer">Ahora</button>
                                     </div>
                                 </div>
                                 <input type="time" id="horaRevIngreso"
@@ -538,14 +616,15 @@
 
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label for="horaRevEscaneo"
-                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Escaneo de
-                                        DNI</label>
+                                    <label for="horaRevEscaneo" id="lblHoraRevAccion"
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Escaneo DNI</label>
                                     <div class="flex gap-1">
-                                        <button type="button" onclick="nudgingHora('horaRevEscaneo', -1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
-                                        <button type="button" onclick="nudgingHora('horaRevEscaneo', 1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                        <button type="button" data-time-target="horaRevEscaneo" data-time-delta="-1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1</button>
+                                        <button type="button" data-time-target="horaRevEscaneo" data-time-delta="1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1</button>
+                                        <button type="button" data-time-target="horaRevEscaneo" data-time-now="1"
+                                            class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 cursor-pointer">Ahora</button>
                                     </div>
                                 </div>
                                 <input type="time" id="horaRevEscaneo"
@@ -555,38 +634,121 @@
                             <div id="contenedorHoraEncargado">
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="horaRevEncargado"
-                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Acercamiento
-                                        Enc.</label>
+                                        class="text-xs font-medium text-slate-600 dark:text-slate-400">Acerc. Enc.</label>
                                     <div class="flex gap-1">
-                                        <button type="button" onclick="nudgingHora('horaRevEncargado', -1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1m</button>
-                                        <button type="button" onclick="nudgingHora('horaRevEncargado', 1)"
-                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1m</button>
+                                        <button type="button" data-time-target="horaRevEncargado" data-time-delta="-1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">-1</button>
+                                        <button type="button" data-time-target="horaRevEncargado" data-time-delta="1"
+                                            class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer">+1</button>
+                                        <button type="button" data-time-target="horaRevEncargado" data-time-now="1"
+                                            class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold hover:bg-emerald-100 cursor-pointer">Ahora</button>
                                     </div>
                                 </div>
                                 <input type="time" id="horaRevEncargado"
                                     class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
+
+                        <!-- Integración directa con Organizador de Cámaras (cam.html) para respaldo DVR -->
+                        <div class="pt-3.5 border-t border-slate-200 dark:border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                    <i data-lucide="video" class="w-3.5 h-3.5 text-blue-500"></i>
+                                    Cámaras del Recorrido y Respaldo DVR <span class="font-normal text-slate-400">(opcional)</span>
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="btnCopiarTramoDvr"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                        📋 Copiar corte DVR
+                                    </button>
+                                    <button type="button" id="btnEnviarACamHtml"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer">
+                                        🎥 Enviar a cam.html
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label for="camaraVerif" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Cám. Acceso Ingreso (cita en acta)</label>
+                                    <input type="text" id="camaraVerif" list="camaras-auto-list" autocomplete="off" maxlength="35"
+                                        placeholder="Ej: 101 (vacío = no cita)"
+                                        class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="camRecepcionDvr" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Cám. Recepción / Sala (DVR)</label>
+                                    <input type="text" id="camRecepcionDvr" list="camaras-auto-list" autocomplete="off" maxlength="35"
+                                        placeholder="Ej: 104, 215"
+                                        class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="camSalidaDvr" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Cám. Retiro / Exterior (DVR)</label>
+                                    <input type="text" id="camSalidaDvr" list="camaras-auto-list" autocomplete="off" maxlength="35"
+                                        placeholder="Ej: 102"
+                                        class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                            <datalist id="camaras-auto-list"></datalist>
+                        </div>
                     </section>
 
-                    <!-- Tarjeta 4: Eventos Adicionales (Opcional) -->
+                    <!-- Tarjeta 4: Eventos Adicionales + Plantillas Rápidas en 1 clic -->
                     <section
                         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
                         <div class="flex items-center justify-between mb-2.5">
                             <h2
                                 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                                4. Líneas Adicionales (Opcional)
+                                4. Líneas Adicionales y Plantillas Rápidas
                             </h2>
-                            <button type="button" onclick="agregarEventoExtra()"
+                            <button type="button" id="btnAgregarLineaManual"
                                 class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
-                                + Agregar línea
+                                + Línea libre
                             </button>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                            Agrega observaciones extra a la Novedad o a la Revisión si ocurrió algún evento particular (acompañante, intervención policial, consulta en sala, etc.).
-                        </p>
+
+                        <!-- Chips de plantillas frecuentes en 1 clic -->
+                        <div id="plantillasExtraBar" class="flex flex-wrap gap-1.5 mb-3">
+                            <button type="button" data-tpl-extra="acompanante"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                                + Con acompañante
+                            </button>
+                            <button type="button" data-tpl-extra="vencida"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                                + Aduce autoexclusión vencida
+                            </button>
+                            <button type="button" data-tpl-extra="policia_panel"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition cursor-pointer">
+                                🛡️ + Adicional Policial
+                            </button>
+                            <button type="button" data-tpl-extra="sin_inconvenientes"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition cursor-pointer">
+                                + Sin inconvenientes
+                            </button>
+                            <button type="button" data-tpl-extra="ofuscado"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 transition cursor-pointer">
+                                + Se retira ofuscado
+                            </button>
+                        </div>
+
+                        <!-- Mini selector rápido de Efectivo Policial conectado al padrón de Supabase -->
+                        <div id="miniPanelPolicia"
+                            class="hidden mb-3 p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <input type="text" id="policiaIntervinienteAuto" data-cctv-staff-ac="police" autocomplete="off"
+                                maxlength="110" placeholder="Escribe 1 letra del efectivo policial (ej: Sgto. Pérez)..."
+                                class="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="btnInsertarPolicia"
+                                    class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+                                    Insertar línea
+                                </button>
+                                <button type="button" id="btnCerrarPanelPolicia"
+                                    class="px-2 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold cursor-pointer">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
                         <div id="eventos-extra-lista" class="space-y-2.5"></div>
                     </section>
                 </div>
@@ -610,32 +772,32 @@
                                     class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
                                     Editado manual
                                 </span>
-                                <button type="button" id="btn-restaurar-auto" onclick="restaurarTextoAutomatico()"
+                                <button type="button" id="btn-restaurar-auto"
                                     class="hidden text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
                                     ↺ Restaurar auto
                                 </button>
                             </div>
                         </div>
 
-                        <textarea id="resultado-texto" rows="15" spellcheck="true"
+                        <textarea id="resultado-texto" rows="15" spellcheck="true" maxlength="25000"
                             class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 p-4 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
 
                         <!-- Botones principales de copiado -->
                         <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <button type="button" onclick="copiarTexto('todo')"
+                            <button type="button" data-copy-mode="todo"
                                 class="sm:col-span-3 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white shadow-md shadow-indigo-600/20 transition cursor-pointer">
                                 <i data-lucide="copy" class="w-4 h-4"></i>
                                 <span>Copiar Informe Completo</span>
                             </button>
-                            <button type="button" onclick="copiarTexto('novedad')"
+                            <button type="button" data-copy-mode="novedad"
                                 class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
                                 Solo Novedad
                             </button>
-                            <button type="button" onclick="copiarTexto('revision')"
+                            <button type="button" data-copy-mode="revision"
                                 class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
                                 Solo Revisión
                             </button>
-                            <button type="button" onclick="copiarTexto('whatsapp')"
+                            <button type="button" data-copy-mode="whatsapp"
                                 class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
                                 title="Copiar con formato negrita para WhatsApp">
                                 WhatsApp
@@ -644,12 +806,12 @@
 
                         <!-- Botones secundarios: Guardar en Bitácora Nube + Descargar TXT -->
                         <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button" onclick="guardarEnHistorial()"
+                            <button type="button" id="btnGuardarTurnoNube"
                                 class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
                                 <i data-lucide="cloud-upload" class="w-4 h-4"></i>
                                 <span>Guardar Turno + Nube</span>
                             </button>
-                            <button type="button" onclick="descargarTXT()"
+                            <button type="button" id="btnDescargarTxt"
                                 class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">
                                 <i data-lucide="download" class="w-4 h-4"></i>
                                 <span>Descargar .txt</span>
@@ -669,7 +831,7 @@
                                     class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
                                     Bitácora Nube →
                                 </a>
-                                <button type="button" onclick="confirmarBorrarHistorial()"
+                                <button type="button" id="btnVaciarHistorial"
                                     class="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-semibold cursor-pointer">
                                     Vaciar
                                 </button>
@@ -677,8 +839,8 @@
                         </div>
 
                         <div id="buscadorHistorialWrap" class="hidden mb-3">
-                            <input type="search" id="buscarHistorialAuto" oninput="renderHistorial()"
-                                placeholder="Filtrar por cliente, acceso, personal u hora..."
+                            <input type="search" id="buscarHistorialAuto" maxlength="90"
+                                placeholder="Filtrar por cliente, DNI, acceso, personal u hora..."
                                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
                         </div>
 
@@ -695,986 +857,1528 @@
     <textarea id="clipboardFallback" class="fixed -top-96 left-0 opacity-0 pointer-events-none" aria-hidden="true"></textarea>
 
     <script>
-        // =========================================================================
-        // ESTADO, CONSTANTES Y REFERENCIAS DEL DOM
-        // =========================================================================
-        const STORAGE_KEY = 'cctv_autoexcluidos_historial_v1';
-        const DRAFT_KEY = 'cctv_autoexcluidos_draft_v1';
-        const FREQUENT_CLIENTS_KEY = 'cctv_autoexcluidos_clientes_v1';
+        (function () {
+            'use strict';
 
-        let eventosExtra = [];
-        let edicionManual = false;
-        let confirmCallback = null;
-        let CAMARAS_BOULEVARD = {};
+            // =========================================================================
+            // CONSTANTES, CACHÉS EN MEMORIA (O(1)) Y REFERENCIAS DOM
+            // =========================================================================
+            const STORAGE_KEY = 'cctv_autoexcluidos_historial_v1';
+            const DRAFT_KEY = 'cctv_autoexcluidos_draft_v1';
+            const FREQUENT_CLIENTS_KEY = 'cctv_autoexcluidos_clientes_v1';
+            const CAM_ORGANIZER_STORAGE_KEY = 'cam_organizer_state_v1';
 
-        const campos = {
-            salaObjetivo: document.getElementById('salaObjetivo'),
-            canalAviso: document.getElementById('canalAviso'),
-            tratamiento: document.getElementById('tratamiento'),
-            clienteNombre: document.getElementById('clienteNombre'),
-            clienteDni: document.getElementById('clienteDni'),
-            vestimenta: document.getElementById('vestimenta'),
-            acceso: document.getElementById('acceso'),
-            personalRol: document.getElementById('personalRol'),
-            personalNombre: document.getElementById('personalNombre'),
-            incluirEncargado: document.getElementById('incluirEncargado'),
-            mantenerPersonalTurno: document.getElementById('mantenerPersonalTurno'),
-            encargadoRol: document.getElementById('encargadoRol'),
-            encargadoNombre: document.getElementById('encargadoNombre'),
-            encargadoLugar: document.getElementById('encargadoLugar'),
-            horaLlamada: document.getElementById('horaLlamada'),
-            horaFolleto: document.getElementById('horaFolleto'),
-            horaRetiro: document.getElementById('horaRetiro'),
-            estadoFolleto: document.getElementById('estadoFolleto'),
-            camaraVerif: document.getElementById('camaraVerif'),
-            autoSincronizar: document.getElementById('autoSincronizar'),
-            incluirRetiroRevision: document.getElementById('incluirRetiroRevision'),
-            horaRevIngreso: document.getElementById('horaRevIngreso'),
-            horaRevEscaneo: document.getElementById('horaRevEscaneo'),
-            horaRevEncargado: document.getElementById('horaRevEncargado'),
-            resultadoTexto: document.getElementById('resultado-texto')
-        };
+            let eventosExtra = [];
+            let edicionManual = false;
+            let confirmCallback = null;
+            let CAMARAS_BOULEVARD = {};
 
-        // =========================================================================
-        // CONEXIÓN CON CATÁLOGOS PRIVADOS SUPABASE (PERSONAL Y CÁMARAS)
-        // =========================================================================
-        function sincronizarCatalogosSupabaseAuto() {
-            if (!window.CCTVCatalogos) return;
+            // Cachés en memoria para evitar JSON.parse repetitivos al tipear
+            let historialCache = null;
+            let antecedentesMapByNombre = new Map();
+            let antecedentesMapByDni = new Map();
+            let coincidenciaActiva = null;
+            let cloudAntecedentesFetched = false;
 
-            const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
-                ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
-                : [];
+            // Timers de rendimiento (rAF + debounce)
+            let rafGenerarId = 0;
+            let draftSaveTimer = 0;
+            let histSearchTimer = 0;
 
-            const hint = document.getElementById('padronStatusHint');
-            if (hint && dir.length > 0) {
-                hint.textContent = `☁️ Padrón activo: ${dir.length} integrantes sincronizados con Supabase (escribe 1 letra para buscar)`;
-            }
-
-            CAMARAS_BOULEVARD = typeof window.CCTVCatalogos.getMapaTextoCamarasBoulevard === 'function'
-                ? (window.CCTVCatalogos.getMapaTextoCamarasBoulevard() || {})
-                : {};
-
-            const camDatalist = document.getElementById('camaras-auto-list');
-            if (camDatalist) {
-                const ids = Object.keys(CAMARAS_BOULEVARD).sort((a, b) => Number(a) - Number(b));
-                camDatalist.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id + ' · ' + CAMARAS_BOULEVARD[id])}</option>`).join('');
-            }
-        }
-
-        if (window.CCTVCatalogos && typeof window.CCTVCatalogos.onReady === 'function') {
-            window.CCTVCatalogos.onReady(sincronizarCatalogosSupabaseAuto);
-        }
-        window.addEventListener('cctv-catalogos-ready', sincronizarCatalogosSupabaseAuto);
-
-        function abrirGestorPersonalMasivo() {
-            if (window.CCTVPersonalModal && typeof window.CCTVPersonalModal.open === 'function') {
-                window.CCTVPersonalModal.open({
-                    tab: 'bulk',
-                    prefillCargo: campos.personalRol.value.trim() || 'Control Interno',
-                    prefillSala: campos.salaObjetivo.value || 'Casino Boulevard'
-                });
-            }
-        }
-
-        // =========================================================================
-        // UTILIDADES DE FORMATO, DNI, TIEMPO Y CRONOLOGÍA
-        // =========================================================================
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function normTexto(str) {
-            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-        }
-
-        function formatearDniArgentino(raw) {
-            const digits = String(raw || '').replace(/\D/g, '').slice(0, 9);
-            if (!digits) return '';
-            return Number(digits).toLocaleString('es-AR');
-        }
-
-        function horaAMinutos(horaStr) {
-            if (!horaStr || !horaStr.includes(':')) return null;
-            const [h, m] = horaStr.split(':').map(Number);
-            if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
-            return h * 60 + m;
-        }
-
-        function ajustarMinutos(horaStr, deltaMin) {
-            const total = horaAMinutos(horaStr);
-            if (total === null) return '';
-            const ajustado = ((total + deltaMin) % 1440 + 1440) % 1440;
-            const hh = String(Math.floor(ajustado / 60)).padStart(2, '0');
-            const mm = String(ajustado % 60).padStart(2, '0');
-            return `${hh}:${mm}`;
-        }
-
-        /**
-         * Diferencia cronológica en minutos admitiendo cruce de medianoche (ej. 23:59 -> 00:02 = +3 min)
-         */
-        function diffMinutosTurno(inicioStr, finStr) {
-            const m1 = horaAMinutos(inicioStr);
-            const m2 = horaAMinutos(finStr);
-            if (m1 === null || m2 === null) return null;
-            let diff = m2 - m1;
-            if (diff < -720) diff += 1440;
-            else if (diff > 720) diff -= 1440;
-            return diff;
-        }
-
-        function obtenerHoraActualHHMM() {
-            const ahora = new Date();
-            return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-        }
-
-        function ponerHoraActual(silencioso = false) {
-            campos.horaLlamada.value = obtenerHoraActualHHMM();
-            sincronizarDesdeLlamada(true);
-            generarInforme();
-            guardarBorrador();
-            if (!silencioso) {
-                mostrarToast('Horarios actualizados a la hora actual', 'info');
-            }
-        }
-
-        function nudgingHora(campoId, delta) {
-            const el = campos[campoId] || document.getElementById(campoId);
-            if (!el || el.disabled) return;
-            const base = el.value || obtenerHoraActualHHMM();
-            el.value = ajustarMinutos(base, delta);
-            if (campoId === 'horaLlamada') {
-                sincronizarDesdeLlamada(false);
-            }
-            generarInforme();
-            guardarBorrador();
-        }
-
-        function sincronizarDesdeLlamada(forzar = false) {
-            if (!campos.autoSincronizar.checked && !forzar) return;
-            const base = campos.horaLlamada.value;
-            if (!base) return;
-
-            campos.horaFolleto.value = base;
-            campos.horaRetiro.value = base;
-            const unMinutoAntes = ajustarMinutos(base, -1);
-            campos.horaRevIngreso.value = unMinutoAntes;
-            campos.horaRevEscaneo.value = unMinutoAntes;
-            campos.horaRevEncargado.value = base;
-        }
-
-        function sumarPrenda(textoPrenda) {
-            const actual = campos.vestimenta.value;
-            if (!actual.trim()) {
-                campos.vestimenta.value = textoPrenda;
-            } else if (actual.endsWith(' ')) {
-                campos.vestimenta.value = actual + textoPrenda;
-            } else {
-                campos.vestimenta.value = `${actual.trim()}, ${textoPrenda}`;
-            }
-            campos.vestimenta.focus();
-            generarInforme();
-            guardarBorrador();
-        }
-
-        function verificarCronologiaYDuracion() {
-            const alertaEl = document.getElementById('alertaCronologia');
-            const badgeEl = document.getElementById('duracionBadge');
-
-            const dTotal = diffMinutosTurno(campos.horaRevIngreso.value, campos.horaRetiro.value);
-            if (dTotal !== null && dTotal >= 0) {
-                badgeEl.textContent = dTotal === 0 ? '< 1 min en sala' : `${dTotal} min total`;
-            } else {
-                badgeEl.textContent = '-- min';
-            }
-
-            const avisos = [];
-            const dIngEsc = diffMinutosTurno(campos.horaRevIngreso.value, campos.horaRevEscaneo.value);
-            if (dIngEsc !== null && dIngEsc < 0) {
-                avisos.push('El horario de escaneo de DNI figura anterior al ingreso por acceso.');
-            }
-            const dEscRet = diffMinutosTurno(campos.horaRevEscaneo.value, campos.horaRetiro.value);
-            if (dEscRet !== null && dEscRet < 0) {
-                avisos.push('El horario de retiro del casino figura anterior al escaneo de DNI.');
-            }
-            if (campos.estadoFolleto.value !== 'omitir') {
-                const dFolRet = diffMinutosTurno(campos.horaFolleto.value, campos.horaRetiro.value);
-                if (dFolRet !== null && dFolRet < 0) {
-                    avisos.push('La entrega del folleto ENREJA figura posterior al retiro del cliente.');
-                }
-            }
-
-            if (avisos.length > 0) {
-                alertaEl.textContent = '⚠️ Revisar horarios: ' + avisos.join(' ');
-                alertaEl.classList.remove('hidden');
-            } else {
-                alertaEl.classList.add('hidden');
-            }
-        }
-
-        // =========================================================================
-        // CLIENTES FRECUENTES / DETECCIÓN DE REINCIDENCIA EN HISTORIAL
-        // =========================================================================
-        function obtenerClientesConocidos() {
-            const mapa = new Map();
-            try {
-                const guardados = JSON.parse(localStorage.getItem(FREQUENT_CLIENTS_KEY) || '[]');
-                if (Array.isArray(guardados)) {
-                    guardados.forEach(c => {
-                        if (c && c.nombre) mapa.set(normTexto(c.nombre), c);
-                    });
-                }
-            } catch (e) { }
-
-            obtenerHistorial().forEach(item => {
-                const nom = (item.formData && item.formData.clienteNombre) || item.cliente || '';
-                const limpio = nom.replace(/^(?:Sr\.|Sra\.|Srta\.)\s+/i, '').trim();
-                if (limpio && limpio !== 'Sin nombre' && !mapa.has(normTexto(limpio))) {
-                    mapa.set(normTexto(limpio), {
-                        nombre: limpio,
-                        tratamiento: (item.formData && item.formData.tratamiento) || 'Sr.',
-                        dni: (item.formData && item.formData.clienteDni) || ''
-                    });
-                }
-            });
-            return Array.from(mapa.values());
-        }
-
-        function actualizarDatalistClientes() {
-            const dl = document.getElementById('clientes-frecuentes-list');
-            if (!dl) return;
-            const lista = obtenerClientesConocidos();
-            dl.innerHTML = lista.map(c => `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.dni ? 'DNI ' + c.dni : 'Registrado previamente')}</option>`).join('');
-        }
-
-        function verificarReincidenciaCliente() {
-            const val = normTexto(campos.clienteNombre.value);
-            const badge = document.getElementById('reincidenciaBadge');
-            if (!val || val.length < 4) {
-                badge.classList.add('hidden');
-                return;
-            }
-            const conocido = obtenerClientesConocidos().find(c => normTexto(c.nombre) === val);
-            if (conocido) {
-                badge.classList.remove('hidden');
-                if (conocido.tratamiento && campos.tratamiento.value !== conocido.tratamiento) {
-                    campos.tratamiento.value = conocido.tratamiento;
-                }
-                if (conocido.dni && !campos.clienteDni.value.trim()) {
-                    campos.clienteDni.value = conocido.dni;
-                }
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-
-        function memorizarClienteFrecuente() {
-            const nombre = campos.clienteNombre.value.trim();
-            if (!nombre || nombre.length < 3) return;
-            const actual = obtenerClientesConocidos().filter(c => normTexto(c.nombre) !== normTexto(nombre));
-            actual.unshift({
-                nombre,
-                tratamiento: campos.tratamiento.value || 'Sr.',
-                dni: campos.clienteDni.value.trim()
-            });
-            try {
-                localStorage.setItem(FREQUENT_CLIENTS_KEY, JSON.stringify(actual.slice(0, 80)));
-            } catch (e) { }
-            actualizarDatalistClientes();
-        }
-
-        // =========================================================================
-        // MOTOR DE GENERACIÓN DEL INFORME OFICIAL ENREJA
-        // =========================================================================
-        function construirSecciones() {
-            const trat = campos.tratamiento.value || 'Sr.';
-            const cliente = campos.clienteNombre.value.trim() || '[Apellido y Nombre del Cliente]';
-            const clienteCompleto = `${trat} ${cliente}`;
-            const esFemenino = trat === 'Sra.' || trat === 'Srta.';
-            const pronombre = esFemenino ? 'la misma' : 'el mismo';
-
-            const dniLimpio = formatearDniArgentino(campos.clienteDni.value);
-            const textoDoc = dniLimpio
-                ? `documento de identidad (DNI N° ${dniLimpio})`
-                : 'documento de identidad';
-
-            const vestimenta = campos.vestimenta.value.trim() || '[vestimenta]';
-            const acceso = campos.acceso.value.trim() || '[acceso]';
-            const canal = campos.canalAviso.value || 'llamada';
-
-            const pRol = campos.personalRol.value.trim() || 'Control Interno';
-            const pNombre = campos.personalNombre.value.trim() || '[Apellido y Nombre]';
-            // Evitar duplicar el cargo si el usuario pegó cargo + nombre dentro de personalNombre
-            const personalCompleto = normTexto(pNombre).startsWith(normTexto(pRol) + ' ')
-                ? pNombre
-                : `${pRol} ${pNombre}`;
-
-            const hLlamada = campos.horaLlamada.value || '--:--';
-            const hFolleto = campos.horaFolleto.value || hLlamada;
-            const hRetiro = campos.horaRetiro.value || hLlamada;
-
-            const hRevIngreso = campos.horaRevIngreso.value || '--:--';
-            const hRevEscaneo = campos.horaRevEscaneo.value || hRevIngreso;
-            const hRevEncargado = campos.horaRevEncargado.value || hLlamada;
-
-            const rawCam = campos.camaraVerif.value.trim();
-            const citaCamara = rawCam
-                ? (/^c[aá]m/i.test(rawCam) ? ` (${rawCam})` : ` (Cám. ${rawCam})`)
-                : '';
-
-            // 1. Novedad Principal
-            const lineasNovedad = [];
-            lineasNovedad.push(
-                `A las ${hLlamada} Hs. CCTV recibe ${canal} de ${personalCompleto}, informa que por ${acceso} ingresó cliente Autoexcluido ${clienteCompleto}, quien viste de ${vestimenta} y al momento de escanear su ${textoDoc} se detecta que posee una autoexclusión vigente.-`
-            );
-
-            if (campos.estadoFolleto.value === 'entregado') {
-                lineasNovedad.push(
-                    `A las ${hFolleto} Hs. ${personalCompleto} hace entrega de folleto de ENREJA a cliente autoexcluido ${clienteCompleto}.-`
-                );
-            } else if (campos.estadoFolleto.value === 'rechazado') {
-                lineasNovedad.push(
-                    `A las ${hFolleto} Hs. ${personalCompleto} ofrece folleto de ENREJA a cliente autoexcluido ${clienteCompleto}, negándose ${pronombre} a recibirlo.-`
-                );
-            }
-
-            // Líneas adicionales para Novedad
-            eventosExtra
-                .filter(e => e.seccion === 'novedad' && e.texto.trim() !== '')
-                .forEach(e => {
-                    const hora = e.hora || hLlamada;
-                    let txt = e.texto.trim();
-                    if (!txt.endsWith('.-')) txt = txt.replace(/\.+$/, '') + '.-';
-                    lineasNovedad.push(`A las ${hora} Hs. ${txt}`);
-                });
-
-            lineasNovedad.push(
-                `A las ${hRetiro} Hs. Cliente Autoexcluido ${clienteCompleto} se retira del casino.-`
-            );
-
-            // 2. Revisión
-            const lineasRevision = [];
-            lineasRevision.push(
-                `(A las ${hRevIngreso} Hs.) Revisión${citaCamara} muestra que cliente autoexcluido ${clienteCompleto} ingresa al casino por ${acceso}.-`
-            );
-            lineasRevision.push(
-                `(A las ${hRevEscaneo} Hs.) ${personalCompleto}, procede a escanear documento de identidad a cliente autoexcluido ${clienteCompleto}, luego ${personalCompleto}, permanece hablando con ${pronombre}.-`
-            );
-
-            if (campos.incluirEncargado.checked) {
-                const eRol = campos.encargadoRol.value.trim() || 'Enc.';
-                const eNombre = campos.encargadoNombre.value.trim() || '[Apellido y Nombre]';
-                const encargadoCompleto = normTexto(eNombre).startsWith(normTexto(eRol) + ' ')
-                    ? eNombre
-                    : `${eRol} ${eNombre}`;
-                const eLugar = campos.encargadoLugar.value.trim() || 'recepción';
-                lineasRevision.push(
-                    `(A las ${hRevEncargado} Hs.) ${encargadoCompleto}, se acerca y permanece hablando con cliente autoexcluido ${clienteCompleto} en ${eLugar}.-`
-                );
-            }
-
-            // Líneas adicionales para Revisión
-            eventosExtra
-                .filter(e => e.seccion === 'revision' && e.texto.trim() !== '')
-                .forEach(e => {
-                    const hora = e.hora || hRevEncargado;
-                    let txt = e.texto.trim();
-                    if (!txt.endsWith('.-')) txt = txt.replace(/\.+$/, '') + '.-';
-                    lineasRevision.push(`(A las ${hora} Hs.) ${txt}`);
-                });
-
-            if (campos.incluirRetiroRevision.checked) {
-                lineasRevision.push(
-                    `(A las ${hRetiro} Hs.) Cliente autoexcluido ${clienteCompleto} se retira del casino por ${acceso}.-`
-                );
-            }
-
-            const textoNovedad = lineasNovedad.join('\n');
-            const textoRevision = `Revisión\n\n${lineasRevision.join('\n')}`;
-            const textoCompleto = `${textoNovedad}\n\n\n${textoRevision}`;
-            const textoWhatsApp = `*NOVEDAD CCTV · AUTOEXCLUIDO (${campos.salaObjetivo.value})*\n${textoNovedad}\n\n*REVISIÓN*\n${lineasRevision.join('\n')}`;
-
-            return { textoNovedad, textoRevision, textoCompleto, textoWhatsApp };
-        }
-
-        function actualizarContadorTexto() {
-            const val = campos.resultadoTexto.value || '';
-            const lineas = val.split('\n').filter(l => l.trim() !== '').length;
-            const statsEl = document.getElementById('stats-caracteres');
-            if (statsEl) {
-                statsEl.textContent = `${lineas} líns. · ${val.length} car.`;
-            }
-        }
-
-        function setModoEdicionManual(activo) {
-            edicionManual = activo;
-            document.getElementById('badge-edicion').classList.toggle('hidden', !activo);
-            document.getElementById('btn-restaurar-auto').classList.toggle('hidden', !activo);
-        }
-
-        function generarInforme() {
-            verificarCronologiaYDuracion();
-            const { textoCompleto } = construirSecciones();
-            campos.resultadoTexto.value = textoCompleto;
-            setModoEdicionManual(false);
-            actualizarContadorTexto();
-        }
-
-        function restaurarTextoAutomatico() {
-            generarInforme();
-            guardarBorrador();
-            mostrarToast('Texto automático restaurado', 'info');
-        }
-
-        // =========================================================================
-        // EVENTOS ADICIONALES DINÁMICOS
-        // =========================================================================
-        function agregarEventoExtra() {
-            eventosExtra.push({
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                seccion: 'novedad',
-                hora: campos.horaLlamada.value || obtenerHoraActualHHMM(),
-                texto: ''
-            });
-            renderEventosExtra();
-            guardarBorrador();
-        }
-
-        function eliminarEventoExtra(id) {
-            eventosExtra = eventosExtra.filter(e => e.id !== id);
-            renderEventosExtra();
-            generarInforme();
-            guardarBorrador();
-        }
-
-        function actualizarEventoExtra(id, campo, valor) {
-            const item = eventosExtra.find(e => e.id === id);
-            if (item) {
-                item[campo] = valor;
-                generarInforme();
-                guardarBorrador();
-            }
-        }
-
-        function renderEventosExtra() {
-            const contenedor = document.getElementById('eventos-extra-lista');
-            if (eventosExtra.length === 0) {
-                contenedor.innerHTML = '';
-                return;
-            }
-
-            contenedor.innerHTML = eventosExtra.map(ev => `
-                <div class="flex flex-col sm:flex-row gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <select onchange="actualizarEventoExtra(${ev.id}, 'seccion', this.value)" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="novedad" ${ev.seccion === 'novedad' ? 'selected' : ''}>Novedad</option>
-                        <option value="revision" ${ev.seccion === 'revision' ? 'selected' : ''}>Revisión</option>
-                    </select>
-                    <input type="time" value="${escapeHtml(ev.hora)}" oninput="actualizarEventoExtra(${ev.id}, 'hora', this.value)" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <input type="text" value="${escapeHtml(ev.texto)}" oninput="actualizarEventoExtra(${ev.id}, 'texto', this.value)" placeholder="Descripción del evento..." class="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <button type="button" onclick="eliminarEventoExtra(${ev.id})" class="px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-400 text-xs font-semibold transition cursor-pointer">
-                        Quitar
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        // =========================================================================
-        // AUTOGUARDADO DE BORRADOR LOCAL
-        // =========================================================================
-        function capturarSnapshotFormulario() {
-            return {
-                salaObjetivo: campos.salaObjetivo.value,
-                canalAviso: campos.canalAviso.value,
-                tratamiento: campos.tratamiento.value,
-                clienteNombre: campos.clienteNombre.value,
-                clienteDni: campos.clienteDni.value,
-                vestimenta: campos.vestimenta.value,
-                acceso: campos.acceso.value,
-                personalRol: campos.personalRol.value,
-                personalNombre: campos.personalNombre.value,
-                incluirEncargado: campos.incluirEncargado.checked,
-                mantenerPersonalTurno: campos.mantenerPersonalTurno.checked,
-                encargadoRol: campos.encargadoRol.value,
-                encargadoNombre: campos.encargadoNombre.value,
-                encargadoLugar: campos.encargadoLugar.value,
-                horaLlamada: campos.horaLlamada.value,
-                horaFolleto: campos.horaFolleto.value,
-                horaRetiro: campos.horaRetiro.value,
-                estadoFolleto: campos.estadoFolleto.value,
-                camaraVerif: campos.camaraVerif.value,
-                autoSincronizar: campos.autoSincronizar.checked,
-                incluirRetiroRevision: campos.incluirRetiroRevision.checked,
-                horaRevIngreso: campos.horaRevIngreso.value,
-                horaRevEscaneo: campos.horaRevEscaneo.value,
-                horaRevEncargado: campos.horaRevEncargado.value,
-                eventosExtra: JSON.parse(JSON.stringify(eventosExtra)),
-                edicionManual,
-                textoManual: edicionManual ? campos.resultadoTexto.value : ''
+            const campos = {
+                escenarioModo: document.getElementById('escenarioModo'),
+                ubicacionSala: document.getElementById('ubicacionSala'),
+                teniaCreditos: document.getElementById('teniaCreditos'),
+                salaObjetivo: document.getElementById('salaObjetivo'),
+                canalAviso: document.getElementById('canalAviso'),
+                tratamiento: document.getElementById('tratamiento'),
+                clienteNombre: document.getElementById('clienteNombre'),
+                clienteDni: document.getElementById('clienteDni'),
+                vestimenta: document.getElementById('vestimenta'),
+                acceso: document.getElementById('acceso'),
+                accesoSalida: document.getElementById('accesoSalida'),
+                personalRol: document.getElementById('personalRol'),
+                personalNombre: document.getElementById('personalNombre'),
+                incluirEncargado: document.getElementById('incluirEncargado'),
+                mantenerPersonalTurno: document.getElementById('mantenerPersonalTurno'),
+                encargadoRol: document.getElementById('encargadoRol'),
+                encargadoNombre: document.getElementById('encargadoNombre'),
+                encargadoLugar: document.getElementById('encargadoLugar'),
+                horaLlamada: document.getElementById('horaLlamada'),
+                horaFolleto: document.getElementById('horaFolleto'),
+                horaRetiro: document.getElementById('horaRetiro'),
+                estadoFolleto: document.getElementById('estadoFolleto'),
+                camaraVerif: document.getElementById('camaraVerif'),
+                camRecepcionDvr: document.getElementById('camRecepcionDvr'),
+                camSalidaDvr: document.getElementById('camSalidaDvr'),
+                autoSincronizar: document.getElementById('autoSincronizar'),
+                incluirRetiroRevision: document.getElementById('incluirRetiroRevision'),
+                horaRevIngreso: document.getElementById('horaRevIngreso'),
+                horaRevEscaneo: document.getElementById('horaRevEscaneo'),
+                horaRevEncargado: document.getElementById('horaRevEncargado'),
+                resultadoTexto: document.getElementById('resultado-texto')
             };
-        }
 
-        function aplicarSnapshotFormulario(snap) {
-            if (!snap || typeof snap !== 'object') return;
-            if (snap.salaObjetivo) campos.salaObjetivo.value = snap.salaObjetivo;
-            if (snap.canalAviso) campos.canalAviso.value = snap.canalAviso;
-            if (snap.tratamiento) campos.tratamiento.value = snap.tratamiento;
-            campos.clienteNombre.value = snap.clienteNombre || '';
-            campos.clienteDni.value = snap.clienteDni || '';
-            campos.vestimenta.value = snap.vestimenta || '';
-            campos.acceso.value = snap.acceso !== undefined ? snap.acceso : 'acceso playa';
-            campos.personalRol.value = snap.personalRol || 'Control Interno';
-            campos.personalNombre.value = snap.personalNombre || '';
-            if (typeof snap.incluirEncargado === 'boolean') campos.incluirEncargado.checked = snap.incluirEncargado;
-            if (typeof snap.mantenerPersonalTurno === 'boolean') campos.mantenerPersonalTurno.checked = snap.mantenerPersonalTurno;
-            campos.encargadoRol.value = snap.encargadoRol || 'Enc.';
-            campos.encargadoNombre.value = snap.encargadoNombre || '';
-            campos.encargadoLugar.value = snap.encargadoLugar || 'recepción';
-            if (snap.horaLlamada) campos.horaLlamada.value = snap.horaLlamada;
-            if (snap.horaFolleto) campos.horaFolleto.value = snap.horaFolleto;
-            if (snap.horaRetiro) campos.horaRetiro.value = snap.horaRetiro;
-            if (snap.estadoFolleto) campos.estadoFolleto.value = snap.estadoFolleto;
-            campos.camaraVerif.value = snap.camaraVerif || '';
-            if (typeof snap.autoSincronizar === 'boolean') campos.autoSincronizar.checked = snap.autoSincronizar;
-            if (typeof snap.incluirRetiroRevision === 'boolean') campos.incluirRetiroRevision.checked = snap.incluirRetiroRevision;
-            if (snap.horaRevIngreso) campos.horaRevIngreso.value = snap.horaRevIngreso;
-            if (snap.horaRevEscaneo) campos.horaRevEscaneo.value = snap.horaRevEscaneo;
-            if (snap.horaRevEncargado) campos.horaRevEncargado.value = snap.horaRevEncargado;
-            eventosExtra = Array.isArray(snap.eventosExtra) ? snap.eventosExtra : [];
+            // =========================================================================
+            // SANEAMIENTO ESTRICTO Y UTILIDADES DE FORMATO / TIEMPO
+            // =========================================================================
+            function sanitizePlain(val, maxLen) {
+                return String(val == null ? '' : val)
+                    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                    .slice(0, maxLen || 160);
+            }
 
-            renderEventosExtra();
-            actualizarVisibilidadEncargado();
-            generarInforme();
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
 
-            if (snap.edicionManual && snap.textoManual) {
-                campos.resultadoTexto.value = snap.textoManual;
-                setModoEdicionManual(true);
+            function normTexto(str) {
+                return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+            }
+
+            function soloDigitosDni(raw) {
+                return String(raw || '').replace(/\D/g, '').slice(0, 9);
+            }
+
+            function formatearDniArgentino(raw) {
+                const digits = soloDigitosDni(raw);
+                if (!digits) return '';
+                return Number(digits).toLocaleString('es-AR');
+            }
+
+            function horaAMinutos(horaStr) {
+                if (!horaStr || !horaStr.includes(':')) return null;
+                const [h, m] = horaStr.split(':').map(Number);
+                if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+                return h * 60 + m;
+            }
+
+            function ajustarMinutos(horaStr, deltaMin) {
+                const total = horaAMinutos(horaStr);
+                if (total === null) return '';
+                const ajustado = ((total + deltaMin) % 1440 + 1440) % 1440;
+                return `${String(Math.floor(ajustado / 60)).padStart(2, '0')}:${String(ajustado % 60).padStart(2, '0')}`;
+            }
+
+            function diffMinutosTurno(inicioStr, finStr) {
+                const m1 = horaAMinutos(inicioStr);
+                const m2 = horaAMinutos(finStr);
+                if (m1 === null || m2 === null) return null;
+                let diff = m2 - m1;
+                if (diff < -720) diff += 1440;
+                else if (diff > 720) diff -= 1440;
+                return diff;
+            }
+
+            function obtenerHoraActualHHMM() {
+                const ahora = new Date();
+                return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+            }
+
+            // =========================================================================
+            // CATÁLOGOS PRIVADOS SUPABASE (PERSONAL, CÁMARAS Y REINCIDENTES NUBE)
+            // =========================================================================
+            function sincronizarCatalogosSupabaseAuto() {
+                if (!window.CCTVCatalogos) return;
+
+                const dir = typeof window.CCTVCatalogos.getDirectorioUnificadoPersonal === 'function'
+                    ? window.CCTVCatalogos.getDirectorioUnificadoPersonal()
+                    : [];
+
+                const hint = document.getElementById('padronStatusHint');
+                if (hint && dir.length > 0) {
+                    hint.textContent = `☁️ Padrón activo: ${dir.length} integrantes sincronizados con Supabase (escribe 1 letra para buscar)`;
+                }
+
+                CAMARAS_BOULEVARD = typeof window.CCTVCatalogos.getMapaTextoCamarasBoulevard === 'function'
+                    ? (window.CCTVCatalogos.getMapaTextoCamarasBoulevard() || {})
+                    : {};
+
+                const camDatalist = document.getElementById('camaras-auto-list');
+                if (camDatalist) {
+                    const ids = Object.keys(CAMARAS_BOULEVARD).sort((a, b) => Number(a) - Number(b));
+                    camDatalist.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id + ' · ' + CAMARAS_BOULEVARD[id])}</option>`).join('');
+                }
+
+                cargarAntecedentesDesdeNube();
+            }
+
+            function registrarAntecedenteEnIndice(info) {
+                if (!info || !info.nombre) return;
+                const limpio = sanitizePlain(info.nombre.replace(/^(?:Sr\.|Sra\.|Srta\.)\s+/i, ''), 120);
+                const keyNom = normTexto(limpio);
+                if (!keyNom || keyNom.length < 3 || keyNom === 'sin nombre') return;
+
+                const dniDigits = soloDigitosDni(info.dni);
+                const prev = antecedentesMapByNombre.get(keyNom);
+                const count = (prev ? prev.count : 0) + (info.incrementCount ? 1 : 0);
+
+                const record = {
+                    nombre: limpio,
+                    tratamiento: info.tratamiento || (prev && prev.tratamiento) || 'Sr.',
+                    dni: formatearDniArgentino(dniDigits || (prev && prev.dni) || ''),
+                    ultimaFecha: info.fecha || (prev && prev.ultimaFecha) || '',
+                    ultimaHora: info.hora || (prev && prev.ultimaHora) || '',
+                    ultimaSala: info.sala || (prev && prev.ultimaSala) || '',
+                    count: Math.max(1, count)
+                };
+
+                antecedentesMapByNombre.set(keyNom, record);
+                if (dniDigits && dniDigits.length >= 6) {
+                    antecedentesMapByDni.set(dniDigits, record);
+                }
+            }
+
+            function reconstruirIndiceAntecedentesLocales() {
+                antecedentesMapByNombre.clear();
+                antecedentesMapByDni.clear();
+
+                try {
+                    const guardados = JSON.parse(localStorage.getItem(FREQUENT_CLIENTS_KEY) || '[]');
+                    if (Array.isArray(guardados)) {
+                        guardados.forEach(c => {
+                            if (c && c.nombre) {
+                                registrarAntecedenteEnIndice({
+                                    nombre: c.nombre,
+                                    tratamiento: c.tratamiento,
+                                    dni: c.dni,
+                                    incrementCount: false
+                                });
+                            }
+                        });
+                    }
+                } catch (e) { }
+
+                const hist = obtenerHistorial();
+                // Recorrer de más antiguo a más nuevo para quedarse con la última fecha/sala real
+                for (let i = hist.length - 1; i >= 0; i--) {
+                    const it = hist[i];
+                    const fd = it.formData || {};
+                    registrarAntecedenteEnIndice({
+                        nombre: fd.clienteNombre || it.cliente || '',
+                        tratamiento: fd.tratamiento || (/^Sra\./i.test(it.cliente || '') ? 'Sra.' : (/^Srta\./i.test(it.cliente || '') ? 'Srta.' : 'Sr.')),
+                        dni: fd.clienteDni || '',
+                        fecha: it.fecha || '',
+                        hora: it.hora || '',
+                        sala: it.sala || '',
+                        incrementCount: true
+                    });
+                }
+            }
+
+            async function cargarAntecedentesDesdeNube() {
+                if (cloudAntecedentesFetched) return;
+                if (!window.CCTVBitacora || typeof window.CCTVBitacora.ensureSupabaseReady !== 'function') return;
+                const session = typeof window.CCTVBitacora.getSession === 'function' ? window.CCTVBitacora.getSession() : null;
+                const statusEl = document.getElementById('cloudAntecedentesStatus');
+                if (!session || !session.user) {
+                    if (statusEl) statusEl.textContent = 'Antecedentes locales activos';
+                    return;
+                }
+
+                cloudAntecedentesFetched = true;
+                try {
+                    const client = await window.CCTVBitacora.ensureSupabaseReady();
+                    if (!client) return;
+
+                    const { data, error } = await client
+                        .from('reportes_cctv')
+                        .select('fecha_reporte, hora_evento, sala, referencia, acta_texto, datos_extra')
+                        .eq('origen_archivo', 'auto.html')
+                        .order('fecha_reporte', { ascending: true })
+                        .limit(200);
+
+                    if (!error && Array.isArray(data)) {
+                        reconstruirIndiceAntecedentesLocales();
+                        data.forEach(row => {
+                            const dx = (row && row.datos_extra && typeof row.datos_extra === 'object') ? row.datos_extra : {};
+                            let nom = dx.clienteNombre || '';
+                            let trat = dx.tratamiento || '';
+                            let dni = dx.dni || '';
+
+                            if (!nom && row.referencia) {
+                                const firstPart = String(row.referencia).split('·')[0].trim();
+                                const mTrato = firstPart.match(/^(Sr\.|Sra\.|Srta\.)\s+(.+)$/i);
+                                if (mTrato) {
+                                    trat = mTrato[1];
+                                    nom = mTrato[2];
+                                }
+                            }
+                            if (!dni && row.acta_texto) {
+                                const mDni = String(row.acta_texto).match(/DNI\s*N[°º]?\s*([\d.]{7,12})/i);
+                                if (mDni) dni = mDni[1];
+                            }
+
+                            if (nom) {
+                                const fechaFmt = row.fecha_reporte ? String(row.fecha_reporte).split('-').reverse().join('/') : '';
+                                registrarAntecedenteEnIndice({
+                                    nombre: nom,
+                                    tratamiento: trat || 'Sr.',
+                                    dni,
+                                    fecha: fechaFmt,
+                                    hora: row.hora_evento || '',
+                                    sala: row.sala || '',
+                                    incrementCount: true
+                                });
+                            }
+                        });
+                        actualizarDatalistClientes();
+                        verificarReincidenciaCliente();
+                        if (statusEl) {
+                            statusEl.textContent = `☁️ ${antecedentesMapByNombre.size} clientes en base de reincidencia`;
+                        }
+                    }
+                } catch (e) {
+                    cloudAntecedentesFetched = false;
+                }
+            }
+
+            function actualizarDatalistClientes() {
+                const dl = document.getElementById('clientes-frecuentes-list');
+                if (!dl) return;
+                const items = Array.from(antecedentesMapByNombre.values()).slice(0, 100);
+                dl.innerHTML = items.map(c => {
+                    const info = [c.dni ? 'DNI ' + c.dni : '', c.ultimaFecha ? 'Últ: ' + c.ultimaFecha : ''].filter(Boolean).join(' · ');
+                    return `<option value="${escapeHtml(c.nombre)}">${escapeHtml(info || 'Registrado previamente')}</option>`;
+                }).join('');
+            }
+
+            function verificarReincidenciaCliente() {
+                const alertBox = document.getElementById('reincidenciaAlertBox');
+                const tituloEl = document.getElementById('reincidenciaTitulo');
+                const detalleEl = document.getElementById('reincidenciaDetalle');
+
+                const nomNorm = normTexto(campos.clienteNombre.value);
+                const dniDigits = soloDigitosDni(campos.clienteDni.value);
+
+                let match = null;
+                if (dniDigits.length >= 7 && antecedentesMapByDni.has(dniDigits)) {
+                    match = antecedentesMapByDni.get(dniDigits);
+                } else if (nomNorm.length >= 4 && antecedentesMapByNombre.has(nomNorm)) {
+                    match = antecedentesMapByNombre.get(nomNorm);
+                }
+
+                coincidenciaActiva = match;
+                if (!match) {
+                    alertBox.classList.add('hidden');
+                    return;
+                }
+
+                const vecesTxt = match.count > 1 ? `${match.count} registros previos` : '1 registro previo';
+                tituloEl.textContent = `⚠️ Antecedente detectado: ${match.tratamiento} ${match.nombre} (${vecesTxt})`;
+                const detParts = [];
+                if (match.dni) detParts.push(`DNI ${match.dni}`);
+                if (match.ultimaFecha) detParts.push(`Último: ${match.ultimaFecha}${match.ultimaHora ? ' ' + match.ultimaHora + ' Hs.' : ''}`);
+                if (match.ultimaSala) detParts.push(match.ultimaSala);
+                detalleEl.textContent = detParts.join(' · ') || 'Registrado en historial de autoexcluidos';
+                alertBox.classList.remove('hidden');
+            }
+
+            function autocompletarDesdeReincidente() {
+                if (!coincidenciaActiva) return;
+                campos.tratamiento.value = coincidenciaActiva.tratamiento || 'Sr.';
+                campos.clienteNombre.value = coincidenciaActiva.nombre || campos.clienteNombre.value;
+                if (coincidenciaActiva.dni) {
+                    campos.clienteDni.value = coincidenciaActiva.dni;
+                }
+                programarGeneracionInforme();
+                programarGuardadoBorrador();
+                mostrarToast('Datos del cliente completados desde antecedentes', 'info');
+            }
+
+            function memorizarClienteFrecuente() {
+                const nombre = sanitizePlain(campos.clienteNombre.value, 120);
+                if (!nombre || nombre.length < 3) return;
+                registrarAntecedenteEnIndice({
+                    nombre,
+                    tratamiento: campos.tratamiento.value || 'Sr.',
+                    dni: campos.clienteDni.value,
+                    fecha: new Date().toLocaleDateString('es-AR'),
+                    hora: campos.horaLlamada.value || obtenerHoraActualHHMM(),
+                    sala: campos.salaObjetivo.value || 'Casino Boulevard',
+                    incrementCount: true
+                });
+                try {
+                    const serializable = Array.from(antecedentesMapByNombre.values()).slice(0, 80).map(c => ({
+                        nombre: c.nombre,
+                        tratamiento: c.tratamiento,
+                        dni: c.dni
+                    }));
+                    localStorage.setItem(FREQUENT_CLIENTS_KEY, JSON.stringify(serializable));
+                } catch (e) { }
+                actualizarDatalistClientes();
+            }
+
+            // =========================================================================
+            // ESCENARIOS, HORARIOS EN VIVO Y VALIDACIÓN CRONOLÓGICA
+            // =========================================================================
+            function aplicarEscenarioUI(modo) {
+                const modoValido = ['acceso_dni', 'en_sala', 'reconocimiento'].includes(modo) ? modo : 'acceso_dni';
+                campos.escenarioModo.value = modoValido;
+
+                document.querySelectorAll('[data-escenario-btn]').forEach(btn => {
+                    const activo = btn.getAttribute('data-escenario-btn') === modoValido;
+                    btn.className = activo
+                        ? 'px-3 py-2 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600 text-white shadow-sm transition cursor-pointer text-left'
+                        : 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer text-left';
+                });
+
+                document.getElementById('bloqueEscenarioSala').classList.toggle('hidden', modoValido !== 'en_sala');
+                const lblRevAccion = document.getElementById('lblHoraRevAccion');
+                if (lblRevAccion) {
+                    if (modoValido === 'en_sala') lblRevAccion.textContent = 'Detección Sala';
+                    else if (modoValido === 'reconocimiento') lblRevAccion.textContent = 'Intercepción';
+                    else lblRevAccion.textContent = 'Escaneo DNI';
+                }
+            }
+
+            function sincronizarDesdeLlamada(forzar) {
+                if (!campos.autoSincronizar.checked && !forzar) return;
+                const base = campos.horaLlamada.value;
+                if (!base) return;
+
+                campos.horaFolleto.value = base;
+                campos.horaRetiro.value = base;
+                const unMinutoAntes = ajustarMinutos(base, -1);
+                campos.horaRevIngreso.value = unMinutoAntes;
+                campos.horaRevEscaneo.value = unMinutoAntes;
+                campos.horaRevEncargado.value = base;
+            }
+
+            function ponerHoraActualTodo(silencioso) {
+                campos.horaLlamada.value = obtenerHoraActualHHMM();
+                sincronizarDesdeLlamada(true);
+                generarInformeSync();
+                programarGuardadoBorrador();
+                if (!silencioso) {
+                    mostrarToast('Todos los horarios sincronizados a la hora actual', 'info');
+                }
+            }
+
+            function modificarHorarioIndividual(campoId, accionNow, deltaMin) {
+                const el = campos[campoId];
+                if (!el || el.disabled) return;
+
+                if (accionNow) {
+                    el.value = obtenerHoraActualHHMM();
+                    if (campoId === 'horaLlamada') {
+                        sincronizarDesdeLlamada(false);
+                    }
+                } else {
+                    const base = el.value || obtenerHoraActualHHMM();
+                    el.value = ajustarMinutos(base, deltaMin);
+                    if (campoId === 'horaLlamada') {
+                        sincronizarDesdeLlamada(false);
+                    }
+                }
+                programarGeneracionInforme();
+                programarGuardadoBorrador();
+            }
+
+            function verificarCronologiaYDuracion() {
+                const alertaEl = document.getElementById('alertaCronologia');
+                const badgeEl = document.getElementById('duracionBadge');
+
+                const dTotal = diffMinutosTurno(campos.horaRevIngreso.value, campos.horaRetiro.value);
+                if (dTotal !== null && dTotal >= 0) {
+                    badgeEl.textContent = dTotal === 0 ? '< 1 min en sala' : `${dTotal} min total`;
+                } else {
+                    badgeEl.textContent = '-- min';
+                }
+
+                const avisos = [];
+                const dIngEsc = diffMinutosTurno(campos.horaRevIngreso.value, campos.horaRevEscaneo.value);
+                if (dIngEsc !== null && dIngEsc < 0) {
+                    avisos.push('La detección/escaneo figura anterior al horario de ingreso.');
+                }
+                const dEscRet = diffMinutosTurno(campos.horaRevEscaneo.value, campos.horaRetiro.value);
+                if (dEscRet !== null && dEscRet < 0) {
+                    avisos.push('El horario de retiro figura anterior a la detección/escaneo.');
+                }
+                if (campos.estadoFolleto.value !== 'omitir') {
+                    const dFolRet = diffMinutosTurno(campos.horaFolleto.value, campos.horaRetiro.value);
+                    if (dFolRet !== null && dFolRet < 0) {
+                        avisos.push('La entrega de folleto figura posterior al retiro.');
+                    }
+                }
+
+                if (avisos.length > 0) {
+                    alertaEl.textContent = '⚠️ Revisar horarios: ' + avisos.join(' ');
+                    alertaEl.classList.remove('hidden');
+                } else {
+                    alertaEl.classList.add('hidden');
+                }
+            }
+
+            // =========================================================================
+            // MOTOR DE GENERACIÓN DEL INFORME OFICIAL ENREJA (3 ESCENARIOS)
+            // =========================================================================
+            function construirSecciones() {
+                const escenario = campos.escenarioModo.value || 'acceso_dni';
+                const trat = campos.tratamiento.value || 'Sr.';
+                const cliente = sanitizePlain(campos.clienteNombre.value, 120) || '[Apellido y Nombre del Cliente]';
+                const clienteCompleto = `${trat} ${cliente}`;
+                const esFemenino = trat === 'Sra.' || trat === 'Srta.';
+                const pronombre = esFemenino ? 'la misma' : 'el mismo';
+
+                const dniLimpio = formatearDniArgentino(campos.clienteDni.value);
+                const textoDoc = dniLimpio
+                    ? `documento de identidad (DNI N° ${dniLimpio})`
+                    : 'documento de identidad';
+
+                const vestimenta = sanitizePlain(campos.vestimenta.value, 160) || '[vestimenta]';
+                const acceso = sanitizePlain(campos.acceso.value, 70) || '[acceso]';
+                const accesoSal = sanitizePlain(campos.accesoSalida.value, 70);
+                const sufijoRetiroAcceso = (accesoSal && normTexto(accesoSal) !== normTexto(acceso))
+                    ? ` por ${accesoSal}`
+                    : '';
+
+                const canal = campos.canalAviso.value || 'llamada';
+                const pRol = sanitizePlain(campos.personalRol.value, 70) || 'Control Interno';
+                const pNombre = sanitizePlain(campos.personalNombre.value, 110) || '[Apellido y Nombre]';
+                const personalCompleto = normTexto(pNombre).startsWith(normTexto(pRol) + ' ')
+                    ? pNombre
+                    : `${pRol} ${pNombre}`;
+
+                const hLlamada = campos.horaLlamada.value || '--:--';
+                const hFolleto = campos.horaFolleto.value || hLlamada;
+                const hRetiro = campos.horaRetiro.value || hLlamada;
+
+                const hRevIngreso = campos.horaRevIngreso.value || '--:--';
+                const hRevEscaneo = campos.horaRevEscaneo.value || hRevIngreso;
+                const hRevEncargado = campos.horaRevEncargado.value || hLlamada;
+
+                const rawCam = sanitizePlain(campos.camaraVerif.value, 35);
+                const citaCamara = rawCam
+                    ? (/^c[aá]m/i.test(rawCam) ? ` (${rawCam})` : ` (Cám. ${rawCam})`)
+                    : '';
+
+                const ubicacionSala = sanitizePlain(campos.ubicacionSala.value, 90) || 'sector de sala';
+
+                // 1. Novedad Principal según escenario
+                const lineasNovedad = [];
+                if (escenario === 'en_sala') {
+                    lineasNovedad.push(
+                        `A las ${hLlamada} Hs. CCTV recibe ${canal} de ${personalCompleto}, informa que en ${ubicacionSala} se detectó la presencia de cliente Autoexcluido ${clienteCompleto}${dniLimpio ? ` (DNI N° ${dniLimpio})` : ''}, quien viste de ${vestimenta}, constatándose que posee una autoexclusión vigente.-`
+                    );
+                    if (campos.teniaCreditos.checked) {
+                        lineasNovedad.push(
+                            `A las ${hFolleto} Hs. ${personalCompleto} acompaña a cliente autoexcluido ${clienteCompleto} a realizar el cobro de créditos pendientes en ventanilla de caja previo a su retiro.-`
+                        );
+                    }
+                } else if (escenario === 'reconocimiento') {
+                    lineasNovedad.push(
+                        `A las ${hLlamada} Hs. CCTV recibe ${canal} de ${personalCompleto}, informa que por ${acceso} se presentó cliente Autoexcluido ${clienteCompleto}${dniLimpio ? ` (DNI N° ${dniLimpio})` : ''}, quien viste de ${vestimenta}, siendo reconocido por personal actuante por poseer una autoexclusión vigente.-`
+                    );
+                } else {
+                    lineasNovedad.push(
+                        `A las ${hLlamada} Hs. CCTV recibe ${canal} de ${personalCompleto}, informa que por ${acceso} ingresó cliente Autoexcluido ${clienteCompleto}, quien viste de ${vestimenta} y al momento de escanear su ${textoDoc} se detecta que posee una autoexclusión vigente.-`
+                    );
+                }
+
+                if (campos.estadoFolleto.value === 'entregado') {
+                    lineasNovedad.push(
+                        `A las ${hFolleto} Hs. ${personalCompleto} hace entrega de folleto de ENREJA a cliente autoexcluido ${clienteCompleto}.-`
+                    );
+                } else if (campos.estadoFolleto.value === 'rechazado') {
+                    lineasNovedad.push(
+                        `A las ${hFolleto} Hs. ${personalCompleto} ofrece folleto de ENREJA a cliente autoexcluido ${clienteCompleto}, negándose ${pronombre} a recibirlo.-`
+                    );
+                }
+
+                // Líneas adicionales para Novedad
+                for (let i = 0; i < eventosExtra.length; i++) {
+                    const e = eventosExtra[i];
+                    if (e.seccion === 'novedad' && e.texto && e.texto.trim()) {
+                        const hora = e.hora || hLlamada;
+                        let txt = sanitizePlain(e.texto, 350);
+                        if (!txt.endsWith('.-')) txt = txt.replace(/\.+$/, '') + '.-';
+                        lineasNovedad.push(`A las ${hora} Hs. ${txt}`);
+                    }
+                }
+
+                lineasNovedad.push(
+                    `A las ${hRetiro} Hs. Cliente Autoexcluido ${clienteCompleto} se retira del casino${sufijoRetiroAcceso}.-`
+                );
+
+                // 2. Revisión según escenario
+                const lineasRevision = [];
+                lineasRevision.push(
+                    `(A las ${hRevIngreso} Hs.) Revisión${citaCamara} muestra que cliente autoexcluido ${clienteCompleto} ingresa al casino por ${acceso}.-`
+                );
+
+                if (escenario === 'en_sala') {
+                    lineasRevision.push(
+                        `(A las ${hRevEscaneo} Hs.) Se observa a cliente autoexcluido ${clienteCompleto} en ${ubicacionSala}, donde se acerca ${personalCompleto} y permanece dialogando con ${pronombre} para notificarle su situación.-`
+                    );
+                } else if (escenario === 'reconocimiento') {
+                    lineasRevision.push(
+                        `(A las ${hRevEscaneo} Hs.) ${personalCompleto}, intercepta en ${acceso} a cliente autoexcluido ${clienteCompleto}, permaneciendo en diálogo con ${pronombre} e informándole su impedimento de ingreso.-`
+                    );
+                } else {
+                    lineasRevision.push(
+                        `(A las ${hRevEscaneo} Hs.) ${personalCompleto}, procede a escanear documento de identidad a cliente autoexcluido ${clienteCompleto}, luego ${personalCompleto}, permanece hablando con ${pronombre}.-`
+                    );
+                }
+
+                if (campos.incluirEncargado.checked) {
+                    const eRol = sanitizePlain(campos.encargadoRol.value, 50) || 'Enc.';
+                    const eNombre = sanitizePlain(campos.encargadoNombre.value, 110) || '[Apellido y Nombre]';
+                    const encargadoCompleto = normTexto(eNombre).startsWith(normTexto(eRol) + ' ')
+                        ? eNombre
+                        : `${eRol} ${eNombre}`;
+                    const eLugar = sanitizePlain(campos.encargadoLugar.value, 60) || (escenario === 'en_sala' ? ubicacionSala : 'recepción');
+                    lineasRevision.push(
+                        `(A las ${hRevEncargado} Hs.) ${encargadoCompleto}, se acerca y permanece hablando con cliente autoexcluido ${clienteCompleto} en ${eLugar}.-`
+                    );
+                }
+
+                // Líneas adicionales para Revisión
+                for (let i = 0; i < eventosExtra.length; i++) {
+                    const e = eventosExtra[i];
+                    if (e.seccion === 'revision' && e.texto && e.texto.trim()) {
+                        const hora = e.hora || hRevEncargado;
+                        let txt = sanitizePlain(e.texto, 350);
+                        if (!txt.endsWith('.-')) txt = txt.replace(/\.+$/, '') + '.-';
+                        lineasRevision.push(`(A las ${hora} Hs.) ${txt}`);
+                    }
+                }
+
+                if (campos.incluirRetiroRevision.checked) {
+                    const viaSalida = accesoSal || acceso;
+                    lineasRevision.push(
+                        `(A las ${hRetiro} Hs.) Cliente autoexcluido ${clienteCompleto} se retira del casino por ${viaSalida}.-`
+                    );
+                }
+
+                const textoNovedad = lineasNovedad.join('\n');
+                const textoRevision = `Revisión\n\n${lineasRevision.join('\n')}`;
+                const textoCompleto = `${textoNovedad}\n\n\n${textoRevision}`;
+                const textoWhatsApp = `*NOVEDAD CCTV · AUTOEXCLUIDO (${campos.salaObjetivo.value})*\n${textoNovedad}\n\n*REVISIÓN*\n${lineasRevision.join('\n')}`;
+
+                return { textoNovedad, textoRevision, textoCompleto, textoWhatsApp };
+            }
+
+            function actualizarContadorTexto() {
+                const val = campos.resultadoTexto.value || '';
+                const lineas = val ? val.split('\n').filter(l => l.trim() !== '').length : 0;
+                const statsEl = document.getElementById('stats-caracteres');
+                if (statsEl) {
+                    statsEl.textContent = `${lineas} líns. · ${val.length} car.`;
+                }
+            }
+
+            function setModoEdicionManual(activo) {
+                edicionManual = activo;
+                document.getElementById('badge-edicion').classList.toggle('hidden', !activo);
+                document.getElementById('btn-restaurar-auto').classList.toggle('hidden', !activo);
+            }
+
+            function generarInformeSync() {
+                if (rafGenerarId) {
+                    cancelAnimationFrame(rafGenerarId);
+                    rafGenerarId = 0;
+                }
+                verificarCronologiaYDuracion();
+                const { textoCompleto } = construirSecciones();
+                campos.resultadoTexto.value = textoCompleto;
+                setModoEdicionManual(false);
                 actualizarContadorTexto();
             }
-        }
 
-        function guardarBorrador() {
-            try {
-                localStorage.setItem(DRAFT_KEY, JSON.stringify(capturarSnapshotFormulario()));
-            } catch (e) { }
-        }
-
-        function restaurarBorradorInicial() {
-            try {
-                const raw = localStorage.getItem(DRAFT_KEY);
-                if (!raw) return false;
-                const snap = JSON.parse(raw);
-                if (!snap || typeof snap !== 'object') return false;
-                aplicarSnapshotFormulario(snap);
-                return true;
-            } catch (e) {
-                return false;
+            function programarGeneracionInforme() {
+                if (rafGenerarId) return;
+                rafGenerarId = requestAnimationFrame(() => {
+                    rafGenerarId = 0;
+                    generarInformeSync();
+                });
             }
-        }
 
-        // =========================================================================
-        // PORTAPAPELES, IMPRESIÓN, EXPORTACIÓN E HISTORIAL + BITÁCORA SUPABASE
-        // =========================================================================
-        async function copiarAlPortapapeles(texto) {
-            if (navigator.clipboard && window.isSecureContext) {
+            // =========================================================================
+            // INTEGRACIÓN CON ORGANIZADOR DE CÁMARAS (cam.html) PARA CORTE DVR
+            // =========================================================================
+            function construirTextoTramosDvr() {
+                const extraerNums = (s) => (String(s || '').match(/\d{1,4}/g) || []);
+                const camsIng = extraerNums(campos.camaraVerif.value);
+                const camsRec = extraerNums(campos.camRecepcionDvr.value);
+                const camsSal = extraerNums(campos.camSalidaDvr.value);
+
+                const hInicioBase = campos.horaRevIngreso.value || campos.horaLlamada.value || obtenerHoraActualHHMM();
+                const hFinBase = campos.horaRetiro.value || campos.horaLlamada.value || hInicioBase;
+                const hIniMargen = ajustarMinutos(hInicioBase, -1) || hInicioBase;
+                const hFinMargen = ajustarMinutos(hFinBase, 1) || hFinBase;
+
+                const lineas = [];
+                if (camsIng.length > 0) {
+                    const finIng = ajustarMinutos(campos.horaRevEscaneo.value || hInicioBase, 1) || hFinMargen;
+                    lineas.push(`${hIniMargen} a ${finIng}: ${camsIng.join(', ')}`);
+                }
+                if (camsRec.length > 0) {
+                    lineas.push(`${hIniMargen} a ${hFinMargen}: ${camsRec.join(', ')}`);
+                }
+                if (camsSal.length > 0) {
+                    const iniSal = ajustarMinutos(hFinBase, -1) || hIniMargen;
+                    lineas.push(`${iniSal} a ${hFinMargen}: ${camsSal.join(', ')}`);
+                }
+
+                if (lineas.length === 0) {
+                    return null;
+                }
+                return lineas.join('\n');
+            }
+
+            async function copiarCorteDvr() {
+                const tramos = construirTextoTramosDvr();
+                if (!tramos) {
+                    mostrarToast('Ingresa al menos un N° de cámara en el bloque DVR', 'error');
+                    campos.camaraVerif.focus();
+                    return;
+                }
+                if (await copiarAlPortapapeles(tramos)) {
+                    mostrarToast('Tramos DVR copiados (listos para descarga o cam.html)', 'success');
+                }
+            }
+
+            function enviarTramosACamHtml() {
+                const tramos = construirTextoTramosDvr();
+                if (!tramos) {
+                    mostrarToast('Ingresa al menos un N° de cámara antes de enviar a cam.html', 'error');
+                    campos.camaraVerif.focus();
+                    return;
+                }
                 try {
-                    await navigator.clipboard.writeText(texto);
-                    return true;
+                    let prev = {};
+                    const rawPrev = localStorage.getItem(CAM_ORGANIZER_STORAGE_KEY);
+                    if (rawPrev) {
+                        const parsed = JSON.parse(rawPrev);
+                        if (parsed && typeof parsed === 'object') prev = parsed;
+                    }
+                    const payload = {
+                        rawInput: tramos,
+                        shouldMerge: prev.shouldMerge !== undefined ? Boolean(prev.shouldMerge) : true,
+                        gapMinutes: prev.gapMinutes !== undefined ? prev.gapMinutes : '1',
+                        sortMode: prev.sortMode || 'dvr-asc',
+                        completedCams: [],
+                        completedIntervals: []
+                    };
+                    localStorage.setItem(CAM_ORGANIZER_STORAGE_KEY, JSON.stringify(payload));
+                    guardarBorradorSync();
+                    window.location.href = 'cam.html';
+                } catch (e) {
+                    mostrarToast('No se pudo transferir a cam.html', 'error');
+                }
+            }
+
+            // =========================================================================
+            // LÍNEAS ADICIONALES Y PLANTILLAS RÁPIDAS (DELEGACIÓN SEGURA SIN ONCLICK)
+            // =========================================================================
+            function insertarLineaExtra(seccion, hora, texto) {
+                if (eventosExtra.length >= 25) {
+                    mostrarToast('Límite máximo de 25 líneas adicionales alcanzado', 'error');
+                    return;
+                }
+                eventosExtra.push({
+                    id: Date.now() + Math.floor(Math.random() * 10000),
+                    seccion: seccion === 'revision' ? 'revision' : 'novedad',
+                    hora: hora || campos.horaLlamada.value || obtenerHoraActualHHMM(),
+                    texto: sanitizePlain(texto || '', 350)
+                });
+                renderEventosExtra();
+                programarGeneracionInforme();
+                programarGuardadoBorrador();
+            }
+
+            function aplicarPlantillaExtra(clave) {
+                const trat = campos.tratamiento.value || 'Sr.';
+                const cli = sanitizePlain(campos.clienteNombre.value, 120) || '[Apellido y Nombre del Cliente]';
+                const clienteCompleto = `${trat} ${cli}`;
+                const pronombre = (trat === 'Sra.' || trat === 'Srta.') ? 'la misma' : 'el mismo';
+
+                if (clave === 'policia_panel') {
+                    const panel = document.getElementById('miniPanelPolicia');
+                    panel.classList.toggle('hidden');
+                    if (!panel.classList.contains('hidden')) {
+                        document.getElementById('policiaIntervinienteAuto').focus();
+                    }
+                    return;
+                }
+
+                if (clave === 'acompanante') {
+                    insertarLineaExtra(
+                        'revision',
+                        campos.horaRevIngreso.value || campos.horaLlamada.value,
+                        `Se observa que cliente autoexcluido ${clienteCompleto} ingresó acompañado por otra persona, quien se retira junto a ${pronombre}.-`
+                    );
+                } else if (clave === 'vencida') {
+                    insertarLineaExtra(
+                        'novedad',
+                        campos.horaLlamada.value,
+                        `Cliente autoexcluido ${clienteCompleto} manifiesta que su trámite de autoexclusión se encontraría vencido, informándosele que debe regularizar su situación ante ENREJA.-`
+                    );
+                } else if (clave === 'sin_inconvenientes') {
+                    insertarLineaExtra(
+                        'novedad',
+                        campos.horaRetiro.value || campos.horaLlamada.value,
+                        `Cabe mencionar que cliente autoexcluido ${clienteCompleto} acata la indicación y se retira sin generar inconvenientes.-`
+                    );
+                } else if (clave === 'ofuscado') {
+                    insertarLineaExtra(
+                        'novedad',
+                        campos.horaRetiro.value || campos.horaLlamada.value,
+                        `Cliente autoexcluido ${clienteCompleto} se muestra ofuscado ante la notificación recibida, retirándose posteriormente del establecimiento.-`
+                    );
+                }
+            }
+
+            function insertarIntervencionPolicial() {
+                const inp = document.getElementById('policiaIntervinienteAuto');
+                const efectivo = sanitizePlain(inp.value, 110) || 'efectivo de servicio adicional';
+                const trat = campos.tratamiento.value || 'Sr.';
+                const cli = sanitizePlain(campos.clienteNombre.value, 120) || '[Apellido y Nombre del Cliente]';
+                const texto = /^efectivo/i.test(efectivo)
+                    ? `Se acerca ${efectivo} a fines preventivos durante la notificación a cliente autoexcluido ${trat} ${cli}.-`
+                    : `Se acerca efectivo de adicional policial ${efectivo} a fines preventivos durante la notificación a cliente autoexcluido ${trat} ${cli}.-`;
+
+                insertarLineaExtra('revision', campos.horaRevEncargado.value || campos.horaLlamada.value, texto);
+                inp.value = '';
+                document.getElementById('miniPanelPolicia').classList.add('hidden');
+            }
+
+            function renderEventosExtra() {
+                const contenedor = document.getElementById('eventos-extra-lista');
+                if (eventosExtra.length === 0) {
+                    contenedor.innerHTML = '';
+                    return;
+                }
+
+                contenedor.innerHTML = eventosExtra.map((ev, idx) => `
+                    <div data-extra-idx="${idx}" class="flex flex-col sm:flex-row gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                        <select data-extra-field="seccion" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="novedad" ${ev.seccion === 'novedad' ? 'selected' : ''}>Novedad</option>
+                            <option value="revision" ${ev.seccion === 'revision' ? 'selected' : ''}>Revisión</option>
+                        </select>
+                        <input type="time" data-extra-field="hora" value="${escapeHtml(ev.hora)}" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" data-extra-field="texto" maxlength="350" value="${escapeHtml(ev.texto)}" placeholder="Descripción del evento..." class="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" data-extra-remove="${idx}" class="px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-400 text-xs font-semibold transition cursor-pointer">
+                            Quitar
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // =========================================================================
+            // AUTOGUARDADO DE BORRADOR CON DEBOUNCE
+            // =========================================================================
+            function capturarSnapshotFormulario() {
+                return {
+                    escenarioModo: campos.escenarioModo.value,
+                    ubicacionSala: campos.ubicacionSala.value,
+                    teniaCreditos: campos.teniaCreditos.checked,
+                    salaObjetivo: campos.salaObjetivo.value,
+                    canalAviso: campos.canalAviso.value,
+                    tratamiento: campos.tratamiento.value,
+                    clienteNombre: campos.clienteNombre.value,
+                    clienteDni: campos.clienteDni.value,
+                    vestimenta: campos.vestimenta.value,
+                    acceso: campos.acceso.value,
+                    accesoSalida: campos.accesoSalida.value,
+                    personalRol: campos.personalRol.value,
+                    personalNombre: campos.personalNombre.value,
+                    incluirEncargado: campos.incluirEncargado.checked,
+                    mantenerPersonalTurno: campos.mantenerPersonalTurno.checked,
+                    encargadoRol: campos.encargadoRol.value,
+                    encargadoNombre: campos.encargadoNombre.value,
+                    encargadoLugar: campos.encargadoLugar.value,
+                    horaLlamada: campos.horaLlamada.value,
+                    horaFolleto: campos.horaFolleto.value,
+                    horaRetiro: campos.horaRetiro.value,
+                    estadoFolleto: campos.estadoFolleto.value,
+                    camaraVerif: campos.camaraVerif.value,
+                    camRecepcionDvr: campos.camRecepcionDvr.value,
+                    camSalidaDvr: campos.camSalidaDvr.value,
+                    autoSincronizar: campos.autoSincronizar.checked,
+                    incluirRetiroRevision: campos.incluirRetiroRevision.checked,
+                    horaRevIngreso: campos.horaRevIngreso.value,
+                    horaRevEscaneo: campos.horaRevEscaneo.value,
+                    horaRevEncargado: campos.horaRevEncargado.value,
+                    eventosExtra: eventosExtra.slice(),
+                    edicionManual,
+                    textoManual: edicionManual ? campos.resultadoTexto.value : ''
+                };
+            }
+
+            function aplicarSnapshotFormulario(snap) {
+                if (!snap || typeof snap !== 'object') return;
+                aplicarEscenarioUI(snap.escenarioModo || 'acceso_dni');
+                campos.ubicacionSala.value = snap.ubicacionSala || '';
+                campos.teniaCreditos.checked = Boolean(snap.teniaCreditos);
+                if (snap.salaObjetivo) campos.salaObjetivo.value = snap.salaObjetivo;
+                if (snap.canalAviso) campos.canalAviso.value = snap.canalAviso;
+                if (snap.tratamiento) campos.tratamiento.value = snap.tratamiento;
+                campos.clienteNombre.value = snap.clienteNombre || '';
+                campos.clienteDni.value = snap.clienteDni || '';
+                campos.vestimenta.value = snap.vestimenta || '';
+                campos.acceso.value = snap.acceso !== undefined ? snap.acceso : 'acceso playa';
+                campos.accesoSalida.value = snap.accesoSalida || '';
+                campos.personalRol.value = snap.personalRol || 'Control Interno';
+                campos.personalNombre.value = snap.personalNombre || '';
+                if (typeof snap.incluirEncargado === 'boolean') campos.incluirEncargado.checked = snap.incluirEncargado;
+                if (typeof snap.mantenerPersonalTurno === 'boolean') campos.mantenerPersonalTurno.checked = snap.mantenerPersonalTurno;
+                campos.encargadoRol.value = snap.encargadoRol || 'Enc.';
+                campos.encargadoNombre.value = snap.encargadoNombre || '';
+                campos.encargadoLugar.value = snap.encargadoLugar || 'recepción';
+                if (snap.horaLlamada) campos.horaLlamada.value = snap.horaLlamada;
+                if (snap.horaFolleto) campos.horaFolleto.value = snap.horaFolleto;
+                if (snap.horaRetiro) campos.horaRetiro.value = snap.horaRetiro;
+                if (snap.estadoFolleto) campos.estadoFolleto.value = snap.estadoFolleto;
+                campos.camaraVerif.value = snap.camaraVerif || '';
+                campos.camRecepcionDvr.value = snap.camRecepcionDvr || '';
+                campos.camSalidaDvr.value = snap.camSalidaDvr || '';
+                if (typeof snap.autoSincronizar === 'boolean') campos.autoSincronizar.checked = snap.autoSincronizar;
+                if (typeof snap.incluirRetiroRevision === 'boolean') campos.incluirRetiroRevision.checked = snap.incluirRetiroRevision;
+                if (snap.horaRevIngreso) campos.horaRevIngreso.value = snap.horaRevIngreso;
+                if (snap.horaRevEscaneo) campos.horaRevEscaneo.value = snap.horaRevEscaneo;
+                if (snap.horaRevEncargado) campos.horaRevEncargado.value = snap.horaRevEncargado;
+                eventosExtra = Array.isArray(snap.eventosExtra) ? snap.eventosExtra.slice(0, 25) : [];
+
+                renderEventosExtra();
+                actualizarVisibilidadEncargado();
+                verificarReincidenciaCliente();
+                generarInformeSync();
+
+                if (snap.edicionManual && snap.textoManual) {
+                    campos.resultadoTexto.value = String(snap.textoManual).slice(0, 25000);
+                    setModoEdicionManual(true);
+                    actualizarContadorTexto();
+                }
+            }
+
+            function guardarBorradorSync() {
+                if (draftSaveTimer) {
+                    clearTimeout(draftSaveTimer);
+                    draftSaveTimer = 0;
+                }
+                try {
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify(capturarSnapshotFormulario()));
                 } catch (e) { }
             }
-            try {
-                const helper = document.getElementById('clipboardFallback');
-                helper.value = texto;
-                helper.select();
-                helper.setSelectionRange(0, 999999);
-                return document.execCommand('copy');
-            } catch (err) {
-                return false;
-            }
-        }
 
-        async function copiarTexto(tipo) {
-            let textoACopiar = '';
-            const secciones = construirSecciones();
-
-            if (tipo === 'todo') {
-                textoACopiar = edicionManual ? campos.resultadoTexto.value : secciones.textoCompleto;
-            } else if (tipo === 'novedad') {
-                textoACopiar = secciones.textoNovedad;
-            } else if (tipo === 'revision') {
-                textoACopiar = secciones.textoRevision;
-            } else if (tipo === 'whatsapp') {
-                textoACopiar = secciones.textoWhatsApp;
+            function programarGuardadoBorrador() {
+                clearTimeout(draftSaveTimer);
+                draftSaveTimer = setTimeout(guardarBorradorSync, 280);
             }
 
-            if (await copiarAlPortapapeles(textoACopiar)) {
-                const etiquetas = {
-                    todo: 'Informe completo',
-                    novedad: 'Novedad',
-                    revision: 'Revisión',
-                    whatsapp: 'Formato WhatsApp'
-                };
-                mostrarToast(`${etiquetas[tipo]} copiado al portapapeles`, 'success');
-            } else {
-                mostrarToast('No se pudo copiar automáticamente. Selecciona y copia manualmente.', 'error');
-            }
-        }
-
-        function descargarTXT() {
-            const contenido = campos.resultadoTexto.value;
-            const nombreCliente = (campos.clienteNombre.value.trim() || 'autoexcluido').replace(/\s+/g, '_');
-            const fecha = new Date().toISOString().slice(0, 10);
-            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Informe_CCTV_Autoexcluido_${nombreCliente}_${fecha}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            mostrarToast('Archivo .txt descargado', 'success');
-        }
-
-        function imprimirInforme() {
-            const sala = campos.salaObjetivo.value || 'Casino Boulevard';
-            const cliente = campos.clienteNombre.value.trim()
-                ? `${campos.tratamiento.value} ${campos.clienteNombre.value.trim()}`
-                : 'Sin especificar';
-            document.getElementById('printMetaSubtitle').textContent = `${sala} · Cliente: ${cliente}`;
-            document.getElementById('printTimestamp').textContent = `${new Date().toLocaleDateString('es-AR')} · ${campos.horaLlamada.value || obtenerHoraActualHHMM()} Hs.`;
-            document.getElementById('printBodyText').textContent = campos.resultadoTexto.value;
-            window.print();
-        }
-
-        function obtenerHistorial() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                return Array.isArray(parsed) ? parsed : [];
-            } catch {
-                return [];
-            }
-        }
-
-        function guardarEnHistorial() {
-            const texto = campos.resultadoTexto.value.trim();
-            if (!texto) return;
-
-            if (!campos.clienteNombre.value.trim()) {
-                mostrarToast('Ingresa el Apellido y Nombre del cliente antes de guardar en Bitácora', 'error');
-                campos.clienteNombre.focus();
-                return;
-            }
-
-            memorizarClienteFrecuente();
-
-            const trat = campos.tratamiento.value || 'Sr.';
-            const clienteLimpio = campos.clienteNombre.value.trim();
-            const clienteConTrato = `${trat} ${clienteLimpio}`;
-            const hora = campos.horaLlamada.value || obtenerHoraActualHHMM();
-            const sala = campos.salaObjetivo.value || 'Casino Boulevard';
-            const acceso = campos.acceso.value.trim() || '';
-            const personal = `${campos.personalRol.value.trim()} ${campos.personalNombre.value.trim()}`.trim();
-
-            const historial = obtenerHistorial();
-            if (historial.length > 0 && historial[0].texto === texto) {
-                mostrarToast('Este informe ya se encuentra guardado en el turno y en Bitácora', 'info');
-                return;
-            }
-
-            const nuevoRegistro = {
-                id: Date.now(),
-                cliente: clienteConTrato,
-                acceso,
-                personal,
-                sala,
-                hora,
-                fecha: new Date().toLocaleDateString('es-AR'),
-                texto,
-                formData: capturarSnapshotFormulario()
-            };
-
-            historial.unshift(nuevoRegistro);
-
-            // Al guardar en STORAGE_KEY ('cctv_autoexcluidos_historial_v1'), js/cloud-bitacora.js
-            // intercepta automáticamente la escritura y sincroniza el acta con public.reportes_cctv en Supabase.
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(historial.slice(0, 50)));
-
-            renderHistorial();
-            mostrarToast('Guardado en Historial del Turno y sincronizado con Bitácora Supabase', 'success');
-        }
-
-        async function copiarDesdeHistorial(id) {
-            const item = obtenerHistorial().find(i => i.id === id);
-            if (item && await copiarAlPortapapeles(item.texto)) {
-                mostrarToast(`Informe de ${item.cliente} copiado`, 'success');
-            }
-        }
-
-        function cargarDesdeHistorial(id) {
-            const item = obtenerHistorial().find(i => i.id === id);
-            if (!item) return;
-            if (item.formData) {
-                aplicarSnapshotFormulario(item.formData);
-            } else {
-                campos.resultadoTexto.value = item.texto || '';
-                setModoEdicionManual(true);
-                actualizarContadorTexto();
-            }
-            guardarBorrador();
-            mostrarToast(`Informe de ${item.cliente} cargado en el editor`, 'info');
-        }
-
-        function eliminarDelHistorial(id) {
-            const historial = obtenerHistorial().filter(i => i.id !== id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(historial));
-            renderHistorial();
-            mostrarToast('Registro eliminado del turno local', 'info');
-        }
-
-        function confirmarBorrarHistorial() {
-            if (obtenerHistorial().length === 0) return;
-            abrirModalConfirmacion(
-                'Vaciar historial del turno',
-                'Se eliminarán los informes guardados localmente en este navegador (los reportes ya subidos a la Bitácora Nube en Supabase se conservan). ¿Continuar?',
-                () => {
-                    localStorage.removeItem(STORAGE_KEY);
-                    renderHistorial();
-                    mostrarToast('Historial local vaciado', 'info');
+            function restaurarBorradorInicial() {
+                try {
+                    const raw = localStorage.getItem(DRAFT_KEY);
+                    if (!raw) return false;
+                    const snap = JSON.parse(raw);
+                    if (!snap || typeof snap !== 'object') return false;
+                    aplicarSnapshotFormulario(snap);
+                    return true;
+                } catch (e) {
+                    return false;
                 }
-            );
-        }
-
-        function renderHistorial() {
-            const lista = document.getElementById('lista-historial');
-            const contador = document.getElementById('contador-historial');
-            const wrapSearch = document.getElementById('buscadorHistorialWrap');
-            const filtroQ = normTexto(document.getElementById('buscarHistorialAuto')?.value || '');
-
-            const historial = obtenerHistorial();
-            contador.textContent = historial.length;
-            wrapSearch.classList.toggle('hidden', historial.length < 3);
-
-            if (historial.length === 0) {
-                lista.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">No hay informes guardados todavía.</p>';
-                return;
             }
 
-            const filtrados = filtroQ
-                ? historial.filter(it => normTexto(`${it.cliente} ${it.acceso || ''} ${it.personal || ''} ${it.sala || ''} ${it.hora} ${it.fecha}`).includes(filtroQ))
-                : historial;
-
-            if (filtrados.length === 0) {
-                lista.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Sin coincidencias para la búsqueda.</p>';
-                return;
+            // =========================================================================
+            // PORTAPAPELES, IMPRESIÓN, EXPORTACIÓN E HISTORIAL + SUPABASE NUBE
+            // =========================================================================
+            async function copiarAlPortapapeles(texto) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    try {
+                        await navigator.clipboard.writeText(texto);
+                        return true;
+                    } catch (e) { }
+                }
+                try {
+                    const helper = document.getElementById('clipboardFallback');
+                    helper.value = texto;
+                    helper.select();
+                    helper.setSelectionRange(0, 999999);
+                    return document.execCommand('copy');
+                } catch (err) {
+                    return false;
+                }
             }
 
-            lista.innerHTML = filtrados.map(item => `
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.cliente)}</p>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            ${escapeHtml(item.fecha)} · ${escapeHtml(item.hora)} Hs.${item.sala ? ' · ' + escapeHtml(item.sala) : ''}${item.acceso ? ' · ' + escapeHtml(item.acceso) : ''}
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="cargarDesdeHistorial(${item.id})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Reabrir en el formulario">
-                            Cargar
-                        </button>
-                        <button type="button" onclick="copiarDesdeHistorial(${item.id})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 transition cursor-pointer">
-                            Copiar
-                        </button>
-                        <button type="button" onclick="eliminarDelHistorial(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer" title="Eliminar">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
+            async function copiarTexto(tipo) {
+                let textoACopiar = '';
+                const secciones = construirSecciones();
 
-        // =========================================================================
-        // ACCIONES RÁPIDAS (EJEMPLO, LIMPIAR, TEMA, MODALES Y TOASTS)
-        // =========================================================================
-        function cargarEjemplo() {
-            campos.salaObjetivo.value = 'Casino Boulevard';
-            campos.canalAviso.value = 'llamada';
-            campos.tratamiento.value = 'Sr.';
-            campos.clienteNombre.value = 'Diaz Romero Hugo del Milagro';
-            campos.clienteDni.value = '';
-            campos.vestimenta.value = 'remera blanca';
-            campos.acceso.value = 'acceso playa';
-            campos.personalRol.value = 'Control Interno';
-            campos.personalNombre.value = 'Castaño Pablo';
-            campos.incluirEncargado.checked = true;
-            campos.encargadoRol.value = 'Enc.';
-            campos.encargadoNombre.value = 'Moisés Ariel';
-            campos.encargadoLugar.value = 'recepción';
-            campos.estadoFolleto.value = 'entregado';
-            campos.camaraVerif.value = '';
-            campos.incluirRetiroRevision.checked = false;
-            campos.horaLlamada.value = '21:31';
-            campos.horaFolleto.value = '21:31';
-            campos.horaRetiro.value = '21:31';
-            campos.horaRevIngreso.value = '21:30';
-            campos.horaRevEscaneo.value = '21:30';
-            campos.horaRevEncargado.value = '21:31';
-            eventosExtra = [];
-            renderEventosExtra();
-            actualizarVisibilidadEncargado();
-            verificarReincidenciaCliente();
-            generarInforme();
-            guardarBorrador();
-            mostrarToast('Datos de ejemplo cargados', 'info');
-        }
+                if (tipo === 'todo') {
+                    textoACopiar = edicionManual ? campos.resultadoTexto.value : secciones.textoCompleto;
+                } else if (tipo === 'novedad') {
+                    textoACopiar = secciones.textoNovedad;
+                } else if (tipo === 'revision') {
+                    textoACopiar = secciones.textoRevision;
+                } else if (tipo === 'whatsapp') {
+                    textoACopiar = secciones.textoWhatsApp;
+                }
 
-        function confirmarLimpiar() {
-            const conservaStaff = campos.mantenerPersonalTurno.checked;
-            abrirModalConfirmacion(
-                'Limpiar formulario',
-                conservaStaff
-                    ? 'Se limpiarán los datos del cliente y horarios para un nuevo informe, conservando la Sala y el Personal de turno.'
-                    : 'Se borrarán todos los campos ingresados para iniciar un informe en blanco.',
-                () => {
-                    campos.tratamiento.value = 'Sr.';
-                    campos.clienteNombre.value = '';
-                    campos.clienteDni.value = '';
-                    campos.vestimenta.value = '';
-                    campos.acceso.value = 'acceso playa';
-                    campos.camaraVerif.value = '';
-                    campos.estadoFolleto.value = 'entregado';
-                    if (!conservaStaff) {
-                        campos.personalRol.value = 'Control Interno';
-                        campos.personalNombre.value = '';
-                        campos.encargadoRol.value = 'Enc.';
-                        campos.encargadoNombre.value = '';
-                    }
-                    eventosExtra = [];
-                    renderEventosExtra();
-                    verificarReincidenciaCliente();
-                    ponerHoraActual(true);
+                if (await copiarAlPortapapeles(textoACopiar)) {
+                    const etiquetas = {
+                        todo: 'Informe completo',
+                        novedad: 'Novedad',
+                        revision: 'Revisión',
+                        whatsapp: 'Formato WhatsApp'
+                    };
+                    mostrarToast(`${etiquetas[tipo]} copiado al portapapeles`, 'success');
+                } else {
+                    mostrarToast('No se pudo copiar automáticamente. Selecciona y copia manualmente.', 'error');
+                }
+            }
+
+            function descargarTXT() {
+                const contenido = campos.resultadoTexto.value;
+                const nombreCliente = (sanitizePlain(campos.clienteNombre.value, 60) || 'autoexcluido').replace(/[^\wÁÉÍÓÚáéíóúÑñ-]+/g, '_');
+                const fecha = new Date().toISOString().slice(0, 10);
+                const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Informe_CCTV_Autoexcluido_${nombreCliente}_${fecha}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                mostrarToast('Archivo .txt descargado', 'success');
+            }
+
+            function imprimirInforme() {
+                const sala = campos.salaObjetivo.value || 'Casino Boulevard';
+                const cliente = campos.clienteNombre.value.trim()
+                    ? `${campos.tratamiento.value} ${sanitizePlain(campos.clienteNombre.value, 120)}`
+                    : 'Sin especificar';
+                document.getElementById('printMetaSubtitle').textContent = `${sala} · Cliente: ${cliente}`;
+                document.getElementById('printTimestamp').textContent = `${new Date().toLocaleDateString('es-AR')} · ${campos.horaLlamada.value || obtenerHoraActualHHMM()} Hs.`;
+                document.getElementById('printBodyText').textContent = campos.resultadoTexto.value;
+                window.print();
+            }
+
+            function obtenerHistorial() {
+                if (historialCache) return historialCache;
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                    historialCache = Array.isArray(parsed) ? parsed : [];
+                } catch {
+                    historialCache = [];
+                }
+                return historialCache;
+            }
+
+            function persistirHistorial(nuevoArray) {
+                historialCache = nuevoArray.slice(0, 50);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(historialCache));
+            }
+
+            function guardarEnHistorial() {
+                const texto = campos.resultadoTexto.value.trim();
+                if (!texto) return;
+
+                const clienteLimpio = sanitizePlain(campos.clienteNombre.value, 120);
+                if (!clienteLimpio) {
+                    mostrarToast('Ingresa el Apellido y Nombre del cliente antes de guardar en Bitácora', 'error');
                     campos.clienteNombre.focus();
-                    mostrarToast('Formulario listo para nuevo informe', 'info');
+                    return;
                 }
-            );
-        }
 
-        function actualizarVisibilidadEncargado() {
-            const activo = campos.incluirEncargado.checked;
-            document.getElementById('bloqueEncargado').classList.toggle('hidden', !activo);
-            document.getElementById('contenedorHoraEncargado').classList.toggle('opacity-40', !activo);
-            campos.horaRevEncargado.disabled = !activo;
-        }
+                const trat = campos.tratamiento.value || 'Sr.';
+                const clienteConTrato = `${trat} ${clienteLimpio}`;
+                const dniFmt = formatearDniArgentino(campos.clienteDni.value);
+                const hora = campos.horaLlamada.value || obtenerHoraActualHHMM();
+                const sala = campos.salaObjetivo.value || 'Casino Boulevard';
+                const acceso = sanitizePlain(campos.acceso.value, 70);
+                const personal = sanitizePlain(`${campos.personalRol.value} ${campos.personalNombre.value}`, 140);
 
-        function toggleTheme() {
-            if (window.CCTVTheme && typeof window.CCTVTheme.toggle === 'function') {
-                window.CCTVTheme.toggle();
-                return;
+                const historial = obtenerHistorial().slice();
+                if (historial.length > 0 && historial[0].texto === texto) {
+                    mostrarToast('Este informe ya se encuentra guardado en el turno y en Bitácora', 'info');
+                    return;
+                }
+
+                const nuevoRegistro = {
+                    id: Date.now(),
+                    cliente: clienteConTrato,
+                    dni: dniFmt,
+                    acceso,
+                    personal,
+                    sala,
+                    hora,
+                    fecha: new Date().toLocaleDateString('es-AR'),
+                    texto,
+                    formData: capturarSnapshotFormulario(),
+                    metaCloud: {
+                        clienteNombre: clienteLimpio,
+                        tratamiento: trat,
+                        dni: dniFmt,
+                        acceso,
+                        escenario: campos.escenarioModo.value || 'acceso_dni'
+                    }
+                };
+
+                historial.unshift(nuevoRegistro);
+                persistirHistorial(historial);
+                memorizarClienteFrecuente();
+                verificarReincidenciaCliente();
+                renderHistorial();
+                mostrarToast('Guardado en Historial del Turno y sincronizado con Bitácora Supabase', 'success');
             }
-            const isDark = document.documentElement.classList.toggle('dark');
-            try { localStorage.setItem('cctv_theme', isDark ? 'dark' : 'light'); } catch (e) { }
-        }
 
-        function mostrarToast(mensaje, tipo = 'info') {
-            const container = document.getElementById('toast-container');
-            const colores = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                info: 'bg-slate-900 dark:bg-indigo-600 text-white border border-slate-700'
-            };
+            let ultimoFiltradoHistorial = [];
 
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colores[tipo] || colores.info} transition-all duration-300 transform translate-y-2 opacity-0`;
-            toast.textContent = mensaje;
-            container.appendChild(toast);
+            function renderHistorial() {
+                const lista = document.getElementById('lista-historial');
+                const contador = document.getElementById('contador-historial');
+                const wrapSearch = document.getElementById('buscadorHistorialWrap');
+                const filtroQ = normTexto(document.getElementById('buscarHistorialAuto')?.value || '');
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
+                const historial = obtenerHistorial();
+                contador.textContent = String(historial.length);
+                wrapSearch.classList.toggle('hidden', historial.length < 3);
 
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 2800);
-        }
+                if (historial.length === 0) {
+                    ultimoFiltradoHistorial = [];
+                    lista.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">No hay informes guardados todavía.</p>';
+                    return;
+                }
 
-        function abrirModalConfirmacion(titulo, mensaje, callback) {
-            document.getElementById('modal-title').textContent = titulo;
-            document.getElementById('modal-message').textContent = mensaje;
-            confirmCallback = callback;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+                const filtrados = filtroQ
+                    ? historial.filter(it => normTexto(`${it.cliente} ${it.dni || ''} ${it.acceso || ''} ${it.personal || ''} ${it.sala || ''} ${it.hora} ${it.fecha}`).includes(filtroQ))
+                    : historial;
 
-        function cerrarModalConfirmacion() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            confirmCallback = null;
-        }
+                ultimoFiltradoHistorial = filtrados;
 
-        // =========================================================================
-        // INICIALIZACIÓN Y LISTENERS
-        // =========================================================================
-        document.getElementById('modal-cancel').addEventListener('click', cerrarModalConfirmacion);
-        document.getElementById('modal-confirm').addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') confirmCallback();
-            cerrarModalConfirmacion();
-        });
+                if (filtrados.length === 0) {
+                    lista.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Sin coincidencias para la búsqueda.</p>';
+                    return;
+                }
 
-        campos.clienteDni.addEventListener('blur', () => {
-            const fmt = formatearDniArgentino(campos.clienteDni.value);
-            if (fmt !== campos.clienteDni.value) {
-                campos.clienteDni.value = fmt;
-                generarInforme();
-                guardarBorrador();
+                lista.innerHTML = filtrados.map((item, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                ${escapeHtml(item.cliente)}${item.dni ? ` <span class="font-mono font-normal text-[10px] text-slate-400">· DNI ${escapeHtml(item.dni)}</span>` : ''}
+                            </p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                ${escapeHtml(item.fecha)} · ${escapeHtml(item.hora)} Hs.${item.sala ? ' · ' + escapeHtml(item.sala) : ''}${item.acceso ? ' · ' + escapeHtml(item.acceso) : ''}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-hist-action="load" data-hist-idx="${idx}" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Reabrir en el formulario">
+                                Cargar
+                            </button>
+                            <button type="button" data-hist-action="copy" data-hist-idx="${idx}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 transition cursor-pointer">
+                                Copiar
+                            </button>
+                            <button type="button" data-hist-action="del" data-hist-idx="${idx}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer" title="Eliminar">
+                                <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
             }
-        });
 
-        Object.entries(campos).forEach(([clave, el]) => {
-            if (!el || clave === 'resultadoTexto') return;
-
-            const handler = () => {
-                if (clave === 'horaLlamada') {
-                    sincronizarDesdeLlamada(false);
-                }
-                if (clave === 'incluirEncargado') {
-                    actualizarVisibilidadEncargado();
-                }
-                if (clave === 'clienteNombre') {
-                    verificarReincidenciaCliente();
-                }
-                generarInforme();
-                guardarBorrador();
-            };
-
-            el.addEventListener('input', handler);
-            el.addEventListener('change', handler);
-        });
-
-        campos.resultadoTexto.addEventListener('input', () => {
-            setModoEdicionManual(true);
-            actualizarContadorTexto();
-            guardarBorrador();
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            sincronizarCatalogosSupabaseAuto();
-            actualizarDatalistClientes();
-            renderHistorial();
-
-            const restaurado = restaurarBorradorInicial();
-            if (!restaurado) {
+            // =========================================================================
+            // ACCIONES RÁPIDAS, MODALES Y NOTIFICACIONES
+            // =========================================================================
+            function cargarEjemplo() {
+                aplicarEscenarioUI('acceso_dni');
+                campos.ubicacionSala.value = '';
+                campos.teniaCreditos.checked = false;
+                campos.salaObjetivo.value = 'Casino Boulevard';
+                campos.canalAviso.value = 'llamada';
+                campos.tratamiento.value = 'Sr.';
+                campos.clienteNombre.value = 'Diaz Romero Hugo del Milagro';
+                campos.clienteDni.value = '';
+                campos.vestimenta.value = 'remera blanca';
                 campos.acceso.value = 'acceso playa';
+                campos.accesoSalida.value = '';
+                campos.personalRol.value = 'Control Interno';
+                campos.personalNombre.value = 'Castaño Pablo';
+                campos.incluirEncargado.checked = true;
+                campos.encargadoRol.value = 'Enc.';
+                campos.encargadoNombre.value = 'Moisés Ariel';
+                campos.encargadoLugar.value = 'recepción';
+                campos.estadoFolleto.value = 'entregado';
+                campos.camaraVerif.value = '';
+                campos.camRecepcionDvr.value = '';
+                campos.camSalidaDvr.value = '';
+                campos.incluirRetiroRevision.checked = false;
+                campos.horaLlamada.value = '21:31';
+                campos.horaFolleto.value = '21:31';
+                campos.horaRetiro.value = '21:31';
+                campos.horaRevIngreso.value = '21:30';
+                campos.horaRevEscaneo.value = '21:30';
+                campos.horaRevEncargado.value = '21:31';
+                eventosExtra = [];
+                renderEventosExtra();
                 actualizarVisibilidadEncargado();
-                ponerHoraActual(true);
+                verificarReincidenciaCliente();
+                generarInformeSync();
+                programarGuardadoBorrador();
+                mostrarToast('Datos de ejemplo cargados', 'info');
             }
-        });
+
+            function confirmarLimpiar() {
+                const conservaStaff = campos.mantenerPersonalTurno.checked;
+                abrirModalConfirmacion(
+                    'Limpiar formulario',
+                    conservaStaff
+                        ? 'Se limpiarán los datos del cliente, escenario y horarios para un nuevo informe, conservando la Sala y el Personal de turno.'
+                        : 'Se borrarán todos los campos ingresados para iniciar un informe en blanco.',
+                    () => {
+                        aplicarEscenarioUI('acceso_dni');
+                        campos.ubicacionSala.value = '';
+                        campos.teniaCreditos.checked = false;
+                        campos.tratamiento.value = 'Sr.';
+                        campos.clienteNombre.value = '';
+                        campos.clienteDni.value = '';
+                        campos.vestimenta.value = '';
+                        campos.acceso.value = 'acceso playa';
+                        campos.accesoSalida.value = '';
+                        campos.camaraVerif.value = '';
+                        campos.camRecepcionDvr.value = '';
+                        campos.camSalidaDvr.value = '';
+                        campos.estadoFolleto.value = 'entregado';
+                        if (!conservaStaff) {
+                            campos.personalRol.value = 'Control Interno';
+                            campos.personalNombre.value = '';
+                            campos.encargadoRol.value = 'Enc.';
+                            campos.encargadoNombre.value = '';
+                        }
+                        eventosExtra = [];
+                        renderEventosExtra();
+                        verificarReincidenciaCliente();
+                        ponerHoraActualTodo(true);
+                        campos.clienteNombre.focus();
+                        mostrarToast('Formulario listo para nuevo informe', 'info');
+                    }
+                );
+            }
+
+            function actualizarVisibilidadEncargado() {
+                const activo = campos.incluirEncargado.checked;
+                document.getElementById('bloqueEncargado').classList.toggle('hidden', !activo);
+                document.getElementById('contenedorHoraEncargado').classList.toggle('opacity-40', !activo);
+                campos.horaRevEncargado.disabled = !activo;
+            }
+
+            function mostrarToast(mensaje, tipo) {
+                const container = document.getElementById('toast-container');
+                const colores = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                    info: 'bg-slate-900 dark:bg-indigo-600 text-white border border-slate-700'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colores[tipo] || colores.info} transition-all duration-200 transform translate-y-2 opacity-0`;
+                toast.textContent = mensaje;
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 220);
+                }, 2600);
+            }
+
+            function abrirModalConfirmacion(titulo, mensaje, callback) {
+                document.getElementById('modal-title').textContent = titulo;
+                document.getElementById('modal-message').textContent = mensaje;
+                confirmCallback = callback;
+                const modal = document.getElementById('confirm-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function cerrarModalConfirmacion() {
+                const modal = document.getElementById('confirm-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmCallback = null;
+            }
+
+            // =========================================================================
+            // CONEXIÓN DE EVENTOS DELEGADOS (ÁGIL Y SIN HANDLERS INLINE)
+            // =========================================================================
+            function bindAllEvents() {
+                document.getElementById('btnHeaderEjemplo').addEventListener('click', cargarEjemplo);
+                document.getElementById('btnHeaderLimpiar').addEventListener('click', confirmarLimpiar);
+                document.getElementById('btnHeaderPrint').addEventListener('click', imprimirInforme);
+                document.getElementById('btnHeaderTheme').addEventListener('click', () => {
+                    if (window.CCTVTheme) window.CCTVTheme.toggle();
+                    else document.documentElement.classList.toggle('dark');
+                });
+
+                document.getElementById('modal-cancel').addEventListener('click', cerrarModalConfirmacion);
+                document.getElementById('modal-confirm').addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    cerrarModalConfirmacion();
+                });
+
+                // Selector de escenarios
+                document.getElementById('escenarioSelector').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-escenario-btn]');
+                    if (!btn) return;
+                    aplicarEscenarioUI(btn.getAttribute('data-escenario-btn'));
+                    programarGeneracionInforme();
+                    programarGuardadoBorrador();
+                });
+
+                // Autocompletar reincidente
+                document.getElementById('btnAutocompletarReincidente').addEventListener('click', autocompletarDesdeReincidente);
+
+                // Chips de vestimenta
+                document.getElementById('chipsVestimenta').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-prenda]');
+                    if (!btn) return;
+                    const textoPrenda = btn.getAttribute('data-prenda') || '';
+                    const actual = campos.vestimenta.value;
+                    if (!actual.trim()) campos.vestimenta.value = textoPrenda;
+                    else if (actual.endsWith(' ')) campos.vestimenta.value = actual + textoPrenda;
+                    else campos.vestimenta.value = `${actual.trim()}, ${textoPrenda}`;
+                    campos.vestimenta.focus();
+                    programarGeneracionInforme();
+                    programarGuardadoBorrador();
+                });
+
+                // Gestor masivo de personal
+                document.getElementById('btnAbrirPadronMasivo').addEventListener('click', () => {
+                    if (window.CCTVPersonalModal && typeof window.CCTVPersonalModal.open === 'function') {
+                        window.CCTVPersonalModal.open({
+                            tab: 'bulk',
+                            prefillCargo: campos.personalRol.value.trim() || 'Control Interno',
+                            prefillSala: campos.salaObjetivo.value || 'Casino Boulevard'
+                        });
+                    }
+                });
+
+                // Controles de tiempo (-1, +1, Ahora individual y Sincronizar todo)
+                document.getElementById('btnHoraActualTodo').addEventListener('click', () => ponerHoraActualTodo(false));
+                document.getElementById('timelineCard').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-time-target]');
+                    if (!btn) return;
+                    const targetId = btn.getAttribute('data-time-target');
+                    const isNow = btn.getAttribute('data-time-now') === '1';
+                    const delta = Number(btn.getAttribute('data-time-delta') || 0);
+                    modificarHorarioIndividual(targetId, isNow, delta);
+                });
+
+                // Integración DVR -> cam.html
+                document.getElementById('btnCopiarTramoDvr').addEventListener('click', copiarCorteDvr);
+                document.getElementById('btnEnviarACamHtml').addEventListener('click', enviarTramosACamHtml);
+
+                // Plantillas rápidas y líneas adicionales
+                document.getElementById('btnAgregarLineaManual').addEventListener('click', () => insertarLineaExtra('novedad', '', ''));
+                document.getElementById('plantillasExtraBar').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-tpl-extra]');
+                    if (!btn) return;
+                    aplicarPlantillaExtra(btn.getAttribute('data-tpl-extra'));
+                });
+                document.getElementById('btnInsertarPolicia').addEventListener('click', insertarIntervencionPolicial);
+                document.getElementById('policiaIntervinienteAuto').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && document.getElementById('cctvGlobalStaffPopover')?.classList.contains('hidden') !== false) {
+                        e.preventDefault();
+                        insertarIntervencionPolicial();
+                    }
+                });
+                document.getElementById('btnCerrarPanelPolicia').addEventListener('click', () => {
+                    document.getElementById('miniPanelPolicia').classList.add('hidden');
+                });
+
+                const extraContainer = document.getElementById('eventos-extra-lista');
+                extraContainer.addEventListener('click', (e) => {
+                    const remBtn = e.target.closest('[data-extra-remove]');
+                    if (!remBtn) return;
+                    const idx = Number(remBtn.getAttribute('data-extra-remove'));
+                    if (eventosExtra[idx]) {
+                        eventosExtra.splice(idx, 1);
+                        renderEventosExtra();
+                        programarGeneracionInforme();
+                        programarGuardadoBorrador();
+                    }
+                });
+                extraContainer.addEventListener('input', (e) => {
+                    const row = e.target.closest('[data-extra-idx]');
+                    const field = e.target.getAttribute('data-extra-field');
+                    if (!row || !field) return;
+                    const idx = Number(row.getAttribute('data-extra-idx'));
+                    if (eventosExtra[idx]) {
+                        eventosExtra[idx][field] = e.target.value;
+                        programarGeneracionInforme();
+                        programarGuardadoBorrador();
+                    }
+                });
+                extraContainer.addEventListener('change', (e) => {
+                    const row = e.target.closest('[data-extra-idx]');
+                    const field = e.target.getAttribute('data-extra-field');
+                    if (!row || !field) return;
+                    const idx = Number(row.getAttribute('data-extra-idx'));
+                    if (eventosExtra[idx]) {
+                        eventosExtra[idx][field] = e.target.value;
+                        programarGeneracionInforme();
+                        programarGuardadoBorrador();
+                    }
+                });
+
+                // Botones de copiado, restauración, guardado y exportación
+                document.getElementById('btn-restaurar-auto').addEventListener('click', () => {
+                    generarInformeSync();
+                    programarGuardadoBorrador();
+                    mostrarToast('Texto automático restaurado', 'info');
+                });
+
+                document.querySelectorAll('[data-copy-mode]').forEach(btn => {
+                    btn.addEventListener('click', () => copiarTexto(btn.getAttribute('data-copy-mode')));
+                });
+
+                document.getElementById('btnGuardarTurnoNube').addEventListener('click', guardarEnHistorial);
+                document.getElementById('btnDescargarTxt').addEventListener('click', descargarTXT);
+
+                // Historial (delegado y búsqueda con debounce)
+                document.getElementById('btnVaciarHistorial').addEventListener('click', () => {
+                    if (obtenerHistorial().length === 0) return;
+                    abrirModalConfirmacion(
+                        'Vaciar historial del turno',
+                        'Se eliminarán los informes guardados localmente en este navegador (los reportes ya subidos a la Bitácora Nube en Supabase se conservan). ¿Continuar?',
+                        () => {
+                            historialCache = [];
+                            localStorage.removeItem(STORAGE_KEY);
+                            renderHistorial();
+                            mostrarToast('Historial local vaciado', 'info');
+                        }
+                    );
+                });
+
+                document.getElementById('buscarHistorialAuto').addEventListener('input', () => {
+                    clearTimeout(histSearchTimer);
+                    histSearchTimer = setTimeout(renderHistorial, 80);
+                });
+
+                document.getElementById('lista-historial').addEventListener('click', async (e) => {
+                    const btn = e.target.closest('[data-hist-action]');
+                    if (!btn) return;
+                    const action = btn.getAttribute('data-hist-action');
+                    const idx = Number(btn.getAttribute('data-hist-idx'));
+                    const item = ultimoFiltradoHistorial[idx];
+                    if (!item) return;
+
+                    if (action === 'copy') {
+                        if (await copiarAlPortapapeles(item.texto)) {
+                            mostrarToast(`Informe de ${item.cliente} copiado`, 'success');
+                        }
+                    } else if (action === 'load') {
+                        if (item.formData) {
+                            aplicarSnapshotFormulario(item.formData);
+                        } else {
+                            campos.resultadoTexto.value = item.texto || '';
+                            setModoEdicionManual(true);
+                            actualizarContadorTexto();
+                        }
+                        programarGuardadoBorrador();
+                        mostrarToast(`Informe de ${item.cliente} cargado en el editor`, 'info');
+                    } else if (action === 'del') {
+                        const nuevo = obtenerHistorial().filter(i => i.id !== item.id);
+                        persistirHistorial(nuevo);
+                        renderHistorial();
+                        mostrarToast('Registro eliminado del turno local', 'info');
+                    }
+                });
+
+                // Formateo DNI al salir del campo
+                campos.clienteDni.addEventListener('blur', () => {
+                    const fmt = formatearDniArgentino(campos.clienteDni.value);
+                    if (fmt !== campos.clienteDni.value) {
+                        campos.clienteDni.value = fmt;
+                        verificarReincidenciaCliente();
+                        programarGeneracionInforme();
+                        programarGuardadoBorrador();
+                    }
+                });
+
+                // Inputs del formulario
+                Object.entries(campos).forEach(([clave, el]) => {
+                    if (!el || clave === 'resultadoTexto' || clave === 'escenarioModo') return;
+
+                    const handler = () => {
+                        if (clave === 'horaLlamada') {
+                            sincronizarDesdeLlamada(false);
+                        } else if (clave === 'incluirEncargado') {
+                            actualizarVisibilidadEncargado();
+                        } else if (clave === 'clienteNombre' || clave === 'clienteDni') {
+                            verificarReincidenciaCliente();
+                        }
+                        programarGeneracionInforme();
+                        programarGuardadoBorrador();
+                    };
+
+                    el.addEventListener('input', handler);
+                    el.addEventListener('change', handler);
+                });
+
+                campos.resultadoTexto.addEventListener('input', () => {
+                    setModoEdicionManual(true);
+                    actualizarContadorTexto();
+                    programarGuardadoBorrador();
+                });
+
+                // Asegurar persistencia del borrador al cerrar o cambiar de pestaña
+                window.addEventListener('pagehide', () => {
+                    if (draftSaveTimer) guardarBorradorSync();
+                });
+                window.addEventListener('storage', (e) => {
+                    if (e.key === STORAGE_KEY) {
+                        historialCache = null;
+                        reconstruirIndiceAntecedentesLocales();
+                        renderHistorial();
+                    }
+                });
+            }
+
+            // Suscribirse a catálogos y sesión Supabase
+            if (window.CCTVCatalogos && typeof window.CCTVCatalogos.onReady === 'function') {
+                window.CCTVCatalogos.onReady(sincronizarCatalogosSupabaseAuto);
+            }
+            window.addEventListener('cctv-catalogos-ready', sincronizarCatalogosSupabaseAuto);
+            if (window.CCTVBitacora && typeof window.CCTVBitacora.onChange === 'function') {
+                window.CCTVBitacora.onChange((st) => {
+                    if (st && st.session && st.session.user) {
+                        cargarAntecedentesDesdeNube();
+                    }
+                });
+            }
+
+            // Arranque inicial
+            window.addEventListener('DOMContentLoaded', () => {
+                bindAllEvents();
+                reconstruirIndiceAntecedentesLocales();
+                actualizarDatalistClientes();
+                sincronizarCatalogosSupabaseAuto();
+                renderHistorial();
+
+                const restaurado = restaurarBorradorInicial();
+                if (!restaurado) {
+                    aplicarEscenarioUI('acceso_dni');
+                    campos.acceso.value = 'acceso playa';
+                    actualizarVisibilidadEncargado();
+                    ponerHoraActualTodo(true);
+                }
+            });
+        })();
     </script>
     <script src="js/global.js"></script>
 </body>

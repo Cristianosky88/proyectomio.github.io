@@ -103,9 +103,27 @@
     const catalogListeners = [];
     let privateCatalogsMemory = null;
     let isFetchingCatalogs = false;
+    let memoUnifiedStaffDir = null;
+    let memoEmpresasExternas = null;
+    let memoFlatCamarasMap = null;
+    let memoTextoCamarasMap = null;
 
-    // Intentar restaurar catálogos privados en memoria desde sessionStorage o respaldo local de padrón
-    (function restoreSessionCatalogsIfTrusted() {
+    function invalidateCatalogMemoCache() {
+        memoUnifiedStaffDir = null;
+        memoEmpresasExternas = null;
+        memoFlatCamarasMap = null;
+        memoTextoCamarasMap = null;
+    }
+
+    function isCatalogAccessAuthorized() {
+        if (recoveryModeActive) return false;
+        if (currentSession && currentSession.user) return true;
+        if (document.documentElement.classList.contains('cctv-auth-unlocked')) return true;
+        return Boolean(getCachedSessionUser());
+    }
+
+    function hydrateLocalCatalogsIfAuthorized() {
+        if (!isCatalogAccessAuthorized()) return;
         try {
             const raw = sessionStorage.getItem(SESSION_CATALOGS_KEY);
             if (raw) {
@@ -125,7 +143,11 @@
                 }
             }
         } catch (e) { }
-    })();
+        invalidateCatalogMemoCache();
+    }
+
+    // Restaurar catálogos en memoria únicamente si la pestaña/sesión actual está autenticada
+    hydrateLocalCatalogsIfAuthorized();
 
     function buildFlatBoulevardCameraMap(porDvr) {
         const flat = {};
@@ -155,7 +177,8 @@
     }
 
     function notifyCatalogListeners() {
-        if (!privateCatalogsMemory) return;
+        invalidateCatalogMemoCache();
+        if (!privateCatalogsMemory || !isCatalogAccessAuthorized()) return;
         catalogListeners.forEach(fn => {
             try { fn(privateCatalogsMemory); } catch (e) { }
         });
@@ -203,9 +226,11 @@
 
     function clearPrivateCatalogsCache() {
         privateCatalogsMemory = null;
+        invalidateCatalogMemoCache();
         try {
             sessionStorage.removeItem(SESSION_CATALOGS_KEY);
             localStorage.removeItem('auditoria_cctv_catalogo_camaras_v2');
+            localStorage.removeItem('cctv_autoexcluidos_draft_v1');
         } catch (e) { }
     }
 
@@ -930,6 +955,7 @@
             const overlay = document.getElementById('cctvAuthGateOverlay');
             if (overlay) overlay.classList.add('hidden');
             updateOperatorLabels(email || '');
+            if (!privateCatalogsMemory) hydrateLocalCatalogsIfAuthorized();
         } else {
             document.documentElement.classList.remove('cctv-auth-unlocked');
             updateOperatorLabels('');
@@ -1537,6 +1563,9 @@
                     const newest = nextArr[0];
                     const newestText = extractTextFromModuleEntry(newest);
                     if (newestText && (!prevTexts || !prevTexts.has(newestText))) {
+                        const extraMeta = (newest.metaCloud && typeof newest.metaCloud === 'object' && !Array.isArray(newest.metaCloud))
+                            ? newest.metaCloud
+                            : {};
                         registrar({
                             categoria: watchMeta.categoria,
                             modulo: watchMeta.modulo,
@@ -1545,7 +1574,7 @@
                             hora_evento: extractHoraFromEntry(newest, newestText),
                             referencia: buildReferenciaFromEntry(newest, watchMeta),
                             acta_texto: newestText,
-                            datos_extra: { sourceKey: key }
+                            datos_extra: Object.assign({ sourceKey: key }, extraMeta)
                         });
                     }
                 }
@@ -1571,6 +1600,7 @@
                 applyGateState(false, '');
             }
         } else if (e.key === CUSTOM_PADRON_LOCAL_KEY) {
+            if (!isCatalogAccessAuthorized()) return;
             try {
                 const overlay = getCustomPadronOverlay();
                 if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
@@ -1817,13 +1847,21 @@
         return removedAny;
     }
 
-    function applySingleEntryToPadronObj(padron, rawEntry) {
+    function sanitizeCatalogText(val, maxLen) {
+        return String(val == null ? '' : val)
+            .replace(/[\u0000-\u001F\u007F<>]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, maxLen || 120);
+    }
+
+    function applySingleEntryToPadronObj(padron, rawEntry, knownNormSetOpt) {
         if (!padron || typeof padron !== 'object' || !rawEntry) return { status: 'skipped', item: null };
 
-        let rawName = String(rawEntry.nombre || '').replace(/\s+/g, ' ').trim();
-        let rawCargo = String(rawEntry.cargo || '').replace(/\s+/g, ' ').trim();
-        let rawLegajo = String(rawEntry.legajo || '').replace(/[^\dA-Za-z-]/g, '').trim();
-        let rawSala = String(rawEntry.sala || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
+        let rawName = sanitizeCatalogText(rawEntry.nombre, 120);
+        let rawCargo = sanitizeCatalogText(rawEntry.cargo, 80);
+        let rawLegajo = sanitizeCatalogText(rawEntry.legajo, 20).replace(/[^\dA-Za-z-]/g, '');
+        let rawSala = sanitizeCatalogText(rawEntry.sala, 80).replace(/[()]/g, '').trim();
         const isCompany = Boolean(rawEntry.esEmpresa) || /^empresa\s*\/\s*proveedor$/i.test(rawCargo);
 
         if (!rawName || rawName.length < 2) return { status: 'skipped', item: null };
@@ -1918,10 +1956,12 @@
                 resultStatus = 'skipped';
             }
         } else {
-            // Verificar si ya estaba en otro grupo de PERSON_GROUPS para saber si es alta o enriquecimiento
-            const existingDir = buildUnifiedStaffDirectory(padron);
-            const alreadyInOtherGroup = existingDir.some(p => p.normNombre === normName);
+            // Uso O(1) con Set precalculado en cargas masivas (evita O(N^2))
+            const alreadyInOtherGroup = knownNormSetOpt
+                ? knownNormSetOpt.has(normName)
+                : buildUnifiedStaffDirectory(padron).some(p => p.normNombre === normName);
             padron.desemp_raw.push(formattedLine);
+            if (knownNormSetOpt) knownNormSetOpt.add(normName);
             resultStatus = alreadyInOtherGroup ? (rawEntry.overwrite ? 'updated' : 'added') : 'added';
         }
 
@@ -2170,23 +2210,27 @@
     }
 
     async function agregarPersonalMasivoCatalogo(entriesArray, options) {
-        if (!Array.isArray(entriesArray) || entriesArray.length === 0) {
+        if (!isCatalogAccessAuthorized() || !Array.isArray(entriesArray) || entriesArray.length === 0) {
             return { ok: false, cloudSaved: false, addedCount: 0, updatedCount: 0, skippedCount: 0, items: [] };
         }
 
+        const boundedEntries = entriesArray.slice(0, 1000);
         if (!privateCatalogsMemory) privateCatalogsMemory = { padron_personal: {} };
         const currentPadron = JSON.parse(JSON.stringify(privateCatalogsMemory.padron_personal || {}));
         const overlay = getCustomPadronOverlay();
         const overwrite = Boolean(options && options.overwrite);
+
+        // Precalcular conjunto O(1) una sola vez para cargas masivas instantáneas
+        const knownNormSet = new Set(buildUnifiedStaffDirectory(currentPadron).map(p => p.normNombre));
 
         let addedCount = 0;
         let updatedCount = 0;
         let skippedCount = 0;
         const processedItems = [];
 
-        entriesArray.forEach(rawEntry => {
+        boundedEntries.forEach(rawEntry => {
             const entryWithFlag = Object.assign({}, rawEntry, { overwrite });
-            const res = applySingleEntryToPadronObj(currentPadron, entryWithFlag);
+            const res = applySingleEntryToPadronObj(currentPadron, entryWithFlag, knownNormSet);
             if (res.item) {
                 const normKey = normPadronStr(res.item.nombre);
                 // Quitar de lista de eliminados si estaba
@@ -2256,55 +2300,73 @@
     }
 
     window.CCTVCatalogos = {
-        isLoaded: () => Boolean(privateCatalogsMemory),
+        isLoaded: () => Boolean(privateCatalogsMemory && isCatalogAccessAuthorized()),
         getPersonal: (grupo) => {
+            if (!isCatalogAccessAuthorized()) return [];
             const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
             if (!p || !grupo) return [];
-            return Array.isArray(p[grupo]) ? JSON.parse(JSON.stringify(p[grupo])) : [];
+            return Array.isArray(p[grupo]) ? p[grupo].slice() : [];
         },
         getEmpresasExternas: () => {
+            if (!isCatalogAccessAuthorized()) return [];
+            if (memoEmpresasExternas) return memoEmpresasExternas.slice();
             const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
             if (!p || !Array.isArray(p.ingreso_empresas)) return [];
-            return p.ingreso_empresas.slice().sort((a, b) => String(a).localeCompare(String(b), 'es'));
+            memoEmpresasExternas = p.ingreso_empresas.slice().sort((a, b) => String(a).localeCompare(String(b), 'es'));
+            return memoEmpresasExternas.slice();
         },
         getDirectorioUnificadoPersonal: () => {
+            if (!isCatalogAccessAuthorized()) return [];
+            if (memoUnifiedStaffDir) return memoUnifiedStaffDir;
             const p = privateCatalogsMemory && privateCatalogsMemory.padron_personal;
-            return buildUnifiedStaffDirectory(p);
+            memoUnifiedStaffDir = buildUnifiedStaffDirectory(p);
+            return memoUnifiedStaffDir;
         },
         parseLineaPersonalMasivo,
         parseTextoPersonalMasivo,
         agregarPersonal: async (personaObj, options) => {
-            if (!personaObj) return { ok: false, cloudSaved: false, addedCount: 0 };
+            if (!personaObj || !isCatalogAccessAuthorized()) return { ok: false, cloudSaved: false, addedCount: 0 };
             return agregarPersonalMasivoCatalogo([personaObj], options || { overwrite: true });
         },
         agregarPersonalMasivo: agregarPersonalMasivoCatalogo,
-        eliminarPersonal: eliminarPersonalCatalogo,
+        eliminarPersonal: async (nombre, esEmpresa) => {
+            if (!isCatalogAccessAuthorized()) return { ok: false, cloudSaved: false };
+            return eliminarPersonalCatalogo(nombre, esEmpresa);
+        },
         savePadronPersonal: async (nuevoPadron) => {
-            if (!nuevoPadron || typeof nuevoPadron !== 'object') return false;
+            if (!nuevoPadron || typeof nuevoPadron !== 'object' || !isCatalogAccessAuthorized()) return false;
             privateCatalogsMemory = Object.assign({}, privateCatalogsMemory || {}, { padron_personal: nuevoPadron });
             try { sessionStorage.setItem(SESSION_CATALOGS_KEY, JSON.stringify(privateCatalogsMemory)); } catch (e) { }
             notifyCatalogListeners();
             return pushPadronPersonalToCloud(nuevoPadron);
         },
         getCamarasBoulevardPorDvr: () => {
+            if (!isCatalogAccessAuthorized()) return {};
             const c = privateCatalogsMemory && privateCatalogsMemory.camaras_cctv;
             if (!c || !c.boulevard_por_dvr || typeof c.boulevard_por_dvr !== 'object') return {};
             return JSON.parse(JSON.stringify(c.boulevard_por_dvr));
         },
         getMapaCamarasBoulevard: () => {
+            if (!isCatalogAccessAuthorized()) return {};
+            if (memoFlatCamarasMap) return memoFlatCamarasMap;
             const c = privateCatalogsMemory && privateCatalogsMemory.camaras_cctv;
             if (!c || !c.boulevard_por_dvr) return {};
-            return buildFlatBoulevardCameraMap(c.boulevard_por_dvr);
+            memoFlatCamarasMap = buildFlatBoulevardCameraMap(c.boulevard_por_dvr);
+            return memoFlatCamarasMap;
         },
         getMapaTextoCamarasBoulevard: () => {
+            if (!isCatalogAccessAuthorized()) return {};
+            if (memoTextoCamarasMap) return memoTextoCamarasMap;
             const flat = window.CCTVCatalogos.getMapaCamarasBoulevard();
             const out = {};
             Object.keys(flat).forEach(id => {
                 out[id] = flat[id].labelWithDvr;
             });
+            memoTextoCamarasMap = out;
             return out;
         },
         getSlotsOrdenSala: () => {
+            if (!isCatalogAccessAuthorized()) return [];
             const s = privateCatalogsMemory && privateCatalogsMemory.padron_slots;
             if (!s || !Array.isArray(s.slots_orden_sala)) return [];
             return s.slots_orden_sala.map(x => String(x).trim()).filter(Boolean);

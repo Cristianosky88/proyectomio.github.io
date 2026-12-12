@@ -270,18 +270,27 @@
         }
     });
 
-    // Reloj universal en tiempo real
+    // Reloj universal en tiempo real (cacheado y pausado en pestañas ocultas para máximo rendimiento)
+    let cachedClockNodes = null;
     function updateUniversalClocks() {
+        if (document.hidden) return;
+        if (!cachedClockNodes || !cachedClockNodes.length) {
+            cachedClockNodes = Array.from(document.querySelectorAll('[data-cctv-clock]'));
+            if (!cachedClockNodes.length) return;
+        }
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
         const formatted = `${hh}:${mm}:${ss} Hs.`;
 
-        document.querySelectorAll('[data-cctv-clock]').forEach(function (el) {
-            el.textContent = formatted;
-        });
+        for (let i = 0; i < cachedClockNodes.length; i++) {
+            cachedClockNodes[i].textContent = formatted;
+        }
     }
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) updateUniversalClocks();
+    });
 
     // Menú desplegable universal de módulos
     function renderModuleSwitchers() {
@@ -649,7 +658,9 @@
             } catch (e) { }
         }
 
-        const pool = extras.concat(dir);
+        const pool = (rule && rule.mode === 'police')
+            ? extras.concat(dir.filter(function (it) { return it && it.esPolicia; }))
+            : extras.concat(dir);
         const seen = new Set();
         const normPref = normalizarTextoUniversal(prefixAlready || '');
         const p1 = [];
@@ -686,6 +697,10 @@
     function formatItemForRule(item, rule) {
         if (!item) return '';
         if (!rule || rule.mode === 'name' || rule.mode === 'company') return item.nombre;
+        if (rule.mode === 'police') {
+            const rank = /efectivo\s+policial|polic/i.test(item.cargo || '') ? 'Of.' : (item.cargo || 'Of.');
+            return (rank + ' ' + item.nombre).replace(/\s+/g, ' ').trim();
+        }
         if (rule.mode === 'prefix_name') return (item.rolAbrev ? item.rolAbrev + ' ' : '') + item.nombre;
         if (rule.mode === 'ddjj_prefix') {
             if (item.esCaja) return 'Op. de Caja ' + item.nombre;
@@ -1445,10 +1460,16 @@
             box.classList.remove('hidden');
         }
 
+        let bulkPreviewTimer = null;
+        function scheduleBulkPreview() {
+            clearTimeout(bulkPreviewTimer);
+            bulkPreviewTimer = setTimeout(refreshBulkPreview, 90);
+        }
+
         ['cctvBulkTextarea', 'cctvBulkDefaultCargo', 'cctvBulkDefaultSala'].forEach(function (id) {
             const el = document.getElementById(id);
             if (el) {
-                el.addEventListener('input', refreshBulkPreview);
+                el.addEventListener('input', scheduleBulkPreview);
                 el.addEventListener('change', refreshBulkPreview);
             }
         });
@@ -1599,21 +1620,28 @@
             saveSinglePerson(true);
         });
 
-        // DIRECTORIO: BUSCAR, USAR, EDITAR, ELIMINAR, EXPORTAR
-        document.getElementById('cctvDirSearchInput').addEventListener('input', renderDirectoryTabList);
+        // DIRECTORIO: BUSCAR (CON DEBOUNCE), USAR, EDITAR, ELIMINAR, EXPORTAR
+        let dirSearchTimer = null;
+        document.getElementById('cctvDirSearchInput').addEventListener('input', function () {
+            clearTimeout(dirSearchTimer);
+            dirSearchTimer = setTimeout(renderDirectoryTabList, 70);
+        });
         document.getElementById('cctvDirCatSelect').addEventListener('change', renderDirectoryTabList);
 
         document.getElementById('cctvDirListContainer').addEventListener('click', async function (e) {
-            const useBtn = e.target.closest('[data-dir-use]');
-            if (useBtn) {
-                const payload = JSON.parse(useBtn.getAttribute('data-dir-use'));
+            const actionBtn = e.target.closest('[data-dir-action]');
+            if (!actionBtn) return;
+            const idx = Number(actionBtn.getAttribute('data-dir-idx'));
+            const payload = lastRenderedDirectorySlice[idx];
+            if (!payload) return;
+            const action = actionBtn.getAttribute('data-dir-action');
+
+            if (action === 'use') {
                 applyPersonIntoTargetField(payload);
                 closeStaffModal();
                 return;
             }
-            const editBtn = e.target.closest('[data-dir-edit]');
-            if (editBtn) {
-                const payload = JSON.parse(editBtn.getAttribute('data-dir-edit'));
+            if (action === 'edit') {
                 document.getElementById('cctvSingleNombre').value = payload.nombre || '';
                 document.getElementById('cctvSingleCargo').value = payload.esEmpresa ? 'Empresa / Proveedor' : (payload.cargoLimpio || payload.cargo || 'Asistente de Sala');
                 document.getElementById('cctvSingleLegajo').value = payload.legajo || '';
@@ -1621,12 +1649,10 @@
                 switchStaffModalTab('single');
                 return;
             }
-            const delBtn = e.target.closest('[data-dir-del]');
-            if (delBtn) {
-                const payload = JSON.parse(delBtn.getAttribute('data-dir-del'));
+            if (action === 'del') {
                 if (!window.CCTVCatalogos || typeof window.CCTVCatalogos.eliminarPersonal !== 'function') return;
-                delBtn.disabled = true;
-                delBtn.textContent = '...';
+                actionBtn.disabled = true;
+                actionBtn.textContent = '...';
                 const res = await window.CCTVCatalogos.eliminarPersonal(payload.nombre, Boolean(payload.esEmpresa));
                 updateStaffCountBadges();
                 renderDirectoryTabList();
@@ -1708,6 +1734,8 @@
         });
     }
 
+    let lastRenderedDirectorySlice = [];
+
     function renderDirectoryTabList() {
         const container = document.getElementById('cctvDirListContainer');
         const footerCount = document.getElementById('cctvDirFooterCount');
@@ -1719,24 +1747,17 @@
         }
 
         if (!rows.length) {
+            lastRenderedDirectorySlice = [];
             container.innerHTML = '<p class="py-8 text-center text-xs text-slate-400 italic">No hay personal que coincida con el filtro. Usa «Carga Masiva» o «Alta Rápida» para incorporar.</p>';
             return;
         }
 
         const hasTarget = Boolean(staffModalContext.targetInput);
         const slice = rows.slice(0, 120);
-        container.innerHTML = slice.map(function (p) {
-            const serialized = escPopHtml(JSON.stringify({
-                nombre: p.nombre,
-                cargo: p.cargo,
-                cargoLimpio: p.cargoLimpio,
-                legajo: p.legajo,
-                sala: p.sala,
-                rolAbrev: p.rolAbrev,
-                esEmpresa: Boolean(p.esEmpresa)
-            }));
+        lastRenderedDirectorySlice = slice;
+        container.innerHTML = slice.map(function (p, idx) {
             const useBtnHtml = hasTarget
-                ? '<button type="button" data-dir-use="' + serialized + '" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition cursor-pointer">Usar</button>'
+                ? '<button type="button" data-dir-action="use" data-dir-idx="' + idx + '" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition cursor-pointer">Usar</button>'
                 : '';
 
             return (
@@ -1753,8 +1774,8 @@
                 '</div>' +
                 '<div class="flex items-center gap-1.5 shrink-0">' +
                 useBtnHtml +
-                '<button type="button" data-dir-edit="' + serialized + '" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer" title="Editar cargo o legajo">Editar</button>' +
-                '<button type="button" data-dir-del="' + serialized + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-[11px] font-semibold transition cursor-pointer" title="Quitar del padrón">Quitar</button>' +
+                '<button type="button" data-dir-action="edit" data-dir-idx="' + idx + '" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer" title="Editar cargo o legajo">Editar</button>' +
+                '<button type="button" data-dir-action="del" data-dir-idx="' + idx + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-[11px] font-semibold transition cursor-pointer" title="Quitar del padrón">Quitar</button>' +
                 '</div>' +
                 '</div>'
             );
@@ -1790,6 +1811,7 @@
     }
 
     function openGlobalStaffManagerModal(options) {
+        if (!document.documentElement.classList.contains('cctv-auth-unlocked')) return;
         const opts = options || {};
         const modal = ensureGlobalStaffManagerModal();
 
